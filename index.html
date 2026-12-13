@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>E-Fish In Sea: Virtual Aquarium &amp; Quiz</title>
+<meta name="claude:search" content="Virtual aquarium and fish quiz: pick a place on a world map, watch 3D fish swim in its landscape, tap them for ID cards, tick an activity sheet, fly around in Free swim, and take a quiz.">
+<meta name="description" content="E-Fish In Sea virtual aquarium and quiz by Copo Studio. Runs in the browser, no download.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{--ink:#0d2233;--panel:rgba(10,30,46,.88);--line:rgba(255,255,255,.14);--txt:#eaf6fb;--mute:#9fc0cf;--acc:#ffd866;--ok:#7be0a0;--bad:#ff8a7a;--sel:#ffd866;--fresh:#9ef29e;--salt:#ffffff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f3a55;color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:10px;padding:8px 14px}
+button:hover{background:rgba(255,255,255,.16)}
+button.primary{background:var(--acc);color:#13222c;border-color:transparent;font-weight:600}
+button.primary:hover{filter:brightness(1.07)}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--acc)}
+.hide{display:none!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* top bar */
+#bar{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:5;pointer-events:none}
+#bar>*{pointer-events:auto}
+#bar .place{font-weight:700;padding:8px 12px;margin-right:auto;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+#bar button{background:var(--panel);font-size:14px;padding:7px 11px}
+#bar button.on{background:var(--acc);color:#13222c}
+#hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:7px 14px;font-size:13px;color:var(--mute);z-index:4;white-space:nowrap;pointer-events:none}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,18,28,.55)}
+.overlay>.panel{max-width:1100px;width:100%;max-height:100%;overflow:auto;padding:18px 20px}
+h1,h2,h3{margin:0 0 8px;line-height:1.15}
+h1{font-size:30px}
+.step{color:var(--acc);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.mute{color:var(--mute)}
+/* home */
+#home .panel{max-width:620px;text-align:center;padding:28px}
+#home .big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 10px}
+#home .big button{padding:18px 10px;font-size:18px;border-radius:14px}
+#home .big small{display:block;font-size:13px;opacity:.8;font-weight:400;margin-top:3px}
+/* map */
+#mapWrap{position:relative;width:100%;aspect-ratio:2.4/1;border-radius:12px;overflow:hidden;background:#123;margin-top:10px}
+#mapWrap img{width:100%;height:100%;display:block}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #13222c;background:var(--salt);box-shadow:0 2px 6px rgba(0,0,0,.45);padding:0;transition:transform .12s}
+.pin.fresh{background:var(--fresh)}
+.pin:hover,.pin.sel{transform:scale(1.35);background:var(--sel)}
+.pin span{position:absolute;left:50%;top:-24px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;background:rgba(10,30,46,.92);padding:2px 7px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .12s}
+.pin:hover span,.pin.sel span{opacity:1}
+#pinInfo{display:flex;gap:12px;align-items:center;margin-top:12px;min-height:58px;flex-wrap:wrap}
+#pinInfo .txt{flex:1;min-width:220px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #13222c;vertical-align:-2px;margin-right:5px}
+/* card */
+#card{position:fixed;right:12px;top:64px;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 80px);overflow:auto;z-index:8;padding:16px}
+#card .latin{font-style:italic;color:var(--mute);margin-top:-4px}
+#card dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px}
+#card dt{color:var(--mute)}
+#card dd{margin:0}
+#card h4{margin:12px 0 4px;font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+#card ul{margin:0;padding-left:18px;font-size:14px}
+#card .row{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.12);margin:2px 3px 0 0}
+/* activity */
+#act{position:fixed;left:12px;top:64px;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 80px);overflow:auto;z-index:7;padding:14px}
+#act ol{list-style:none;padding:0;margin:8px 0}
+#act li{padding:5px 6px;border-radius:8px;display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+#act li:hover{background:rgba(255,255,255,.08)}
+#act li .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--mute);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px}
+#act li.done .box{background:var(--ok);border-color:var(--ok);color:#13222c}
+#act li.done .nm{color:var(--mute);text-decoration:line-through}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0}
+.prog b{display:block;height:100%;background:var(--ok);transition:width .3s}
+/* fly controls */
+#fly{position:fixed;inset:0;z-index:4;pointer-events:none}
+#stick{position:absolute;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid var(--line);pointer-events:auto;touch-action:none}
+#stick b{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.35)}
+#updown{position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+#updown button{width:60px;height:52px;font-size:20px;background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none}
+/* loading */
+#loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;padding:16px 22px;text-align:center;min-width:240px}
+/* quiz */
+#quiz .panel{max-width:760px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:10px 0}
+.topic{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:10px;border-radius:12px}
+.topic.on{background:rgba(255,216,102,.18);border-color:var(--acc)}
+.topic .ck{width:18px;height:18px;flex:none;border-radius:5px;border:2px solid var(--mute);margin-top:2px}
+.topic.on .ck{background:var(--acc);border-color:var(--acc)}
+.topic small{display:block;color:var(--mute);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin-bottom:8px}
+.qprompt{font-size:20px;font-weight:600;margin:6px 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:12px 14px}
+.opts button.right{background:rgba(123,224,160,.3);border-color:var(--ok)}
+.opts button.wrong{background:rgba(255,138,122,.3);border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07)}
+.fb.ok{border-left:4px solid var(--ok)}
+.fb.no{border-left:4px solid var(--bad)}
+.fb b{display:block;margin-bottom:3px}
+.mrow{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;align-items:center;margin-bottom:6px}
+select,input[type=text]{font:inherit;color:var(--txt);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+select option{background:#13283a}
+.cat{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cat .it{flex:1;min-width:140px}
+.cat button{padding:6px 10px;font-size:13px}
+.cat button.on{background:var(--acc);color:#13222c}
+.ord{display:flex;gap:6px;align-items:center;margin-bottom:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
+.ord .n{width:24px;color:var(--acc);font-weight:700}
+.ord .t{flex:1}
+.ord button{padding:4px 10px}
+.good{color:var(--ok)} .badc{color:var(--bad)}
+.sliderVal{font-size:28px;font-weight:700;text-align:center;margin:6px 0}
+.qnav{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#qmodel{width:100%;height:170px;border-radius:12px;background:rgba(0,0,0,.18);display:block;margin-bottom:8px}
+#credits .panel{max-width:760px;white-space:pre-wrap;font-size:14px}
+@media (max-width:640px){
+  #card{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:58%}
+  #act{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:50%}
+  #bar button{font-size:12px;padding:6px 8px}
+  #bar .place{width:100%;margin:0}
+  h1{font-size:24px}
+  #home .big{grid-template-columns:1fr}
+  .qprompt{font-size:17px}
+  #hint{bottom:auto;top:118px;white-space:normal;max-width:92%;text-align:center}
+  .pin{width:16px;height:16px;margin:-8px 0 0 -8px;border-width:2px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="bar" class="hide">
+  <div class="place" id="placeName">-</div>
+  <button id="bChange">Change place</button>
+  <button id="bAct">Activity sheet</button>
+  <button id="bFly">Free swim</button>
+  <button id="bReset">Reset view</button>
+  <button id="bQuiz">Quiz</button>
+  <button id="bLab">Food web</button>
+  <button id="bHome" title="Main menu">Menu</button>
+</div>
+<div id="hint" class="panel hide"></div>
+
+<div id="fly" class="hide"><div id="stick"><b></b></div><div id="updown"><button id="bUp">▲</button><button id="bDown">▼</button></div></div>
+
+<div id="card" class="panel hide"></div>
+<div id="act" class="panel hide"></div>
+<div id="loading" class="panel hide"><div id="loadTxt">Loading…</div><div class="prog"><b id="loadBar" style="width:0"></b></div></div>
+
+<div id="home" class="overlay">
+  <div class="panel">
+    <div class="step">E-Fish In Sea · Copo Studio</div>
+    <h1>Virtual Aquarium &amp; Quiz</h1>
+    <p class="mute">Pick a place on the world map, watch its fish swim in their own landscape, and tap any animal to learn how to spot it. Then test yourself.</p>
+    <div class="big">
+      <button class="primary" id="hAq">Virtual Aquarium<small>20 places · 240 animals</small></button>
+      <button id="hQuiz">Fish Quiz<small>2,200+ questions</small></button>
+      <button id="hLab" style="grid-column:1/-1">Food Web Lab<small>Change the world, build a web, run a fishery</small></button>
+    </div>
+    <button id="hCred">Credits</button>
+    <p class="mute" style="font-size:12px;margin:14px 0 0">Works on computers, tablets and phones. Drag to look, pinch or scroll to zoom, tap a fish.</p>
+  </div>
+</div>
+
+<div id="map" class="overlay hide">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div><div class="step" id="mapStep">Step 1</div><h2 id="mapTitle">Choose a place</h2></div>
+      <button id="mapClose">Close</button>
+    </div>
+    <div class="legend"><span><i style="background:#fff"></i>Seas and oceans</span><span><i style="background:var(--fresh)"></i>Rivers and lakes</span></div>
+    <div id="mapWrap"><img src="img/worldmap.png" alt="World map with places to visit"></div>
+    <div id="pinInfo"><div class="txt mute">Tap a pin to see what lives there.</div></div>
+  </div>
+</div>
+
+<div id="quiz" class="overlay hide"><div class="panel" id="quizBody"></div></div>
+<div id="credits" class="overlay hide"><div class="panel"><div style="display:flex;justify-content:flex-end"><button id="credClose">Close</button></div><div id="credTxt"></div></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { Environment } from './env.js';
+import { FoodWebLab } from './lab.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const REGIONS = [
+  ['arctic', 'Arctic Ocean', 'The icy sea around the North Pole: Greenland, Svalbard, northern Canada and Russia', 40, 76],
+  ['north-atlantic', 'North Atlantic', 'Coasts of North America and Northern Europe', -38, 47],
+  ['mediterranean', 'Mediterranean Sea', 'Southern Europe, North Africa and the Middle East', 18, 35.5],
+  ['red-sea', 'Red Sea', 'Egypt, Sudan, Saudi Arabia and the coral reefs between Africa and Arabia', 38, 20],
+  ['caribbean', 'Caribbean & Gulf of Mexico', 'Central America, the Caribbean islands and the US Gulf Coast', -75, 15],
+  ['coral-triangle', 'Indo-Pacific Reefs', "Southeast Asia, Australia's reefs and the Pacific islands", 122, -7],
+  ['indian-ocean', 'Indian Ocean', 'East Africa, India, the Maldives and the Arabian Sea', 75, -20],
+  ['north-pacific', 'Northeast Pacific', "Alaska, Canada's west coast and California", -140, 42],
+  ['nw-pacific', 'Northwest Pacific', 'Japan, Korea, China and eastern Russia', 150, 35],
+  ['humboldt', 'South Pacific & Humboldt Current', 'Peru, Chile and the cold, rich waters off South America', -85, -25],
+  ['south-atlantic', 'South Atlantic & West Africa', 'West Africa, Brazil, Argentina and South Africa', -15, -20],
+  ['southern-ocean', 'Southern Ocean', 'The cold seas around Antarctica', 20, -60],
+  ['great-lakes', 'Great Lakes', 'Lakes Superior, Michigan, Huron, Erie and Ontario (US and Canada)', -84, 45, 1],
+  ['mississippi', 'Mississippi River', 'The Mississippi and its rivers across the central US', -91, 33, 1],
+  ['amazon', 'Amazon River', 'The Amazon rainforest rivers of Brazil, Peru and Colombia', -62, -3.5, 1],
+  ['african-lakes', 'Nile & African Great Lakes', 'The Nile and Lakes Victoria, Tanganyika and Malawi', 33, -1, 1],
+  ['mekong', 'Mekong River', 'Cambodia, Laos, Thailand and Vietnam', 105, 15, 1],
+  ['european-rivers', 'European Rivers', 'The Danube, Rhine, Volga and other rivers and lakes of Europe', 20, 48, 1],
+  ['baikal', 'Lake Baikal', "The world's deepest and oldest lake, in Siberia", 108, 53.5, 1],
+  ['murray-darling', 'Australian Rivers', 'The Murray-Darling river system and eastern Australian rivers', 145, -34, 1],
+].map(([key, name, desc, lon, lat, fresh]) => ({ key, name, desc, lon, lat, fresh: !!fresh }));
+const TOPICS = [
+  ['species', 'Identify species', 'I can recognize and name sea animals.'],
+  ['marinebio', 'Marine biology basics', 'I can sort sea life into groups and say why each belongs there.'],
+  ['habitat', 'Habitats', 'I can describe where sea animals live and why.'],
+  ['foodweb', 'Food webs', 'I can explain who eats what, and how energy moves through the ocean.'],
+  ['bodies', 'Bodies & behavior', "I can explain how animals' bodies and behavior help them survive."],
+  ['lifecycle', 'Life cycles', 'I can describe how sea animals are born, grow and reproduce.'],
+  ['oceanography', 'Ocean science', "I can explain tides, waves, currents, salt water and the ocean's layers."],
+  ['sustainability', 'Fishing & ocean health', 'I can explain how people affect the ocean and how we can protect it.'],
+].map(([key, name, desc]) => ({ key, name, desc }));
+const SCENERY_MOVES = new Set(['sessile', 'sway', 'bob']);
+const WORKSHEET = k => `https://www.fishfriendlyfood.com/s/Fish-ID-${k}.pdf`;
+
+let SPECIES = [], BYKEY = {}, BANK = null;
+
+// ---------------- renderer, scene, camera
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 220);
+scene.add(new THREE.HemisphereLight(0xeaf8ff, 0x6a7a80, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 10, -2); scene.add(sun);
+const env = new Environment(scene);
+const fishRoot = new THREE.Group(); scene.add(fishRoot);
+const SMALL = Math.min(innerWidth, innerHeight) < 700;
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------------- model loading
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const modelCache = new Map();
+function loadModel(file) {
+  if (!file) return Promise.resolve(null);
+  if (!modelCache.has(file)) modelCache.set(file, new Promise(res => fetch(`models/${file}.txt`).then(r => { if (!r.ok) throw 0; return r.text(); }).then(b64 => { const bin = atob(b64.trim()), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); loader.parse(u8.buffer, '', g => {
+    g.scene.traverse(o => { if (o.isMesh) { const m = o.material; o.material = new THREE.MeshLambertMaterial({ map: m.map || null, color: m.map ? 0xffffff : (m.color || 0xffffff) }); o.frustumCulled = false; } });
+    // measure the model's length once (longest side of its bounding box)
+    const box = new THREE.Box3().setFromObject(g.scene); const s = box.getSize(new THREE.Vector3());
+    res({ scene: g.scene, clips: g.animations, size: s, center: box.getCenter(new THREE.Vector3()) });
+  }, () => res(null)); }).catch(() => res(null))));
+  return modelCache.get(file);
+}
+function instance(model, displayLen) {
+  const holder = new THREE.Group();
+  const inner = SkeletonUtils.clone(model.scene);
+  const longest = Math.max(model.size.x, model.size.y, model.size.z) || 1;
+  const k = displayLen / longest; inner.scale.setScalar(k);
+  inner.position.copy(model.center).multiplyScalar(-k);
+  holder.add(inner);
+  let mixer = null;
+  if (model.clips.length) { mixer = new THREE.AnimationMixer(inner); const a = mixer.clipAction(model.clips[0]); a.time = Math.random(); a.play(); }
+  return { holder, mixer };
+}
+
+// ---------------- aquarium state
+const NEAR = 3, FAR = 11, MARGIN = 0.08, MAX_FISH = 60;
+const displayLength = m => { const t = clamp((Math.log(Math.max(m, 0.03)) - Math.log(0.03)) / (Math.log(12) - Math.log(0.03)), 0, 1); return 0.35 + t * (3.2 - 0.35); };
+let region = null, agents = [], targets = [], found = new Set(), present = [];
+let mode = 'tripod', follow = null, cardFor = null, aqActive = false;
+const cam = { yaw: 0, pitch: 0, fov: 60, pos: new THREE.Vector3(), flyYaw: 0, flyPitch: 0 };
+
+function tankPoint(u, v, d) {
+  const halfH = d * Math.tan(THREE.MathUtils.degToRad(30)), halfW = halfH * Math.max(camera.aspect, 0.75);
+  return new THREE.Vector3((u * 2 - 1) * halfW * (1 - MARGIN * 2), (v * 2 - 1) * halfH * (1 - MARGIN * 2), -d);
+}
+function verticalRange(x, z, size) {
+  const t = env.t; const lo = env.heightAt(x, z) + 0.15 + size * 0.35; const hi = t.surfaceY - 0.35 - size * 0.2;
+  return [lo, Math.max(lo + 0.2, hi)];
+}
+function pointInTank(band, size) {
+  const d = rand(NEAR, FAR); const p = tankPoint(rand(0, 1), 0.5, d);
+  const [lo, hi] = verticalRange(p.x, p.z, size);
+  // keep inside what the camera sees at that depth
+  const halfH = d * Math.tan(THREE.MathUtils.degToRad(30)) * (1 - MARGIN * 2);
+  const vlo = Math.max(lo, -halfH), vhi = Math.max(vlo + 0.2, Math.min(hi, halfH));
+  const b = band || [0.1, 0.9];
+  p.y = vlo + (vhi - vlo) * rand(b[0], b[1]);
+  return p;
+}
+function floorSpot(size) {
+  for (let i = 0; i < 30; i++) {
+    const d = rand(NEAR + 0.5, FAR + 4), p = tankPoint(rand(0, 1), 0.5, d);
+    p.x *= 1.2; p.y = env.heightAt(p.x, p.z); return p;
+  }
+}
+
+function clearFish() {
+  for (const a of agents) fishRoot.remove(a.holder);
+  agents = []; targets = []; follow = null;
+}
+
+async function enterRegion(r) {
+  region = r; hideCard(); clearFish(); found = new Set();
+  $('placeName').textContent = r.name;
+  showLoading('Building ' + r.name + '…', 0.05);
+  await new Promise(requestAnimationFrame);
+  env.build(r.key, SMALL ? 0.6 : 1);
+  resetView();
+  const list = SPECIES.filter(s => (s.regions || []).includes(r.key));
+  const scenery = list.filter(s => SCENERY_MOVES.has(s.move));
+  const movers = shuffle(list.filter(s => !SCENERY_MOVES.has(s.move)));
+  let done = 0; const all = [...scenery, ...movers];
+  const models = await Promise.all(all.map(s => loadModel(s.file).then(m => { done++; showLoading('Loading animals… ' + done + '/' + all.length, 0.1 + 0.85 * done / all.length); return m; })));
+  if (region !== r) return;
+  const M = new Map(all.map((s, i) => [s.key, models[i]]));
+  // scenery first; it does not count against the fish budget
+  for (const s of scenery) {
+    const m = M.get(s.key); if (!m) continue;
+    const name = s.key.toLowerCase(), n = /kelp/.test(name) ? 8 : /seagrass|waterweed|coral|reefalgae/.test(name) ? 6 : 2;
+    const len = displayLength(s.lengthMeters || 0.3);
+    const tg = { sp: s, members: [] };
+    for (let i = 0; i < n; i++) { const p = floorSpot(len); const a = spawn(s, m, len, p, 'scenery'); a.holder.rotation.y = rand(0, 6.28); tg.members.push(a); }
+    targets.push(tg);
+  }
+  let budget = MAX_FISH; present = [];
+  for (const s of movers) {
+    if (budget <= 0) break;
+    const m = M.get(s.key); if (!m) continue;
+    const len = displayLength(s.lengthMeters || 0.3); const tg = { sp: s, members: [] };
+    const mv = s.move || 'swim';
+    if (mv !== 'swim' || (s.group && s.group !== 'fish' && !s.schooling)) {
+      const band = mv === 'crawl' ? [0.04, 0.14] : mv === 'surface' ? [0.82, 0.94] : mv === 'fly' ? [0.8, 0.95] : [0.1, 0.9];
+      const n = Math.min(budget, (mv === 'drift' || mv === 'pulse') ? 3 : 1);
+      for (let i = 0; i < n; i++) {
+        let p = pointInTank(band, len); if (mv === 'crawl') p.y = env.heightAt(p.x, p.z) + len * 0.1;
+        const a = spawn(s, m, len, p, mv); a.band = band;
+        a.speed = mv === 'crawl' ? clamp(len * 0.08, 0.04, 0.18) : (mv === 'drift' || mv === 'pulse') ? 0.12 : clamp(len * 0.6, 0.3, 1.4) * rand(0.85, 1.15);
+        tg.members.push(a);
+      }
+      budget -= n;
+    } else if (s.schooling) {
+      const n = Math.min(budget, len < 0.6 ? 10 : 6), spread = len * 1.3 * Math.cbrt(n);
+      const center = pointInTank(null, len + spread); const speed = clamp(len * 0.7, 0.35, 1.2);
+      const school = { center: center.clone(), goal: pointInTank(null, len + spread), vel: new THREE.Vector3(), speed, spread, timer: rand(6, 12), size: len };
+      for (let i = 0; i < n; i++) {
+        const off = new THREE.Vector3().randomDirection().multiplyScalar(spread * Math.cbrt(Math.random()));
+        const a = spawn(s, m, len, center.clone().add(off), 'school'); a.school = school; a.offset = off; a.speed = speed; tg.members.push(a);
+      }
+      tg.school = school; budget -= n;
+    } else {
+      const n = Math.min(budget, len > 2.2 ? 1 : 2);
+      for (let i = 0; i < n; i++) { const a = spawn(s, m, len, pointInTank(null, len), 'swim'); a.speed = clamp(len * 0.6, 0.3, 1.4) * rand(0.85, 1.15); tg.members.push(a); }
+      budget -= n;
+    }
+    if (tg.members.length) { targets.push(tg); present.push(s); }
+  }
+  hideLoading(); renderActivity();
+  setHint(SMALL ? 'Tap a fish · drag to look · pinch to zoom' : 'Click a fish for its ID card · drag to look · scroll to zoom');
+}
+
+function spawn(s, model, len, p, kind) {
+  const { holder, mixer } = instance(model, len);
+  holder.position.copy(p); fishRoot.add(holder);
+  const a = { sp: s, holder, mixer, len, kind, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize().multiplyScalar(0.2), goal: p.clone(), timer: rand(0, 3), speed: 0.3 };
+  agents.push(a); return a;
+}
+
+// ---------------- fish movement
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), look = new THREE.Vector3();
+function updateFish(dt) {
+  const schools = new Set();
+  for (const a of agents) if (a.school) schools.add(a.school);
+  for (const sc of schools) {
+    sc.timer -= dt; if (sc.timer <= 0 || sc.center.distanceTo(sc.goal) < 0.6) { sc.goal = pointInTank(null, sc.size + sc.spread); sc.timer = rand(6, 12); }
+    tmp.subVectors(sc.goal, sc.center).normalize().multiplyScalar(sc.speed);
+    sc.vel.lerp(tmp, 1 - Math.exp(-dt * 0.8)); sc.center.addScaledVector(sc.vel, dt);
+  }
+  for (const a of agents) {
+    if (a.kind === 'scenery') { a.mixer && a.mixer.update(dt * 0.6); continue; }
+    const p = a.holder.position;
+    if (a.school) {
+      tmp.copy(a.school.center).add(a.offset);
+      tmp.addScaledVector(a.school.vel, 0.6);
+      tmp2.subVectors(tmp, p); const want = tmp2.multiplyScalar(1.4).add(a.school.vel);
+      if (want.length() > a.speed * 1.8) want.setLength(a.speed * 1.8);
+      a.vel.lerp(want, 1 - Math.exp(-dt * 2.5));
+    } else {
+      a.timer -= dt;
+      if (a.timer <= 0 || p.distanceTo(a.goal) < 0.4) {
+        a.goal = pointInTank(a.band, a.len); a.timer = rand(5, 10);
+        if (a.kind === 'crawl') a.goal.y = env.heightAt(a.goal.x, a.goal.z) + a.len * 0.1;
+      }
+      tmp.subVectors(a.goal, p); if (a.kind === 'crawl' || a.kind === 'surface') tmp.y = 0;
+      tmp.setLength(a.speed);
+      if (a.kind === 'drift' || a.kind === 'pulse') tmp.y += Math.sin(clock.elapsedTime * (a.kind === 'pulse' ? 2.4 : 0.6) + p.x) * 0.15;
+      a.vel.lerp(tmp, 1 - Math.exp(-dt * (a.kind === 'swim' ? 1.2 : 0.8)));
+    }
+    p.addScaledVector(a.vel, dt);
+    // stay inside the water and above the floor
+    const [lo, hi] = verticalRange(p.x, p.z, a.len);
+    if (a.kind === 'crawl') p.y = env.heightAt(p.x, p.z) + a.len * 0.1;
+    else if (a.kind === 'surface') p.y = THREE.MathUtils.lerp(p.y, env.t.surfaceY - 0.25 - a.len * 0.1, 1 - Math.exp(-dt * 2));
+    else { if (p.y < lo) { p.y = lo; a.vel.y = Math.abs(a.vel.y) * 0.5; } if (p.y > hi) { p.y = hi; a.vel.y = -Math.abs(a.vel.y) * 0.5; } }
+    if (mode === 'tripod' && !a.school) { // soft push back into the tank
+      if (p.z > -NEAR * 0.8) a.vel.z -= dt * 1.5; if (p.z < -FAR * 1.25) a.vel.z += dt * 1.5;
+      const halfW = -p.z * Math.tan(THREE.MathUtils.degToRad(30)) * Math.max(camera.aspect, 0.75);
+      if (Math.abs(p.x) > halfW) a.vel.x -= Math.sign(p.x) * dt * 1.5;
+    }
+    const sp = a.vel.length();
+    if (sp > 0.02) {
+      const flat = a.kind === 'crawl' || a.kind === 'surface' || a.kind === 'drift' || a.kind === 'pulse';
+      look.set(a.vel.x, 0, a.vel.z); { const h = Math.hypot(a.vel.x, a.vel.z); look.y = flat ? 0 : clamp(a.vel.y * 0.6, -0.6 * h - 0.01, 0.6 * h + 0.01); }
+      if (look.lengthSq() > 1e-6) {
+        const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), look.multiplyScalar(-1), THREE.Object3D.DEFAULT_UP));
+        a.holder.quaternion.slerp(q, 1 - Math.exp(-dt * 4));
+      }
+    }
+    if (a.mixer) a.mixer.update(dt * clamp(0.6 + sp / Math.max(a.speed, 0.05) * 0.8, 0.4, 2.5));
+  }
+}
+
+// ---------------- camera
+function resetView() {
+  mode = 'tripod'; follow = null; cam.yaw = 0; cam.pitch = 0; cam.fov = 60; cam.pos.set(0, 0, 0);
+  $('bFly').classList.remove('on'); $('fly').classList.add('hide');
+}
+const keys = new Set(); const stick = { x: 0, y: 0 }; let upDown = 0;
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (e.code === 'Escape') hideCard(); });
+addEventListener('keyup', e => keys.delete(e.code));
+const FLY_MIN = new THREE.Vector3(-26, -6, -42), FLY_MAX = new THREE.Vector3(26, 9, 8);
+function updateCamera(dt) {
+  if (mode === 'fly') {
+    const f = new THREE.Vector3(-Math.sin(cam.flyYaw) * Math.cos(cam.flyPitch), Math.sin(cam.flyPitch), -Math.cos(cam.flyYaw) * Math.cos(cam.flyPitch));
+    const r = new THREE.Vector3(Math.cos(cam.flyYaw), 0, -Math.sin(cam.flyYaw));
+    let fw = stick.y, st = stick.x, up = upDown;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) fw += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) fw -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) st += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) st -= 1;
+    if (keys.has('KeyE') || keys.has('Space')) up += 1; if (keys.has('KeyQ') || keys.has('ControlLeft')) up -= 1;
+    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 7 : 3;
+    cam.pos.addScaledVector(f, fw * speed * dt).addScaledVector(r, st * speed * dt); cam.pos.y += up * speed * dt;
+    cam.pos.clamp(FLY_MIN, FLY_MAX);
+    const floor = env.heightAt(cam.pos.x, cam.pos.z) + 0.6; if (cam.pos.y < floor) cam.pos.y = floor;
+    if (cam.pos.y > env.t.surfaceY - 0.3) cam.pos.y = env.t.surfaceY - 0.3;
+    camera.position.copy(cam.pos); camera.lookAt(tmp.copy(cam.pos).add(f));
+    camera.fov = 60;
+  } else {
+    camera.position.set(0, 0, 0);
+    if (follow) {
+      const p = follow.school ? follow.school.center : follow.holder.position;
+      const yaw = Math.atan2(-p.x, -p.z), pitch = Math.atan2(p.y, Math.hypot(p.x, p.z));
+      cam.yaw = THREE.MathUtils.lerp(cam.yaw, yaw, 1 - Math.exp(-dt * 3)); cam.pitch = THREE.MathUtils.lerp(cam.pitch, pitch, 1 - Math.exp(-dt * 3));
+      const want = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(follow.len * 2.2 / Math.max(1, p.length()))), 20, 50);
+      cam.fov = THREE.MathUtils.lerp(cam.fov, want, 1 - Math.exp(-dt * 2));
+    }
+    camera.rotation.set(cam.pitch, cam.yaw, 0, 'YXZ');
+    camera.fov = cam.fov;
+  }
+  camera.updateProjectionMatrix();
+}
+
+// pointer: drag to look, tap to pick, pinch/wheel to zoom
+const ptrs = new Map(); let dragMoved = 0, pinch0 = 0, fov0 = 60;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); dragMoved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = cam.fov; } });
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; dragMoved += Math.abs(dx) + Math.abs(dy);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0 && mode === 'tripod') { cam.fov = clamp(fov0 * pinch0 / d, 20, 60); follow = null; } return; }
+  const k = 0.0035 * (mode === 'fly' ? 1.2 : cam.fov / 60);
+  if (mode === 'fly') { cam.flyYaw += dx * k; cam.flyPitch = clamp(cam.flyPitch + dy * k, -1.3, 1.3); }
+  else { follow = null; cam.yaw = clamp(cam.yaw + dx * k, -Math.PI / 4, Math.PI / 4); cam.pitch = clamp(cam.pitch + dy * k, -THREE.MathUtils.degToRad(22), THREE.MathUtils.degToRad(22)); }
+});
+const endPtr = e => { const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (p && dragMoved < 8 && ptrs.size === 0 && e.type === 'pointerup') pick(e.clientX, e.clientY); if (ptrs.size < 2) pinch0 = 0; };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'tripod') { follow = null; cam.fov = clamp(cam.fov * (1 + e.deltaY * 0.001), 20, 60); } }, { passive: false });
+
+function pick(x, y) {
+  if (!aqActive) return;
+  let best = null, bd = Infinity;
+  const finger = 26;
+  for (const tg of targets) for (const a of tg.members) {
+    const c = a.holder.position.clone(); const v = c.clone().project(camera); if (v.z > 1 || v.z < -1) continue;
+    const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
+    const dist = camera.position.distanceTo(c);
+    const pr = a.len * 0.55 / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * innerHeight;
+    const d = Math.hypot(sx - x, sy - y); const reach = Math.max(finger, pr);
+    if (d < reach && d / reach < bd) { bd = d / reach; best = { tg, a }; }
+  }
+  if (best) showCard(best.tg, best.a); else hideCard();
+}
+
+// fly controls (touch)
+(() => {
+  const el = $('stick'), knob = el.firstElementChild; let id = null;
+  const set = e => { const r = el.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = -y; knob.style.transform = `translate(${x * 35}px,${y * 35}px)`; };
+  el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); set(e); e.stopPropagation(); });
+  el.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
+  const end = () => { id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  for (const [b, v] of [[$('bUp'), 1], [$('bDown'), -1]]) { b.addEventListener('pointerdown', e => { upDown = v; b.setPointerCapture(e.pointerId); }); const z = () => upDown = 0; b.addEventListener('pointerup', z); b.addEventListener('pointercancel', z); }
+})();
+
+// ---------------- ID card
+function hideCard() { $('card').classList.add('hide'); cardFor = null; }
+function showCard(tg, a) {
+  const s = tg.sp; cardFor = { tg, a };
+  if (!SCENERY_MOVES.has(s.move)) { found.add(s.key); renderActivity(); }
+  const len = s.lengthMeters >= 1 ? s.lengthMeters.toFixed(1) + ' m' : Math.round(s.lengthMeters * 100) + ' cm';
+  const fish = s.gear || s.uses || s.status;
+  $('card').innerHTML = `
+    <h2>${esc(s.name)}</h2>${s.latin ? `<div class="latin">${esc(s.latin)}</div>` : ''}
+    <dl><dt>Length</dt><dd>up to about ${len}</dd>${s.habitat ? `<dt>Habitat</dt><dd>${esc(s.habitat)}</dd>` : ''}${s.scales ? `<dt>Skin</dt><dd>${esc(s.scales)}</dd>` : ''}</dl>
+    ${(s.idFeatures || []).length ? `<h4>How to spot it</h4><ul>${s.idFeatures.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+    ${(s.roles || []).length ? `<h4>Role in the food web</h4>${s.roles.map(r => `<span class="tag">${esc(r)}</span>`).join('')}` : ''}
+    ${s.fact ? `<h4>Fun fact</h4><div>${esc(s.fact)}</div>` : ''}
+    ${fish ? `<h4>Fishing</h4><dl style="margin-top:0">${s.gear ? `<dt>Caught with</dt><dd>${esc(s.gear)}</dd>` : ''}${s.uses ? `<dt>Used for</dt><dd>${esc(s.uses)}</dd>` : ''}${s.status ? `<dt>Status</dt><dd>${esc(s.status)}</dd>` : ''}</dl>` : ''}
+    <div class="row"><button class="primary" id="cFollow">${follow && tg.members.includes(follow) ? 'Stop following' : 'Follow'}</button><button id="cQuiz">Quiz me</button><button id="cClose">Close</button></div>`;
+  $('card').classList.remove('hide');
+  $('cFollow').onclick = () => { if (follow && tg.members.includes(follow)) follow = null; else { if (mode === 'fly') resetView(); follow = a; } showCard(tg, a); };
+  $('cQuiz').onclick = () => startSpeciesQuiz(s);
+  $('cClose').onclick = hideCard;
+}
+
+// ---------------- activity sheet
+function renderActivity() {
+  const el = $('act'); if (!region) return;
+  const list = [...present].sort((a, b) => a.name.localeCompare(b.name));
+  const n = list.filter(s => found.has(s.key)).length;
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Fish ID: ${esc(region.name)}</h3><button id="actClose" style="padding:4px 10px">✕</button></div>
+    <div class="mute" style="font-size:13px;margin-top:4px">Find and tap each animal to open its ID card. ${n} of ${list.length} found.</div>
+    <div class="prog"><b style="width:${list.length ? n / list.length * 100 : 0}%"></b></div>
+    <ol>${list.map(s => `<li data-k="${s.key}" class="${found.has(s.key) ? 'done' : ''}"><span class="box">${found.has(s.key) ? '✓' : ''}</span><span class="nm">${esc(s.name)}</span></li>`).join('')}</ol>
+    ${n === list.length && list.length ? '<p class="good"><b>All found. Great spotting!</b></p>' : ''}
+    <a href="${WORKSHEET(region.key)}" target="_blank" rel="noopener">Printable worksheet (PDF)</a>`;
+  $('actClose').onclick = () => { el.classList.add('hide'); $('bAct').classList.remove('on'); };
+  el.querySelectorAll('li').forEach(li => li.onclick = () => { if (!found.has(li.dataset.k)) return; const tg = targets.find(t => t.sp.key === li.dataset.k); if (tg) { if (mode === 'fly') resetView(); follow = tg.members[0]; showCard(tg, tg.members[0]); } });
+}
+
+// ---------------- map picker (shared by aquarium and quiz)
+let mapSel = null, mapMode = 'aq';
+function openMap(m) {
+  mapMode = m; mapSel = null;
+  $('mapStep').textContent = m === 'aq' ? 'Virtual Aquarium' : m === 'lab' ? 'Food Web Lab' : 'Fish Quiz · Step 1';
+  $('mapTitle').textContent = m === 'aq' ? 'Where do you want to dive?' : m === 'lab' ? 'Whose food web do you want to explore?' : 'Choose where your questions come from';
+  $('map').style.zIndex = m === 'lab' ? 60 : '';
+  $('mapClose').classList.toggle('hide', m === 'aq' && !region);
+  const wrap = $('mapWrap'); wrap.querySelectorAll('.pin').forEach(p => p.remove());
+  for (const r of REGIONS) {
+    const b = document.createElement('button'); b.className = 'pin' + (r.fresh ? ' fresh' : '');
+    b.style.left = ((r.lon + 180) / 360 * 100) + '%'; b.style.top = ((1 - (r.lat + 70) / 150) * 100) + '%';
+    b.innerHTML = `<span>${esc(r.name)}</span>`; b.setAttribute('aria-label', r.name);
+    b.onclick = () => { wrap.querySelectorAll('.pin').forEach(p => p.classList.remove('sel')); b.classList.add('sel'); pinInfo(r); };
+    wrap.appendChild(b);
+  }
+  $('pinInfo').innerHTML = `<div class="txt mute">Tap a pin to see what lives there.</div>${m === 'quiz' ? '<button id="pWorld">Whole world instead</button>' : ''}`;
+  if (m === 'quiz') $('pWorld').onclick = () => { $('map').classList.add('hide'); quizTopics(null); };
+  $('map').classList.remove('hide');
+}
+function pinInfo(r) {
+  const list = SPECIES.filter(s => (s.regions || []).includes(r.key));
+  const animals = list.filter(s => !SCENERY_MOVES.has(s.move));
+  const sample = shuffle([...animals]).slice(0, 5).map(s => s.name).join(', ');
+  $('pinInfo').innerHTML = `<div class="txt"><b>${esc(r.name)}</b> <span class="tag">${r.fresh ? 'River / lake' : 'Sea / ocean'}</span><div class="mute" style="font-size:14px">${esc(r.desc)}. ${animals.length} animals, including ${esc(sample)}.</div></div>
+    ${mapMode === 'quiz' ? '<button id="pWorld">Whole world</button>' : ''}<button class="primary" id="pGo">${mapMode === 'aq' ? 'Dive in' : mapMode === 'lab' ? 'Open food web' : 'Next'}</button>`;
+  $('pGo').onclick = () => { $('map').classList.add('hide'); if (mapMode === 'aq') { startAquarium(); enterRegion(r); } else if (mapMode === 'lab') openLab(r.key); else quizTopics(r); };
+  if (mapMode === 'quiz') $('pWorld').onclick = () => { $('map').classList.add('hide'); quizTopics(null); };
+}
+
+// ---------------- screens
+function startAquarium() { aqActive = true; $('home').classList.add('hide'); $('bar').classList.remove('hide'); $('hint').classList.remove('hide'); }
+function goHome() { aqActive = false; hideCard(); $('act').classList.add('hide'); $('bar').classList.add('hide'); $('hint').classList.add('hide'); $('fly').classList.add('hide'); $('home').classList.remove('hide'); }
+function setHint(t) { const h = $('hint'); h.textContent = t; h.classList.remove('hide'); clearTimeout(setHint.t); setHint.t = setTimeout(() => h.classList.add('hide'), 7000); }
+function showLoading(t, f) { $('loading').classList.remove('hide'); $('loadTxt').textContent = t; $('loadBar').style.width = (f * 100) + '%'; }
+function hideLoading() { $('loading').classList.add('hide'); }
+
+$('hAq').onclick = () => openMap('aq');
+$('hQuiz').onclick = () => openQuiz();
+$('hCred').onclick = showCredits;
+let labOpen = false;
+const lab = new FoodWebLab({ regions: REGIONS, openMap: () => openMap('lab'), onClose: () => { labOpen = false; if (!aqActive) $('home').classList.remove('hide'); } });
+function openLab(key) { labOpen = true; hideCard(); $('map').classList.add('hide'); $('home').classList.add('hide'); lab.open(key); }
+$('hLab').onclick = () => { $('home').classList.add('hide'); openMap('lab'); };
+$('bLab').onclick = () => openLab(region ? region.key : 'north-pacific');
+$('mapClose').onclick = () => { $('map').classList.add('hide'); if (mapMode === 'lab' && labOpen) return; if (mapMode !== 'aq' || !region) { if (!aqActive) $('home').classList.remove('hide'); } };
+$('bChange').onclick = () => openMap('aq');
+$('bAct').onclick = () => { const on = $('act').classList.toggle('hide'); $('bAct').classList.toggle('on', !on); renderActivity(); };
+$('bFly').onclick = () => {
+  if (mode === 'fly') { resetView(); setHint('Back on the tripod'); return; }
+  mode = 'fly'; follow = null; cam.pos.set(0, 0, 0); cam.flyYaw = cam.yaw; cam.flyPitch = cam.pitch;
+  $('bFly').classList.add('on'); $('fly').classList.toggle('hide', !matchMedia('(pointer:coarse)').matches);
+  setHint(matchMedia('(pointer:coarse)').matches ? 'Stick to swim · ▲▼ up and down · drag to look' : 'WASD to swim · E/Q up and down · Shift for speed · drag to look');
+};
+$('bReset').onclick = () => { resetView(); hideCard(); };
+$('bQuiz').onclick = () => openQuiz(region);
+$('bHome').onclick = goHome;
+$('credClose').onclick = () => $('credits').classList.add('hide');
+
+async function showCredits() {
+  const t = await fetch('data/credits.txt').then(r => r.text());
+  let h = esc(t).replace(/&lt;b&gt;/g, '<b>').replace(/&lt;\/b&gt;/g, '</b>').replace(/&lt;i&gt;/g, '<i>').replace(/&lt;\/i&gt;/g, '</i>')
+    .replace(/&lt;color=(#[0-9A-Fa-f]{6})&gt;/g, '<span style="color:$1">').replace(/&lt;\/color&gt;/g, '</span>')
+    .replace(/&lt;size=\d+%&gt;/g, '<span style="font-size:1.35em">').replace(/&lt;\/size&gt;/g, '</span>');
+  $('credTxt').innerHTML = h; $('credits').classList.remove('hide');
+}
+
+// ---------------- quiz
+let Q = null;
+async function getBank() { if (!BANK) { showLoading('Loading questions…', 0.5); BANK = await fetch('data/bank.json').then(r => r.json()); hideLoading(); } return BANK; }
+const isGlobal = q => !q.regions || !q.regions.length || q.regions.includes('global');
+const isLocal = (q, k) => k && q.regions && q.regions.includes(k);
+function matches(q, rk, topics, species) {
+  if ((q.difficulty || 1) > 3) return false;
+  if (species && !(String(q.species || '').toLowerCase() === species.name.toLowerCase() || q.modelKey === species.key)) return false;
+  if (rk && !(isGlobal(q) || isLocal(q, rk))) return false;
+  if (topics && topics.size && !(q.topics || []).some(t => topics.has(t))) return false;
+  return true;
+}
+function draw(src, n) {
+  const out = []; if (n <= 0 || !src.length) return out;
+  const groups = Object.values(src.reduce((m, q) => ((m[q.type] = m[q.type] || []).push(q), m), {})).map(shuffle); shuffle(groups);
+  let i = 0; while (out.length < n && groups.some(g => g.length)) { const g = groups[i % groups.length]; if (g.length) out.push(g.shift()); i++; }
+  for (const q of out) src.splice(src.indexOf(q), 1); return out;
+}
+function buildRound(bank, n, rk, topics, species) {
+  const pool = bank.filter(q => matches(q, rk, topics, species)); let picked = [];
+  if (rk) { const local = pool.filter(q => isLocal(q, rk)), glob = pool.filter(q => !isLocal(q, rk)); picked.push(...draw(local, Math.ceil(n / 2))); picked.push(...draw(glob, n - picked.length)); picked.push(...draw(local, n - picked.length)); }
+  else picked = draw(pool, n);
+  shuffle(picked);
+  const similar = (a, b) => a.type === b.type || (a.species && a.species === b.species);
+  for (let k = 1; k < picked.length; k++) if (similar(picked[k - 1], picked[k])) for (let j = k + 1; j < picked.length; j++) if (!similar(picked[k - 1], picked[j])) { [picked[k], picked[j]] = [picked[j], picked[k]]; break; }
+  return picked;
+}
+function openQuiz(r) {
+  hideCard();
+  if (r) quizTopics(r); else { $('home').classList.add('hide'); openMap('quiz'); }
+}
+async function quizTopics(r) {
+  const bank = await getBank(); const sel = new Set(TOPICS.map(t => t.key)); let count = 10;
+  const body = $('quizBody'); $('quiz').classList.remove('hide'); $('home').classList.add('hide');
+  const render = () => {
+    const avail = bank.filter(q => matches(q, r && r.key, sel)).length;
+    body.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px"><div><div class="step">Fish Quiz · Step 2</div><h2>${r ? esc(r.name) : 'Whole world'}: what should we ask about?</h2></div><button id="qx">Close</button></div>
+      <div class="topics">${TOPICS.map(t => `<button class="topic ${sel.has(t.key) ? 'on' : ''}" data-k="${t.key}"><span class="ck"></span><span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></span></button>`).join('')}</div>
+      <label><b>Number of questions: <span id="qn">${Math.min(count, avail)}</span></b><input type="range" id="qc" min="10" max="30" step="5" value="${count}"></label>
+      <div class="mute" style="font-size:13px">${avail} questions match.</div>
+      <div class="qnav"><button id="qBack">Change place</button><button class="primary" id="qGo" ${avail ? '' : 'disabled'}>Start quiz</button></div>`;
+    body.querySelectorAll('.topic').forEach(b => b.onclick = () => { sel.has(b.dataset.k) ? sel.delete(b.dataset.k) : sel.add(b.dataset.k); render(); });
+    $('qc').oninput = e => { count = +e.target.value; $('qn').textContent = Math.min(count, avail); };
+    $('qx').onclick = closeQuiz; $('qBack').onclick = () => { $('quiz').classList.add('hide'); openMap('quiz'); };
+    $('qGo').onclick = () => runQuiz(buildRound(bank, count, r && r.key, sel), r ? r.name : 'Whole world');
+  };
+  render();
+}
+async function startSpeciesQuiz(s) {
+  const bank = await getBank(); let round = buildRound(bank, 5, null, null, s);
+  if (round.length < 3) round = round.concat(buildRound(bank, 5 - round.length, region && region.key, new Set(['species', 'habitat', 'bodies'])).filter(q => !round.includes(q)));
+  $('quiz').classList.remove('hide'); runQuiz(round, s.name);
+}
+function closeQuiz() { $('quiz').classList.add('hide'); if (!aqActive) $('home').classList.remove('hide'); }
+
+function runQuiz(qs, label) { Q = { qs, i: 0, score: 0, label, answers: [] }; showQ(); }
+const norm = s => String(s).toLowerCase().trim().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
+function showQ() {
+  const body = $('quizBody'); const q = Q.qs[Q.i];
+  if (!q) return showResults();
+  let html = `<div class="qhead"><span>${esc(Q.label)} · Question ${Q.i + 1} of ${Q.qs.length}</span><span>Score ${Q.score}</span><button id="qx" style="padding:4px 10px">✕</button></div>
+    <div class="prog"><b style="width:${Q.i / Q.qs.length * 100}%"></b></div><div class="qprompt">${esc(q.prompt)}</div><div id="qa"></div><div id="qfb"></div><div class="qnav" id="qnav"></div>`;
+  body.innerHTML = html; body.scrollTop = 0; $('qx').onclick = closeQuiz;
+  const qa = $('qa'); let check;
+  const submitBtn = (fn) => { $('qnav').innerHTML = '<button class="primary" id="qSub">Check</button>'; $('qSub').onclick = fn; };
+  if (q.type === 'TrueFalse' || q.type === 'MultipleChoice') {
+    const opts = q.type === 'TrueFalse' ? ['True', 'False'] : q.options; const right = q.type === 'TrueFalse' ? (q.answerBool ? 0 : 1) : q.correctIndex;
+    const order = q.type === 'TrueFalse' ? [0, 1] : shuffle(opts.map((_, i) => i));
+    qa.innerHTML = `<div class="opts">${order.map(i => `<button data-i="${i}">${esc(opts[i])}</button>`).join('')}</div>`;
+    qa.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; qa.querySelectorAll('button').forEach(x => { x.disabled = true; if (+x.dataset.i === right) x.classList.add('right'); });
+      if (i !== right) b.classList.add('wrong'); answer(i === right, `The answer is: ${opts[right]}.`);
+    });
+  } else if (q.type === 'FillIn') {
+    qa.innerHTML = `<input type="text" id="fi" placeholder="Type your answer" autocomplete="off">`; const fi = $('fi'); fi.focus();
+    check = () => { const ok = q.accepted.some(a => norm(a) === norm(fi.value)); fi.disabled = true; answer(ok, `Accepted answer: ${q.accepted[0]}.`); };
+    fi.onkeydown = e => { if (e.key === 'Enter' && fi.value.trim()) check(); }; submitBtn(check);
+  } else if (q.type === 'Matching') {
+    const rights = shuffle(q.right.map((_, i) => i));
+    qa.innerHTML = q.left.map((l, i) => `<div class="mrow"><b>${esc(l)}</b><select data-i="${i}"><option value="">Choose…</option>${rights.map(j => `<option value="${j}">${esc(q.right[j])}</option>`).join('')}</select></div>`).join('');
+    check = () => { let n = 0; qa.querySelectorAll('select').forEach(s => { const ok = +s.value === +s.dataset.i && s.value !== ''; if (ok) n++; s.disabled = true; s.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; if (!ok) s.insertAdjacentHTML('afterend', `<div class="good" style="grid-column:2;font-size:13px">${esc(q.right[+s.dataset.i])}</div>`); }); answer(n === q.left.length, `${n} of ${q.left.length} matched.`); };
+    submitBtn(check);
+  } else if (q.type === 'Categorize') {
+    const order = shuffle(q.items.map((_, i) => i)); const pick = {};
+    qa.innerHTML = order.map(i => `<div class="cat" data-i="${i}"><span class="it">${esc(q.items[i])}</span>${q.buckets.map((b, k) => `<button data-k="${k}">${esc(b)}</button>`).join('')}</div>`).join('');
+    qa.querySelectorAll('.cat').forEach(row => row.querySelectorAll('button').forEach(b => b.onclick = () => { pick[row.dataset.i] = +b.dataset.k; row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+    check = () => { let n = 0; qa.querySelectorAll('.cat').forEach(row => { const i = +row.dataset.i, ok = pick[i] === q.itemBucket[i]; if (ok) n++; row.querySelectorAll('button').forEach(x => { x.disabled = true; if (+x.dataset.k === q.itemBucket[i]) x.style.borderColor = 'var(--ok)'; }); row.querySelector('.it').className = 'it ' + (ok ? 'good' : 'badc'); }); answer(n === q.items.length, `${n} of ${q.items.length} sorted correctly.`); };
+    submitBtn(check);
+  } else if (q.type === 'Ordering') {
+    let cur = shuffle(q.order.map((_, i) => i)); if (cur.every((v, i) => v === i) && cur.length > 1) cur.reverse();
+    const rend = (done) => { qa.innerHTML = cur.map((i, k) => `<div class="ord"><span class="n">${k + 1}</span><span class="t ${done ? (i === k ? 'good' : 'badc') : ''}">${esc(q.order[i])}</span>${done ? '' : `<button data-k="${k}" data-d="-1" ${k ? '' : 'disabled'}>▲</button><button data-k="${k}" data-d="1" ${k < cur.length - 1 ? '' : 'disabled'}>▼</button>`}</div>`).join(''); if (!done) qa.querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k, j = k + +b.dataset.d; [cur[k], cur[j]] = [cur[j], cur[k]]; rend(false); }); };
+    rend(false);
+    check = () => { rend(true); const ok = cur.every((v, i) => v === i); answer(ok, 'Correct order: ' + q.order.join(' → ')); };
+    submitBtn(check);
+  } else if (q.type === 'Slider') {
+    const min = q.min || 0, max = q.max, step = (max - min) <= 20 ? 0.5 : Math.max(1, Math.round((max - min) / 100));
+    const start = min + Math.round((max - min) / 2 / step) * step;
+    qa.innerHTML = `<div class="sliderVal"><span id="sv">${start}</span> ${esc(q.unit || '')}</div><input type="range" id="sl" min="${min}" max="${max}" step="${step}" value="${start}"><div style="display:flex;justify-content:space-between" class="mute"><span>${min}</span><span>${max}</span></div>`;
+    $('sl').oninput = e => $('sv').textContent = e.target.value;
+    check = () => { const v = +$('sl').value; $('sl').disabled = true; answer(Math.abs(v - q.answer) <= (q.tolerance || 0), `The answer is about ${q.answer} ${q.unit || ''}.`); };
+    submitBtn(check);
+  }
+}
+function answer(ok, reveal) {
+  const q = Q.qs[Q.i]; if (ok) Q.score++; Q.answers.push({ q, ok });
+  $('qfb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b class="${ok ? 'good' : 'badc'}">${ok ? 'Correct!' : 'Not quite.'}</b>${ok ? '' : esc(reveal) + ' '}${esc(q.feedback || '')}</div>`;
+  $('qnav').innerHTML = `<button class="primary" id="qNext">${Q.i + 1 < Q.qs.length ? 'Next question' : 'See results'}</button>`;
+  $('qNext').onclick = () => { Q.i++; showQ(); }; $('qNext').focus();
+}
+function showResults() {
+  const n = Q.qs.length, pct = n ? Math.round(Q.score / n * 100) : 0;
+  const msg = pct >= 90 ? 'Ocean expert!' : pct >= 70 ? 'Great work!' : pct >= 50 ? 'Good effort, keep exploring.' : 'Dive back into the aquarium and try again.';
+  $('quizBody').innerHTML = `<div class="step">${esc(Q.label)}</div><h2>${Q.score} / ${n} · ${pct}%</h2><p>${msg}</p>
+    <h3 style="margin-top:14px">Review</h3><ol style="padding-left:20px">${Q.answers.map(a => `<li class="${a.ok ? 'good' : 'badc'}" style="margin-bottom:4px"><span style="color:var(--txt)">${esc(a.q.prompt)}</span> ${a.ok ? '✓' : '✗'}</li>`).join('')}</ol>
+    <div class="qnav"><button id="qAgain">New quiz</button><button class="primary" id="qDone">${aqActive ? 'Back to the aquarium' : 'Main menu'}</button></div>`;
+  $('qAgain').onclick = () => { $('quiz').classList.add('hide'); openMap('quiz'); };
+  $('qDone').onclick = closeQuiz;
+}
+
+// ---------------- loop
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (labOpen) return;
+  if (env.t) { env.update(t, dt); updateFish(dt); }
+  updateCamera(dt);
+  renderer.render(scene, camera);
+}
+window.__aq = { lab, openLab, env, scene, camera, renderer, frame, enterRegion: k => enterRegion(REGIONS.find(r => r.key === k)), startAquarium, get agents() { return agents; }, get targets() { return targets; }, showCard, pick, cam };
+
+(async () => {
+  SPECIES = await fetch('data/species.json').then(r => r.json());
+  for (const s of SPECIES) BYKEY[s.key] = s;
+  // idle background behind the menu
+  env.build('coral-triangle', SMALL ? 0.5 : 0.8);
+  if (!window.__noLoop) renderer.setAnimationLoop(frame);
+  const h = location.hash.slice(1); const r = REGIONS.find(x => x.key === h);
+  if (r) { startAquarium(); enterRegion(r); }
+})();
+</script>
+</body>
+</html>
