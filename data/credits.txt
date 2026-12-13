@@ -1,0 +1,57 @@
+<size=130%><b>Credits, References and Acknowledgements</b></size>
+
+<b>E-Fish In Sea: Virtual Aquarium, Quiz and Food Web Lab (web version)</b>
+Created by Loic Penninck (Copo Studio / Fish Friendly Food).
+
+
+<b><color=#FFD866>Original project</color></b>
+
+The first Virtual Aquarium Exhibit and Virtual Aquarium Quiz (v0.1.x) credits, including the assets and tutorials used there, carry over to this version. Keep that list here (copy it from the credits screen of the v0.1.2 builds on Unity Play).
+
+
+<b><color=#FFD866>Built with</color></b>
+
+• <b>three.js</b> (MIT licence): the 3D engine for this web version, with its GLTF loader and the meshoptimizer decoder.
+• <b>Blender</b> and <b>glTF-Transform</b>: used to convert the low-poly models to compressed GLB files.
+• The first versions were built with <b>Unity</b> (Unity Technologies).
+• <b>Blender</b> (Blender Foundation, GPL): used headless to generate the 3D models, armatures and swim animations.
+• <b>Python</b> with Pillow, NumPy, cairocffi (cairo graphics), ReportLab (PDF worksheets) and GeoPandas.
+• <b>DejaVu fonts</b> (Bitstream Vera / DejaVu license) on the worksheets and previews.
+• All 3D models, textures, landscapes and patterns were generated procedurally for this project (no third-party models). Any Asset Store or Package Manager assets you add later should be listed here with their license.
+• Development assistance: Claude (Anthropic), an AI assistant, helped write the code, models, data and questions. Facts were checked against the references below, but please report any errors.
+
+
+<b><color=#FFD866>Map data</color></b>
+
+• <b>Natural Earth</b> (naturalearthdata.com): world map, public domain.
+
+
+<b><color=#FFD866>Science and education references</color></b>
+
+• <b>NOAA Ocean Literacy</b>: <i>Ocean Literacy: The Essential Principles and Fundamental Concepts of Ocean Sciences for Learners of All Ages</i> (NOAA, National Marine Educators Association and partners). The quiz's learning objectives are mapped to its 7 principles.
+• <b>NOAA Fisheries / FishWatch</b> (fisheries.noaa.gov): US fishery status, gear and species profiles.
+• <b>UNEP Mediterranean Action Plan (UNEP/MAP) and the Barcelona Convention</b>: Mediterranean ecosystems, pollution, seagrass (Posidonia) and invasive species.
+• <b>FAO, <i>The State of World Fisheries and Aquaculture</i> (SOFIA)</b>: world catches, top species, aquaculture share, fishmeal.
+• <b>FishBase</b> (Froese & Pauly, eds., fishbase.org) and <b>SeaLifeBase</b> (sealifebase.org): species identification features, sizes, habitats, diets and scale types.
+• <b>ICES</b> (International Council for the Exploration of the Sea) advice: North Atlantic stocks (cod, mackerel, blue whiting, hake, plaice, herring).
+• <b>IUCN Red List</b> (iucnredlist.org): conservation status (e.g. European eel, beluga sturgeon, Mekong giant catfish, Nassau grouper, humphead wrasse).
+• <b>CITES</b>: international trade controls (humphead wrasse, sturgeon caviar, eels).
+• <b>CCAMLR</b>: Antarctic krill and toothfish management.
+• <b>IPHC</b> (International Pacific Halibut Commission) and <b>SPRFMO</b> (South Pacific Regional Fisheries Management Organisation).
+• <b>Marine Stewardship Council</b> (msc.org) for fishery certification examples.
+• <b>Paine, R. T. (1966, 1969)</b> on <i>Pisaster</i> sea stars and the keystone species concept.
+• <b>Estes, J. A. & Palmisano, J. F. (1974)</b>, sea otters, urchins and kelp forests (trophic cascades).
+• <b>Lindeman, R. L. (1942)</b>, the trophic-dynamic concept (the ~10% energy transfer rule).
+• <b>Myers, R. A. et al. (1997)</b> and the Grand Banks cod collapse (1992 moratorium).
+• <b>Roman, J. & McCarthy, J. J. (2010)</b>, the "whale pump".
+• <b>Diaz, R. J. & Rosenberg, R. (2008)</b>, dead zones and nutrient pollution.
+• <b>Hughes, T. P. et al. (2017, 2018)</b>, coral bleaching.
+• <b>Castello, L. et al. (2009)</b>, community management of arapaima (pirarucu) in the Amazon.
+• <b>Smithsonian Ocean</b> (ocean.si.edu) and the <b>Monterey Bay Aquarium</b> (montereybayaquarium.org) for species facts and Seafood Watch guidance.
+
+The Food Web Lab is a simplified teaching model. It shows the direction of changes (for example, fewer sea otters → more urchins → less kelp), not real predictions. Fishery notes are short summaries for students, based on published assessments up to 2025; stocks change, so check current assessments before teaching from them.
+
+
+<b><color=#FFD866>Thanks</color></b>
+
+To the teachers, students and testers of E-Fish In Sea, and to the scientists, fishers and communities whose work these lessons are built on.
