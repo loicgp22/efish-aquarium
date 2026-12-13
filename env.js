@@ -102,6 +102,27 @@ function dotTexture() {
   g.fillStyle = gr; g.fillRect(0, 0, 32, 32); DOT = new THREE.CanvasTexture(c); return DOT;
 }
 
+// Caustics: the moving net of light that the waves focus onto the seafloor. Added to the floor and scenery
+// materials (shader patch), fading with depth; switched off at night.
+const U = { uTime: { value: 0 }, uCaus: { value: 0.3 }, uSurf: { value: 7 }, uNight: { value: 0 } };
+function caustic(mat) {
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uTime, uCaus, uSurf, uNight;\nvarying vec3 vWPos;\n' + sh.fragmentShader.replace('#include <fog_fragment>', `
+  {
+    vec2 q = vWPos.xz * 0.42;
+    float v = sin(q.x * 2.9 + uTime * 0.9) + sin(q.y * 2.6 - uTime * 1.1) + sin((q.x + q.y) * 2.1 + uTime * 0.7) + sin((q.x - q.y) * 1.7 - uTime * 0.5);
+    float c = pow(1.0 - abs(sin(v * 1.3)), 7.0);
+    float fade = clamp(1.0 - (uSurf - vWPos.y) / 16.0, 0.0, 1.0);
+    gl_FragColor.rgb += uCaus * (1.0 - uNight) * c * fade * vec3(0.85, 1.0, 0.95);
+  }
+  #include <fog_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'caustic';
+  return mat;
+}
+
 export class Environment {
   constructor(scene) { this.scene = scene; this.group = new THREE.Group(); scene.add(this.group); this.t = null; this.anim = []; }
 
@@ -132,8 +153,11 @@ export class Environment {
     this.s = Math.abs(hashStr(region)) % 1000; this.rand = rng(hashStr(region));
     const R = (a, b) => a + this.rand() * (b - a);
     const toLinear = c => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
-    this.scene.background = toLinear(t.water);
-    this.scene.fog = new THREE.Fog(toLinear(t.water), t.visibility * 0.12, t.visibility);
+    this.dayBg = toLinear(t.water); this.nightBg = toLinear(lerpC(t.deep, hex('#02060E'), 0.6));
+    this.scene.background = this.dayBg.clone();
+    this.scene.fog = new THREE.Fog(this.dayBg.clone(), t.visibility * 0.12, t.visibility);
+    U.uSurf.value = t.surfaceY; U.uCaus.value = t.river ? 0.05 : t.clear ? 0.34 : t.visibility >= 40 ? 0.26 : 0.14;
+    this.tinted = [];
 
     // floor
     const fl = new Builder(); const Rr = Math.max(40, t.visibility * 0.9), seg = Math.round(72 * detail);
@@ -153,7 +177,7 @@ export class Environment {
       const p00 = Pt(radii[i], a0), p01 = Pt(radii[i], a1), p10 = Pt(radii[i + 1], a0), p11 = Pt(radii[i + 1], a1);
       fl.tri(p00, p11, p10, ground(p00, p11, p10)); fl.tri(p00, p01, p11, ground(p00, p01, p11));
     }
-    this.add(fl.mesh());
+    const floor = fl.mesh(); caustic(floor.material); this.tinted.push(floor.material); this.add(floor);
 
     // haze dome
     const dm = new Builder(); { const Rd = t.visibility * 0.85, sg = 24, rings = 12;
@@ -163,10 +187,10 @@ export class Environment {
         const h = (i + 0.5) / rings; const col = h < 0.5 ? lerpC(t.deep, t.water, h * 2) : lerpC(t.water, t.surface, (h - 0.5) * 1.4);
         dm.tri(Q(v0, a0), Q(v1, a1), Q(v1, a0), col, false); dm.tri(Q(v0, a0), Q(v0, a1), Q(v1, a1), col, false);
       } }
-    const dome = dm.mesh(); dome.material.fog = false; dome.renderOrder = -1; dome.material.depthWrite = false; this.add(dome);
+    const dome = dm.mesh(); this.tinted.push(dome.material); dome.material.fog = false; dome.renderOrder = -1; dome.material.depthWrite = false; this.add(dome);
 
     // scenery
-    const m = new Builder(); this.scenery(m, R, detail); this.add(m.mesh());
+    const m = new Builder(); this.scenery(m, R, detail); const sc = m.mesh(); caustic(sc.material); this.tinted.push(sc.material); this.add(sc);
     this.surface(R);
     if (t.clear || (!t.river && t.visibility >= 40)) this.rays(R);
     this.snow(R); this.bubbles(R);
@@ -222,16 +246,19 @@ export class Environment {
     const coneDown = (top, w, depth, seg, c) => { const tip = add(top, [R(-0.3, 0.3) * w, -depth, R(-0.3, 0.3) * w]); for (let k = 0; k < seg; k++) { const a0 = 2 * Math.PI * k / seg, a1 = 2 * Math.PI * (k + 1) / seg, r0 = w * (0.7 + 0.3 * Math.sin(k * 1.7)), r1 = w * (0.7 + 0.3 * Math.sin((k + 1) * 1.7)); m.tri(add(top, [Math.cos(a0) * r0, 0, Math.sin(a0) * r0]), add(top, [Math.cos(a1) * r1, 0, Math.sin(a1) * r1]), tip, c); } };
 
     const S = (a, b, tall) => this.spot(R, a, b, tall);
-    for (let i = 0; i < n(t.rocky ? 160 : 70); i++) { const p = S(3, vis * 0.75, false); let s = R(0.2, 1.2) * (1 + Math.hypot(...p) / 25); if (p[2] > 0 && p[2] < 15 && Math.abs(p[0]) < 8) s = Math.min(s, 0.45); rock(p, s, rnd() > 0.5 ? t.rock : t.rock2, t.kelp || t.reef); }
+    // places animals can call home (world coords: the builder flips z)
+    const A = this.anchors = { reef: [], kelp: [], grass: [], rocks: [], trunks: [], ice: [] };
+    const pin = (k, p) => { A[k].push(new THREE.Vector3(p[0], p[1], -p[2])); return p; };
+    for (let i = 0; i < n(t.rocky ? 160 : 70); i++) { const p = S(3, vis * 0.75, false); let s = R(0.2, 1.2) * (1 + Math.hypot(...p) / 25); if (p[2] > 0 && p[2] < 15 && Math.abs(p[0]) < 8) s = Math.min(s, 0.45); rock(p, s, rnd() > 0.5 ? t.rock : t.rock2, t.kelp || t.reef); if (s > 0.6) pin('rocks', p); }
     for (let i = 0; i < n(90); i++) { const p = S(2, 22, false); if (t.river) rock(p, R(0.05, 0.15), lerpC(t.rock, t.sand2, 0.5), false); else if (rnd() < 0.25 && !t.lakeBed) star(p, R(0.12, 0.2), rnd() > 0.5 ? hex('#D8603A') : hex('#B4469A')); else shell(p, R(0.05, 0.12)); }
-    if (t.reef) { for (let i = 0; i < n(110); i++) brain(S(4, vis * 0.6, false), R(0.3, 1.2)); for (let i = 0; i < n(80); i++) stag(S(4, vis * 0.6, true), R(0.5, 1.4)); for (let i = 0; i < n(40); i++) table(S(5, vis * 0.6, true), R(0.6, 1.8)); for (let i = 0; i < n(50); i++) fan(S(5, vis * 0.6, true), R(0.6, 1.5)); for (let i = 0; i < n(40); i++) sponge(S(5, vis * 0.6, true), R(0.4, 1.2)); }
-    if (t.seagrass) for (let i = 0; i < n(t.reef ? 70 : 160); i++) grass(S(3, vis * 0.5, false), R(0.6, 1.2), hex('#4E8A3A'), 9);
-    if (t.kelp) for (let i = 0; i < n(130); i++) kelp(S(6, vis * 0.7, true));
-    if (t.sponges) for (let i = 0; i < n(80); i++) sponge(S(4, vis * 0.6, true), R(0.3, 1.0), this.region === 'baikal');
-    if (t.mangrove) for (let i = 0; i < n(14); i++) mangrove(S(14, vis * 0.5, true));
-    if (t.floodedForest) for (let i = 0; i < n(60); i++) trunk(S(5, 30, true));
-    if (t.river) { for (let i = 0; i < n(30); i++) log(S(4, 30, false), R(1.5, 4)); for (let i = 0; i < n(120); i++) { const p = S(4, 30, false); if (Math.abs(p[0]) > 6) grass(p, R(1.2, 2.5), this.region === 'amazon' ? hex('#5A6A2E') : hex('#6A8A3A'), 6); } }
-    if (t.lakeBed) for (let i = 0; i < n(60); i++) grass(S(3, 25, false), R(0.4, 1.0), hex('#5E8A42'), 7);
+    if (t.reef) { for (let i = 0; i < n(110); i++) brain(pin('reef', S(4, vis * 0.6, false)), R(0.3, 1.2)); for (let i = 0; i < n(80); i++) stag(pin('reef', S(4, vis * 0.6, true)), R(0.5, 1.4)); for (let i = 0; i < n(40); i++) table(S(5, vis * 0.6, true), R(0.6, 1.8)); for (let i = 0; i < n(50); i++) fan(S(5, vis * 0.6, true), R(0.6, 1.5)); for (let i = 0; i < n(40); i++) sponge(S(5, vis * 0.6, true), R(0.4, 1.2)); }
+    if (t.seagrass) for (let i = 0; i < n(t.reef ? 70 : 160); i++) grass(pin('grass', S(3, vis * 0.5, false)), R(0.6, 1.2), hex('#4E8A3A'), 9);
+    if (t.kelp) for (let i = 0; i < n(130); i++) kelp(pin('kelp', S(6, vis * 0.7, true)));
+    if (t.sponges) for (let i = 0; i < n(80); i++) sponge(pin('reef', S(4, vis * 0.6, true)), R(0.3, 1.0), this.region === 'baikal');
+    if (t.mangrove) for (let i = 0; i < n(14); i++) mangrove(pin('trunks', S(14, vis * 0.5, true)));
+    if (t.floodedForest) for (let i = 0; i < n(60); i++) trunk(pin('trunks', S(5, 30, true)));
+    if (t.river) { for (let i = 0; i < n(30); i++) log(pin('trunks', S(4, 30, false)), R(1.5, 4)); for (let i = 0; i < n(120); i++) { const p = S(4, 30, false); if (Math.abs(p[0]) > 6) { pin('grass', p); grass(p, R(1.2, 2.5), this.region === 'amazon' ? hex('#5A6A2E') : hex('#6A8A3A'), 6); } } }
+    if (t.lakeBed) for (let i = 0; i < n(60); i++) grass(pin('grass', S(3, 25, false)), R(0.4, 1.0), hex('#5E8A42'), 7);
     if (t.shipwreck) wreck(S(18, Math.min(35, vis * 0.5), true));
     if (t.ice) { const ice = hex('#DDEEF6'), ice2 = hex('#A8CCE0'); for (let i = 0; i < n(70); i++) { const r = R(6, vis * 0.7), a = R(0, 6.28); const d = R(0.5, 2.5) * (1 + r / 30), w = d * R(0.6, 1.4); coneDown([r * Math.cos(a), t.surfaceY, r * Math.sin(a)], w, d, 5, i % 2 === 0 ? ice : ice2); } for (let i = 0; i < 5; i++) { const r = R(vis * 0.35, vis * 0.7), a = R(0, 6.28); if (Math.sin(a) > 0.6 && r < 30) continue; coneDown([r * Math.cos(a), t.surfaceY + 1, r * Math.sin(a)], R(8, 18), R(14, 30), 7, ice2); } }
   }
@@ -248,13 +275,13 @@ export class Environment {
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-    this.add(mesh);
+    this.tinted.push(mesh.material); this.add(mesh);
     const base = Float32Array.from(pos.array);
     this.anim.push(time => { for (let i = 0; i < pos.count; i++) { const bx = base[i * 3], bz = base[i * 3 + 2]; pos.array[i * 3 + 1] = base[i * 3 + 1] + 0.18 * Math.sin(bx * 0.35 + time * 1.1) + 0.12 * Math.sin(-bz * 0.5 - time * 0.8); } pos.needsUpdate = true; });
   }
 
   rays(R) {
-    const t = this.t; const grp = new THREE.Group(); this.add(grp);
+    const t = this.t; const grp = new THREE.Group(); this.add(grp); this.rayGroup = grp;
     for (let i = 0; i < 9; i++) {
       const x = R(-14, 14), z = R(4, 28), w = R(0.4, 1.3), h = t.surfaceY - t.floorY + 4;
       const g = new THREE.BufferGeometry();
@@ -276,7 +303,7 @@ export class Environment {
 
   snow(R) {
     const t = this.t, n = t.river ? 900 : 500;
-    const p = this.points(n, t.river ? 0xd9cc99 : 0xffffff, 0.08, 0.55); const a = p.geometry.attributes.position.array;
+    const p = this.points(n, t.river ? 0xd9cc99 : 0xffffff, 0.08, 0.55); const a = p.geometry.attributes.position.array; this.snowPts = p; this.snowDay = p.material.color.clone();
     const sp = []; for (let i = 0; i < n; i++) { a[i * 3] = R(-20, 20); a[i * 3 + 1] = R(-6, 8); a[i * 3 + 2] = -R(-8, 32); sp.push(R(0.02, 0.08)); }
     this.anim.push((time, dt) => { for (let i = 0; i < n; i++) { a[i * 3 + 1] -= sp[i] * dt; a[i * 3] += Math.sin(time * 0.3 + i) * 0.003; if (a[i * 3 + 1] < -6) a[i * 3 + 1] = 8; } p.geometry.attributes.position.needsUpdate = true; });
   }
@@ -301,5 +328,16 @@ export class Environment {
     }
   }
 
-  update(time, dt) { for (const f of this.anim) f(time, dt); }
+  /** 0 = day, 1 = night: darker water, closer fog, no caustics or light rays, glowing plankton. */
+  setNight(n) {
+    const t = this.t; if (!t) return; this.night = n; U.uNight.value = n;
+    this.scene.background.copy(this.dayBg).lerp(this.nightBg, n);
+    this.scene.fog.color.copy(this.scene.background);
+    this.scene.fog.near = t.visibility * (0.12 - 0.08 * n); this.scene.fog.far = t.visibility * (1 - 0.55 * n);
+    const tint = new THREE.Color(1, 1, 1).lerp(new THREE.Color(0.22, 0.28, 0.46), n);
+    for (const m of this.tinted) m.color.copy(tint);
+    if (this.rayGroup) this.rayGroup.visible = n < 0.5;
+    if (this.snowPts) { const m = this.snowPts.material; m.color.copy(this.snowDay).lerp(new THREE.Color(0.45, 1, 0.9), n); m.size = 0.08 + 0.05 * n; m.blending = n > 0.5 ? THREE.AdditiveBlending : THREE.NormalBlending; m.opacity = 0.55 + 0.35 * n; }
+  }
+  update(time, dt) { U.uTime.value = time; for (const f of this.anim) f(time, dt); }
 }

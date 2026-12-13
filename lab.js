@@ -156,6 +156,13 @@ export class FoodWebLab {
     if (!this.raf) { let last = performance.now(), acc = 0; const loop = t => { this.raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (t - last) / 1000); last = t; if (this.el.classList.contains('hide')) return; if (this.mode === 'sandbox') { acc += dt * 60; let n = Math.min(10, acc | 0); acc -= n; while (n--) this.sim.step(); this.report(); } this.paint(); }; this.raf = requestAnimationFrame(loop); }
   }
   close() { this.el.classList.add('hide'); this.onClose && this.onClose(); }
+  /** What the player changed (Sandbox or Fishing boss), so the aquarium can show it. null = leave as is. */
+  snapshot() {
+    const s = this.sim; if (!s || this.mode === 'build') return null;
+    const changed = {};
+    for (const n of s.nodes) { if (s.isAbstract(n) || n === s.invader) continue; const b = s.B[n]; if (Math.abs(b - 1) > 0.15) changed[n] = +b.toFixed(2); }
+    return { key: s.place.key, changed };
+  }
   build() {
     const el = this.el = document.createElement('div'); el.id = 'lab';
     el.innerHTML = `<div class="top"><h2></h2>
@@ -279,7 +286,7 @@ export class FoodWebLab {
     const s = this.sim, p = s.place, side = this.side, nm = k => esc(this.data.name(k)), fishery = nm(s.fishery);
     const pctf = v => Math.round(v * 100) + '%';
     if (this.mode === 'sandbox') {
-      side.innerHTML = `<h3>Sandbox</h3><p>Change the world and watch the web respond. Tap a species to see what it eats and what eats it, or to remove it.</p>${this.fisheryPicker()}
+      side.innerHTML = `<h3>Sandbox</h3><p>Change the world and watch the web respond. Tap a species to see what it eats and what eats it, or to remove it.</p><p class="mute" style="font-size:13px">When you close the lab, your changes show up in this place's aquarium dive.</p>${this.fisheryPicker()}
         ${this.slider('lT', 'Water warmer by', v => '+' + (v * 6).toFixed(1) + ' °C')}
         ${this.slider('lN', 'Nutrient pollution (farm and sewage runoff)', pctf)}
         ${this.slider('lX', 'Toxic pollution (mercury, pesticides)', pctf)}

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>E-Fish In Sea: Virtual Aquarium &amp; Quiz</title>
-<meta name="claude:search" content="Virtual aquarium and fish quiz: pick a place on a world map, watch 3D fish swim in its landscape, tap them for ID cards, tick an activity sheet, fly around in Free swim, and take a quiz.">
+<title>E-Fish In Sea: Virtual Aquarium 2.0</title>
+<meta name="claude:search" content="Virtual Aquarium 2.0: pick one of 20 places on a world map and dive among 3D fish that hunt, school, feed and rest, by day or night. Tap animals for ID cards, follow a spoken guided dive, complete missions for passport stamps and badges, take photos for a field journal, play a fish quiz and a food web lab. Educational, works on phones and offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f3a55">
 <link rel="icon" href="img/icon-192.png">
@@ -125,6 +125,63 @@ select option{background:#13283a}
 .qnav{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #qmodel{width:100%;height:170px;border-radius:12px;background:rgba(0,0,0,.18);display:block;margin-bottom:8px}
 #credits .panel{max-width:760px;white-space:pre-wrap;font-size:14px}
+/* 2.0 */
+#more{position:fixed;right:10px;top:56px;z-index:9;display:flex;flex-direction:column;gap:4px;padding:8px;min-width:190px}
+#more button{text-align:left;background:transparent;border-color:transparent}
+#more button:hover{background:rgba(255,255,255,.1)}
+#bar .count{display:inline-block;min-width:20px;font-size:11px;padding:1px 6px;margin-left:4px;border-radius:99px;background:rgba(255,255,255,.18)}
+#toasts{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{padding:9px 16px;border-radius:12px;background:#ffd866;color:#13222c;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:tin .35s ease}
+.toast.badge{background:#7be0a0}.toast.stamp{background:#ff9f6a}.toast.info{background:var(--panel);color:var(--txt);font-weight:500;border:1px solid var(--line)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#act h4{margin:12px 0 4px;font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+#act .mis{list-style:none;padding:0;margin:8px 0}
+#act .mis li{cursor:default;align-items:flex-start}
+#act .mis li .box{margin-top:1px}
+#act .mis small{color:var(--mute);margin-left:auto;white-space:nowrap}
+#act .stampline{padding:8px 10px;border-radius:10px;background:rgba(255,159,106,.16);font-size:13px;margin:6px 0}
+#tourBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));z-index:9;padding:12px 14px}
+.tcap{font-size:17px;line-height:1.45;margin-bottom:8px}
+.trow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.trow span{margin-right:auto;font-size:13px}
+.trow button{padding:7px 12px;min-height:40px}
+body.teacher .tcap{font-size:20px}
+#ring{position:fixed;z-index:3;border:3px solid var(--acc);border-radius:50%;pointer-events:none;box-shadow:0 0 0 4px rgba(255,216,102,.25);transition:width .2s,height .2s}
+#shot{position:fixed;inset:0;z-index:12;pointer-events:none}
+#shot .lbl{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:7px 14px;font-size:13px;white-space:nowrap}
+#shot .x{position:absolute;top:12px;right:12px;pointer-events:auto}
+#shot .shutter{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.35);pointer-events:auto}
+#shot .shutter:active{background:#fff}
+#shot .frame{position:absolute;inset:60px 18px 120px;border:2px solid rgba(255,255,255,.35);border-radius:14px}
+#flash{position:fixed;inset:0;background:#fff;z-index:60;opacity:0;pointer-events:none;transition:opacity .35s}
+#ecoBanner{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:6;padding:8px 12px;font-size:13px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 20px);flex-wrap:wrap}
+#ecoBanner button{padding:4px 10px;font-size:12px}
+#journal .panel{max-width:900px}
+.tabs{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.tabs button.on{background:var(--acc);color:#13222c}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.stamp .ring{aspect-ratio:1;border-radius:50%;border:3px dashed rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:13px;color:var(--mute)}
+.stamp .ring small{font-size:11px;margin-top:4px}
+.stamp.on .ring{border:4px double #ff9f6a;color:#ffd2b8;background:rgba(255,159,106,.12);transform:rotate(-6deg)}
+.stamp.on.fresh .ring{border-color:#9ef29e;color:#d4ffd4;background:rgba(158,242,158,.1)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{padding:12px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center;opacity:.55;display:flex;flex-direction:column;gap:3px}
+.badge.on{opacity:1;background:rgba(123,224,160,.12)}
+.badge .medal{font-size:30px;color:var(--acc)}
+.badge small{font-size:12px;color:var(--mute)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ph{padding:0;overflow:hidden;border-radius:10px;position:relative}
+.ph img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.ph span{position:absolute;left:0;right:0;bottom:0;font-size:11px;padding:3px 6px;background:rgba(0,0,0,.55);text-align:left}
+.phview{margin-top:12px}
+.phview img{width:100%;border-radius:12px}
+.phview .row{display:flex;gap:6px;flex-wrap:wrap}
+.btnlike{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);text-decoration:none}
+#card .now{font-size:13px;color:var(--acc);margin-top:4px}
+#card .talk{display:none}
+body.teacher #card .talk{display:block}
+body.teacher .fun{display:none!important}
+.tbtn.on{background:var(--ok);color:#13222c}
 @media (max-width:640px){
   #card{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:58%}
   #act{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:50%}
@@ -133,7 +190,14 @@ select option{background:#13283a}
   h1{font-size:24px}
   #home .big{grid-template-columns:1fr}
   .qprompt{font-size:17px}
-  #hint{bottom:auto;top:118px;white-space:normal;max-width:92%;text-align:center}
+  #hint{bottom:auto;top:96px;white-space:normal;max-width:92%;text-align:center}
+  #tourBar{left:6px;right:6px;bottom:6px;transform:none;width:auto}
+  .tcap{font-size:15px}
+  #more{right:8px;left:auto;top:92px}
+  #toasts{top:auto;bottom:96px;width:88%}
+  .toast{font-size:13px;padding:8px 12px;text-align:center}
+  #shot .lbl{top:auto;bottom:112px;font-size:12px}
+  #ecoBanner{top:92px}
   .pin{width:16px;height:16px;margin:-8px 0 0 -8px;border-width:2px}
 }
 </style>
@@ -143,14 +207,28 @@ select option{background:#13283a}
 
 <div id="bar" class="hide">
   <div class="place" id="placeName">-</div>
-  <button id="bChange">Change place</button>
-  <button id="bAct">Activity sheet</button>
-  <button id="bFly">Free swim</button>
-  <button id="bReset">Reset view</button>
-  <button id="bQuiz">Quiz</button>
-  <button id="bLab">Food web</button>
-  <button id="bHome" title="Main menu">Menu</button>
+  <button id="bAct">Missions<span class="count" id="misCount"></span></button>
+  <button id="bTour">Guided dive</button>
+  <button id="bPhoto" class="fun">Photo</button>
+  <button id="bNight" class="fun">Night</button>
+  <button id="bMore" aria-haspopup="true">More ▾</button>
 </div>
+<div id="more" class="panel hide">
+  <button id="bChange">Change place</button>
+  <button id="bFly" class="fun">Free swim</button>
+  <button id="bLab">Food Web Lab</button>
+  <button id="bQuiz">Quiz</button>
+  <button id="bJournal">Field journal</button>
+  <button id="bTeacher2" class="tbtn">Teacher mode</button>
+  <button id="bReset">Reset view</button>
+  <button id="bHome">Main menu</button>
+</div>
+<div id="toasts"></div>
+<div id="ring" class="hide"></div>
+<div id="flash"></div>
+<div id="ecoBanner" class="panel hide"></div>
+<div id="tourBar" class="panel hide"></div>
+<div id="shot" class="hide"><div class="frame"></div><div class="lbl panel">Frame some animals, then tap the shutter</div><button class="x" id="shotX">Done</button><button class="shutter" id="shutter" aria-label="Take photo"></button></div>
 <div id="hint" class="panel hide"></div>
 
 <div id="fly" class="hide"><div id="stick"><b></b></div><div id="updown"><button id="bUp">▲</button><button id="bDown">▼</button></div></div>
@@ -162,14 +240,16 @@ select option{background:#13283a}
 <div id="home" class="overlay">
   <div class="panel">
     <div class="step">E-Fish In Sea · Copo Studio</div>
-    <h1>Virtual Aquarium &amp; Quiz</h1>
-    <p class="mute">Pick a place on the world map, watch its fish swim in their own landscape, and tap any animal to learn how to spot it. Then test yourself.</p>
+    <h1>Virtual Aquarium 2.0</h1>
+    <p class="mute">Dive into 20 places around the world. Watch predators hunt and schools escape, by day or by night. Follow a guided dive, complete missions for passport stamps, and fill your field journal with photos.</p>
     <div class="big">
       <button class="primary" id="hAq">Virtual Aquarium<small>20 places · 240 animals</small></button>
       <button id="hQuiz">Fish Quiz<small>2,200+ questions</small></button>
       <button id="hLab" style="grid-column:1/-1">Food Web Lab<small>Change the world, build a web, run a fishery</small></button>
     </div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button id="hJournal">Field journal</button>
+      <button id="hTeacher" class="tbtn">Teacher mode</button>
       <button id="hInstall" class="hide">Install app</button>
       <button id="hOffline" class="hide">Save for offline</button>
       <button id="hCred">Credits</button>
@@ -192,6 +272,7 @@ select option{background:#13283a}
 </div>
 
 <div id="quiz" class="overlay hide"><div class="panel" id="quizBody"></div></div>
+<div id="journal" class="overlay hide"><div class="panel" id="journalBody"></div></div>
 <div id="credits" class="overlay hide"><div class="panel"><div style="display:flex;justify-content:flex-end"><button id="credClose">Close</button></div><div id="credTxt"></div></div></div>
 
 <script type="module">
@@ -201,6 +282,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Environment } from './env.js';
 import { FoodWebLab } from './lab.js';
+import { Journal } from './journal.js';
+import { Tour, buildTour } from './tour.js';
+import { profileFor } from './behavior.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -243,7 +327,11 @@ const TOPICS = [
 const SCENERY_MOVES = new Set(['sessile', 'sway', 'bob']);
 const WORKSHEET = k => `https://www.fishfriendlyfood.com/s/Fish-ID-${k}.pdf`;
 
-let SPECIES = [], BYKEY = {}, BANK = null;
+let SPECIES = [], BYKEY = {}, BANK = null, ECO = null;
+let journal = null, teacher = false, night = 0, nightTarget = 0, canHunt = false, foodOf = new Map();
+let ecoOv = {}; try { ecoOv = JSON.parse(localStorage.getItem('efishEco') || '{}'); } catch (_) {}
+const saveEco = () => { try { localStorage.setItem('efishEco', JSON.stringify(ecoOv)); } catch (_) {} };
+const FLAT = /flounder|plaice|sole|turbot|halibut/i;
 
 // ---------------- renderer, scene, camera
 const canvas = $('gl');
@@ -252,8 +340,10 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 220);
-scene.add(new THREE.HemisphereLight(0xeaf8ff, 0x6a7a80, 2.2));
+const hemi = new THREE.HemisphereLight(0xeaf8ff, 0x6a7a80, 2.2); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 10, -2); scene.add(sun);
+// a diver's torch for night dives
+const torch = new THREE.SpotLight(0xfff0d0, 0, 26, 0.5, 0.7, 1); camera.add(torch); torch.position.set(0, -0.3, 0); camera.add(torch.target); torch.target.position.set(0, 0, -1); scene.add(camera);
 const env = new Environment(scene);
 const fishRoot = new THREE.Group(); scene.add(fishRoot);
 const SMALL = Math.min(innerWidth, innerHeight) < 700;
@@ -277,16 +367,19 @@ function loadModel(file) {
   }, () => res(null)); }).catch(() => res(null))));
   return modelCache.get(file);
 }
-function instance(model, displayLen) {
-  const holder = new THREE.Group();
+// holder (position + heading) > bank (roll when turning) > pivot (fixes, e.g. flatfish lie flat) > model
+function instance(model, displayLen, flat) {
+  const holder = new THREE.Group(), bank = new THREE.Group(), pivot = new THREE.Group();
+  holder.add(bank); bank.add(pivot);
   const inner = SkeletonUtils.clone(model.scene);
   const longest = Math.max(model.size.x, model.size.y, model.size.z) || 1;
   const k = displayLen / longest; inner.scale.setScalar(k);
   inner.position.copy(model.center).multiplyScalar(-k);
-  holder.add(inner);
+  pivot.add(inner);
+  if (flat) pivot.rotation.z = Math.PI / 2;
   let mixer = null;
   if (model.clips.length) { mixer = new THREE.AnimationMixer(inner); const a = mixer.clipAction(model.clips[0]); a.time = Math.random(); a.play(); }
-  return { holder, mixer };
+  return { holder, bank, mixer };
 }
 
 // ---------------- aquarium state
@@ -321,17 +414,39 @@ function floorSpot(size) {
   }
 }
 
+// ---- habitat helpers: a home spot near the right kind of place, and the profile settings
+function homeFor(prof, homes, len) {
+  if (!prof.home) return null;
+  const order = { reef: ['reef', 'rocks'], anemone: ['anemone', 'reef'], kelp: ['kelp', 'rocks'], rocks: ['rocks', 'reef', 'trunks'], grass: ['grass', 'trunks', 'rocks'], trunks: ['trunks', 'grass', 'rocks'], ice: ['ice'] }[prof.home] || [prof.home];
+  for (const k of order) { const L = homes[k]; if (L && L.length) { const h = L[Math.floor(Math.random() * L.length)].clone(); h.y = env.heightAt(h.x, h.z); return h; } }
+  if (prof.home === 'ice') return null;
+  const h = floorSpot(len); return h; // no such place here: pick a spot on the bottom and stay near it
+}
+function zoneY(x, z, zone, len) { const [lo, hi] = verticalRange(x, z, len); return lo + (hi - lo) * rand(zone[0], zone[1]); }
+function near(home, r, zone, len) {
+  const a = rand(0, 6.28), d = r * Math.sqrt(Math.random()), p = new THREE.Vector3(home.x + Math.cos(a) * d, 0, home.z + Math.sin(a) * d);
+  const [lo, hi] = verticalRange(p.x, p.z, len); const top = Math.min(hi, lo + Math.max(1.2, r * 0.8)); // stays low around its home
+  p.y = lo + (top - lo) * clamp(rand(zone[0], zone[1]) * 1.6, 0, 1); return p;
+}
+function startPoint(prof, len) { const p = pointInTank(prof.zone, len); if (prof.style === 'rest' || prof.style === 'den') p.y = env.heightAt(p.x, p.z) + 0.1 + len * 0.08; return p; }
+function setProfile(a, prof, base, home) {
+  a.prof = prof; a.band = prof.zone; a.style = prof.style; a.home = home; a.homeR = prof.r || 4;
+  a.speed = base * prof.speed * rand(0.88, 1.12); a.air = prof.breathe ? rand(15, 50) : Infinity;
+  if (prof.style === 'rest' || prof.style === 'den' || prof.style === 'hover') a.idle = rand(2, 8);
+}
 function clearFish() {
   for (const a of agents) fishRoot.remove(a.holder);
   agents = []; targets = []; follow = null;
 }
 
 async function enterRegion(r) {
-  region = r; hideCard(); clearFish(); found = new Set();
+  region = r; hideCard(); clearFish(); if (tour.active) tour.stop(false);
+  found = new Set(journal.s.found[r.key] || []);
+  const ov = ecoOv[r.key] || {}, fac = k => ov[k] ?? 1;
   $('placeName').textContent = r.name;
   showLoading('Building ' + r.name + '…', 0.05);
   await new Promise(requestAnimationFrame);
-  env.build(r.key, SMALL ? 0.6 : 1);
+  env.build(r.key, SMALL ? 0.6 : 1); env.setNight(night);
   resetView();
   const list = SPECIES.filter(s => (s.regions || []).includes(r.key));
   const scenery = list.filter(s => SCENERY_MOVES.has(s.move));
@@ -341,21 +456,35 @@ async function enterRegion(r) {
   if (region !== r) return;
   const M = new Map(all.map((s, i) => [s.key, models[i]]));
   // scenery first; it does not count against the fish budget
+  const homes = { reef: [], kelp: [], grass: [], rocks: [], trunks: [], ice: [], anemone: [] };
+  const inView = v => v.z < -NEAR * 0.6 && v.z > -FAR * 1.4 && Math.abs(v.x) < -v.z * 0.75 + 2;
+  for (const k in env.anchors || {}) homes[k] = env.anchors[k].filter(inView);
   for (const s of scenery) {
-    const m = M.get(s.key); if (!m) continue;
-    const name = s.key.toLowerCase(), n = /kelp/.test(name) ? 8 : /seagrass|waterweed|coral|reefalgae/.test(name) ? 6 : 2;
+    const m = M.get(s.key); if (!m || fac(s.key) < 0.12) continue;
+    if (s.body === 'fruittree' || s.body === 'mangrove' || /floodforest|mangrove/i.test(s.key)) continue; // trees grow above water, not on the bed
+    const name = s.key.toLowerCase(), n = Math.max(1, Math.round((/kelp/.test(name) ? 8 : /seagrass|waterweed|coral|reefalgae/.test(name) ? 6 : 2) * Math.min(fac(s.key), 1.6)));
     const len = displayLength(s.lengthMeters || 0.3);
     const tg = { sp: s, members: [] };
-    for (let i = 0; i < n; i++) { const p = floorSpot(len); const a = spawn(s, m, len, p, 'scenery'); a.holder.rotation.y = rand(0, 6.28); tg.members.push(a); }
+    const hk = s.key === 'anemone' ? 'anemone' : /coral|reefalgae|sponge|clam/.test(s.key) ? 'reef' : /kelp/.test(s.key) ? 'kelp' : /seagrass|waterweed/.test(s.key) ? 'grass' : null;
+    for (let i = 0; i < n; i++) { const p = floorSpot(len); const a = spawn(s, m, len, p, 'scenery'); a.holder.rotation.y = rand(0, 6.28); tg.members.push(a); if (hk) homes[hk].push(p.clone()); }
     targets.push(tg);
   }
   let budget = MAX_FISH; present = [];
   for (const s of movers) {
     if (budget <= 0) break;
-    const m = M.get(s.key); if (!m) continue;
+    const m = M.get(s.key); if (!m || fac(s.key) < 0.12) continue;
     const len = displayLength(s.lengthMeters || 0.3); const tg = { sp: s, members: [] };
-    const mv = s.move || 'swim';
-    if (mv !== 'swim' || (s.group && s.group !== 'fish' && !s.schooling)) {
+    const mv = s.move || 'swim', f = fac(s.key), prof = profileFor(s), base = clamp(len * 0.6, 0.3, 1.4);
+    if (mv === 'swim' && !s.schooling) { // fish and swimming animals, each living the way its kind does
+      const n = Math.min(budget, (len > 2.2 || prof.style === 'den' || prof.style === 'rest' && len > 1.2 ? 1 : 2) + (f > 1.4 ? 1 : 0));
+      const anchor = homeFor(prof, homes, len);
+      for (let i = 0; i < n; i++) {
+        const home = anchor && (prof.r < 3 || i === 0 ? anchor : homeFor(prof, homes, len));
+        const p = home ? near(home, prof.r || 4, prof.zone, len) : startPoint(prof, len);
+        const a = spawn(s, m, len, p, 'swim'); setProfile(a, prof, base, home); tg.members.push(a);
+      }
+      budget -= n;
+    } else if (mv !== 'swim' || (s.group && s.group !== 'fish' && !s.schooling)) {
       const band = mv === 'crawl' ? [0.04, 0.14] : mv === 'surface' ? [0.82, 0.94] : mv === 'fly' ? [0.8, 0.95] : [0.1, 0.9];
       const n = Math.min(budget, (mv === 'drift' || mv === 'pulse') ? 3 : 1);
       for (let i = 0; i < n; i++) {
@@ -366,68 +495,144 @@ async function enterRegion(r) {
       }
       budget -= n;
     } else if (s.schooling) {
-      const n = Math.min(budget, len < 0.6 ? 10 : 6), spread = len * 1.3 * Math.cbrt(n);
-      const center = pointInTank(null, len + spread); const speed = clamp(len * 0.7, 0.35, 1.2);
-      const school = { center: center.clone(), goal: pointInTank(null, len + spread), vel: new THREE.Vector3(), speed, spread, timer: rand(6, 12), size: len };
+      const n = Math.min(budget, Math.max(2, Math.round((len < 0.6 ? 10 : 6) * Math.min(f, 1.8)))), spread = len * 1.3 * Math.cbrt(n);
+      const center = pointInTank(prof.zone, len + spread); const speed = clamp(len * 0.7, 0.35, 1.2) * prof.speed;
+      const school = { center: center.clone(), goal: pointInTank(prof.zone, len + spread), band: prof.zone, vel: new THREE.Vector3(), speed, spread, timer: rand(6, 12), size: len };
       for (let i = 0; i < n; i++) {
         const off = new THREE.Vector3().randomDirection().multiplyScalar(spread * Math.cbrt(Math.random()));
         const a = spawn(s, m, len, center.clone().add(off), 'school'); a.school = school; a.offset = off; a.speed = speed; tg.members.push(a);
       }
       tg.school = school; budget -= n;
-    } else {
-      const n = Math.min(budget, len > 2.2 ? 1 : 2);
-      for (let i = 0; i < n; i++) { const a = spawn(s, m, len, pointInTank(null, len), 'swim'); a.speed = clamp(len * 0.6, 0.3, 1.4) * rand(0.85, 1.15); tg.members.push(a); }
-      budget -= n;
     }
     if (tg.members.length) { targets.push(tg); present.push(s); }
   }
-  hideLoading(); renderActivity();
-  setHint(SMALL ? 'Tap a fish · drag to look · pinch to zoom' : 'Click a fish for its ID card · drag to look · scroll to zoom');
+  // who eats whom here (from the Food Web Lab data): hunters chase prey that is smaller than them
+  foodOf = new Map(); const place = ECO && ECO.places.find(p => p.key === r.key);
+  if (place) place.eatFood.forEach((f, i) => { const e = place.eatEater[i]; if (!foodOf.has(e)) foodOf.set(e, new Set()); foodOf.get(e).add(f); });
+  for (const a of agents) {
+    a.phase = rand(0, 6.28);
+    if (a.kind === 'swim' && !a.school) { const fd = foodOf.get(a.sp.key); if (fd && !(a.sp.roles || []).includes('filter feeder') && agents.some(b => isPrey(a, b))) { a.hunter = true; a.hunger = rand(12, 40); } }
+    const rl = a.sp.roles || []; if (a.kind === 'swim' && !a.school && !a.hunter && (rl.includes('grazer') || rl.includes('filter feeder') || rl.includes('scavenger'))) a.grazer = true;
+  }
+  canHunt = agents.some(a => a.hunter);
+  hideLoading(); journal.visit(r, night > 0.5); renderActivity(); ecoBanner();
+  setHint(teacher ? 'Tip: start the Guided dive for a narrated class tour' : SMALL ? 'Tap a fish · drag to look · pinch to zoom' : 'Click a fish for its ID card · drag to look · scroll to zoom');
 }
 
 function spawn(s, model, len, p, kind) {
-  const { holder, mixer } = instance(model, len);
+  const flat = FLAT.test(s.name);
+  const { holder, bank, mixer } = instance(model, len, flat);
   holder.position.copy(p); fishRoot.add(holder);
-  const a = { sp: s, holder, mixer, len, kind, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize().multiplyScalar(0.2), goal: p.clone(), timer: rand(0, 3), speed: 0.3 };
+  const a = { sp: s, holder, bank, flat, roll: 0, mixer, len, kind, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize().multiplyScalar(0.2), goal: p.clone(), timer: rand(0, 3), speed: 0.3 };
   agents.push(a); return a;
 }
 
-// ---------------- fish movement
-const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), look = new THREE.Vector3();
+// ---------------- fish movement + living ecosystem
+// Hunters get hungry, pick a smaller animal they eat (from this place's food web) and chase it; prey that
+// sees a hunter coming scatters. Grazers stop to feed on the bottom. At night most fish slow down and rest
+// while hunters get busier.
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), look = new THREE.Vector3(), Q0 = new THREE.Quaternion(), M0 = new THREE.Matrix4(), ORIGIN = new THREE.Vector3();
+const puffs = [];
+function puff(p) {
+  const n = 24, g = new THREE.BufferGeometry(), arr = new Float32Array(n * 3), v = [];
+  for (let i = 0; i < n; i++) { arr.set([p.x, p.y, p.z], i * 3); v.push(new THREE.Vector3().randomDirection().multiplyScalar(rand(0.4, 1.4))); }
+  g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xe6f7ff, size: 0.09, transparent: true, opacity: 0.9, depthWrite: false }));
+  scene.add(pts); puffs.push({ pts, v, life: 1.2 });
+}
+const isPrey = (a, b) => b !== a && b.kind !== 'scenery' && b.kind !== 'drift' && b.kind !== 'pulse' && b.holder.visible && foodOf.get(a.sp.key)?.has(b.sp.key) && b.len < a.len * 0.95;
+let lastCatchToast = 0;
+function onScreen(p) { const v = p.clone().project(camera); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; }
+function catchPrey(a, b) {
+  a.chase = null; a.hunger = rand(60, 120);
+  if (teacher) { b.flee = 1.5; b.fleeDir = tmp.subVectors(b.holder.position, a.holder.position).normalize().clone(); if (region) { journal.mark(region.key, 'hunt'); renderActivity(); } if (onScreen(b.holder.position) && clock.elapsedTime - lastCatchToast > 8) { lastCatchToast = clock.elapsedTime; toast(`The ${b.sp.name} escaped the ${a.sp.name}!`, 'info'); } return; } // gentle: prey escapes
+  b.holder.visible = false; b.eaten = clock.elapsedTime + rand(25, 40); puff(b.holder.position);
+  if (follow === b) follow = a;
+  if (region) { journal.mark(region.key, 'hunt'); journal.count('catches'); renderActivity(); }
+  if (onScreen(b.holder.position) && clock.elapsedTime - lastCatchToast > 8) { lastCatchToast = clock.elapsedTime; toast(`${a.sp.name} caught a ${b.sp.name}`, 'info'); }
+}
 function updateFish(dt) {
+  const T = clock.elapsedTime;
+  // hunters: hunger, choose prey, catch
+  for (const a of agents) {
+    if (!a.hunter || !a.holder.visible) continue;
+    if (a.chase) {
+      a.chase.t -= dt; const b = a.chase.target;
+      if (!b.holder.visible || a.chase.t <= 0) { a.chase = null; a.hunger = rand(20, 35); continue; }
+      if (a.holder.position.distanceTo(b.holder.position) < a.len * 0.45 + b.len * 0.35) catchPrey(a, b);
+    } else if ((a.hunger -= dt * (1 + night * 0.8)) <= 0) {
+      const amb = a.prof && a.prof.ambush; let best = null, bd = amb ? 3 + a.len : 10;
+      for (const b of agents) { if (!isPrey(a, b)) continue; const d = a.holder.position.distanceTo(b.holder.position); if (d < bd) { bd = d; best = b; } }
+      if (best) a.chase = { target: best, t: amb ? 2.2 : 7, strike: amb }; else a.hunger = amb ? rand(1, 3) : rand(8, 15);
+    }
+  }
+  // prey reacts to a hunter that is chasing its kind
+  for (const a of agents) {
+    if (!a.chase) continue; const fd = foodOf.get(a.sp.key), hp = a.holder.position;
+    for (const b of agents) {
+      if (!isPrey(a, b)) continue;
+      if (b.school) { const sc = b.school; if (sc.panic > 0.5) continue; if (sc.center.distanceTo(hp) < 4 + a.len) { sc.panic = 2.2; sc.flee = tmp.subVectors(sc.center, hp).normalize().clone(); } }
+      else if (!(b.flee > 0) && b.holder.position.distanceTo(hp) < 3.5 + a.len) { b.flee = 1.6; b.fleeDir = tmp.subVectors(b.holder.position, hp).normalize().clone(); }
+    }
+  }
   const schools = new Set();
   for (const a of agents) if (a.school) schools.add(a.school);
   for (const sc of schools) {
-    sc.timer -= dt; if (sc.timer <= 0 || sc.center.distanceTo(sc.goal) < 0.6) { sc.goal = pointInTank(null, sc.size + sc.spread); sc.timer = rand(6, 12); }
-    tmp.subVectors(sc.goal, sc.center).normalize().multiplyScalar(sc.speed);
-    sc.vel.lerp(tmp, 1 - Math.exp(-dt * 0.8)); sc.center.addScaledVector(sc.vel, dt);
+    sc.timer -= dt; if (sc.timer <= 0 || sc.center.distanceTo(sc.goal) < 0.6) { sc.goal = pointInTank(sc.band, sc.size + sc.spread); sc.timer = rand(6, 12); }
+    if (sc.panic > 0) { sc.panic -= dt; tmp.copy(sc.flee).multiplyScalar(sc.speed * 2.4); sc.vel.lerp(tmp, 1 - Math.exp(-dt * 4)); }
+    else { tmp.subVectors(sc.goal, sc.center).normalize().multiplyScalar(sc.speed * (1 - 0.45 * night)); sc.vel.lerp(tmp, 1 - Math.exp(-dt * 0.8)); }
+    sc.center.addScaledVector(sc.vel, dt);
+    const [lo, hi] = verticalRange(sc.center.x, sc.center.z, sc.size); sc.center.y = clamp(sc.center.y, lo + sc.spread * 0.3, Math.max(lo + sc.spread * 0.3, hi - sc.spread * 0.3));
   }
   for (const a of agents) {
     if (a.kind === 'scenery') { a.mixer && a.mixer.update(dt * 0.6); continue; }
     const p = a.holder.position;
+    if (!a.holder.visible) { // eaten: comes back later, out of sight first
+      if (T > a.eaten) { if (a.school) p.copy(a.school.center).add(a.offset); else p.copy(a.home ? near(a.home, a.homeR, a.band, a.len) : pointInTank(a.band, a.len)); a.holder.visible = true; a.idle = 0; }
+      continue;
+    }
+    const restMul = a.hunter ? 1 + 0.2 * night : 1 - 0.5 * night;
     if (a.school) {
-      tmp.copy(a.school.center).add(a.offset);
+      const spreadMul = (1 + Math.max(0, Math.min(1, a.school.panic || 0)) * 1.1) * (1 - 0.3 * night);
+      tmp.copy(a.offset).multiplyScalar(spreadMul).add(a.school.center);
       tmp.addScaledVector(a.school.vel, 0.6);
       tmp2.subVectors(tmp, p); const want = tmp2.multiplyScalar(1.4).add(a.school.vel);
-      if (want.length() > a.speed * 1.8) want.setLength(a.speed * 1.8);
+      const cap = a.speed * ((a.school.panic || 0) > 0 ? 3 : 1.8);
+      if (want.length() > cap) want.setLength(cap);
       a.vel.lerp(want, 1 - Math.exp(-dt * 2.5));
+    } else if (a.chase) {
+      tmp.subVectors(a.chase.target.holder.position, p).setLength(a.chase.strike ? Math.max(a.speed * 6, 2.2) : a.speed * 1.9);
+      a.vel.lerp(tmp, 1 - Math.exp(-dt * (a.chase.strike ? 6 : 2.5))); a.idle = 0;
+    } else if (a.flee > 0) {
+      a.flee -= dt; tmp.copy(a.fleeDir).multiplyScalar(a.speed * 2.3); a.vel.lerp(tmp, 1 - Math.exp(-dt * 4));
+    } else if (a.prof) {
+      live(a, dt, T);
     } else {
       a.timer -= dt;
-      if (a.timer <= 0 || p.distanceTo(a.goal) < 0.4) {
-        a.goal = pointInTank(a.band, a.len); a.timer = rand(5, 10);
-        if (a.kind === 'crawl') a.goal.y = env.heightAt(a.goal.x, a.goal.z) + a.len * 0.1;
+      if (a.feeding > 0) { a.feeding -= dt; tmp.set(Math.sin(T * 3 + a.phase) * 0.05, Math.sin(T * 5 + a.phase) * 0.06, 0); a.vel.lerp(tmp, 1 - Math.exp(-dt * 3)); }
+      else {
+        if (a.timer <= 0 || p.distanceTo(a.goal) < 0.4) {
+          if (a.goalFeed && p.distanceTo(a.goal) < 0.6) a.feeding = rand(3, 6);
+          a.goalFeed = a.grazer && Math.random() < 0.45;
+          const band = a.goalFeed || (night > 0.5 && !a.hunter && Math.random() < 0.5) ? [0.02, 0.12] : a.band;
+          a.goal = pointInTank(band, a.len); a.timer = rand(5, 10);
+          if (a.kind === 'crawl') a.goal.y = env.heightAt(a.goal.x, a.goal.z) + a.len * 0.1;
+          if (a.goalFeed) a.goal.y = env.heightAt(a.goal.x, a.goal.z) + 0.15 + a.len * 0.4;
+        }
+        tmp.subVectors(a.goal, p); if (a.kind === 'crawl' || a.kind === 'surface') tmp.y = 0;
+        const burst = a.kind === 'swim' ? 1 + 0.22 * Math.sin(T * 1.3 + a.phase) : 1; // swim a little, coast a little
+        tmp.setLength(a.speed * burst * restMul);
+        if (a.kind === 'drift' || a.kind === 'pulse') tmp.y += Math.sin(T * (a.kind === 'pulse' ? 2.4 : 0.6) + p.x) * 0.15;
+        a.vel.lerp(tmp, 1 - Math.exp(-dt * (a.kind === 'swim' ? 1.2 : 0.8)));
       }
-      tmp.subVectors(a.goal, p); if (a.kind === 'crawl' || a.kind === 'surface') tmp.y = 0;
-      tmp.setLength(a.speed);
-      if (a.kind === 'drift' || a.kind === 'pulse') tmp.y += Math.sin(clock.elapsedTime * (a.kind === 'pulse' ? 2.4 : 0.6) + p.x) * 0.15;
-      a.vel.lerp(tmp, 1 - Math.exp(-dt * (a.kind === 'swim' ? 1.2 : 0.8)));
     }
     p.addScaledVector(a.vel, dt);
     // stay inside the water and above the floor
     const [lo, hi] = verticalRange(p.x, p.z, a.len);
     if (a.kind === 'crawl') p.y = env.heightAt(p.x, p.z) + a.len * 0.1;
     else if (a.kind === 'surface') p.y = THREE.MathUtils.lerp(p.y, env.t.surfaceY - 0.25 - a.len * 0.1, 1 - Math.exp(-dt * 2));
-    else { if (p.y < lo) { p.y = lo; a.vel.y = Math.abs(a.vel.y) * 0.5; } if (p.y > hi) { p.y = hi; a.vel.y = -Math.abs(a.vel.y) * 0.5; } }
+    else if (a.lying) { p.y = THREE.MathUtils.lerp(p.y, env.heightAt(p.x, p.z) + 0.06 + a.len * (a.flat ? 0.02 : 0.1), 1 - Math.exp(-dt * 3)); }
+    else { const flo = a.flat ? env.heightAt(p.x, p.z) + 0.12 : lo; if (p.y < flo) { p.y = flo; a.vel.y = Math.abs(a.vel.y) * 0.5; } if (p.y > hi) { p.y = hi; a.vel.y = -Math.abs(a.vel.y) * 0.5; } }
     if (mode === 'tripod' && !a.school) { // soft push back into the tank
       if (p.z > -NEAR * 0.8) a.vel.z -= dt * 1.5; if (p.z < -FAR * 1.25) a.vel.z += dt * 1.5;
       const halfW = -p.z * Math.tan(THREE.MathUtils.degToRad(30)) * Math.max(camera.aspect, 0.75);
@@ -435,15 +640,92 @@ function updateFish(dt) {
     }
     const sp = a.vel.length();
     if (sp > 0.02) {
-      const flat = a.kind === 'crawl' || a.kind === 'surface' || a.kind === 'drift' || a.kind === 'pulse';
-      look.set(a.vel.x, 0, a.vel.z); { const h = Math.hypot(a.vel.x, a.vel.z); look.y = flat ? 0 : clamp(a.vel.y * 0.6, -0.6 * h - 0.01, 0.6 * h + 0.01); }
-      if (look.lengthSq() > 1e-6) {
-        const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), look.multiplyScalar(-1), THREE.Object3D.DEFAULT_UP));
-        a.holder.quaternion.slerp(q, 1 - Math.exp(-dt * 4));
+      const flat = a.flat || a.lying || a.kind === 'crawl' || a.kind === 'surface' || a.kind === 'drift' || a.kind === 'pulse';
+      const h = Math.hypot(a.vel.x, a.vel.z);
+      look.set(a.vel.x, flat ? 0 : clamp(a.vel.y * 0.6, -0.6 * h - 0.01, 0.6 * h + 0.01), a.vel.z);
+      if (h > 0.01 && look.lengthSq() > 1e-6) {
+        Q0.setFromRotationMatrix(M0.lookAt(ORIGIN, look.multiplyScalar(-1), THREE.Object3D.DEFAULT_UP));
+        a.holder.quaternion.slerp(Q0, 1 - Math.exp(-dt * 4));
+        // bank into turns
+        const yaw = Math.atan2(a.vel.x, a.vel.z); let dy = yaw - (a.yaw ?? yaw); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw = yaw;
+        if (!flat) { a.roll = THREE.MathUtils.lerp(a.roll, clamp(-dy / Math.max(dt, 1e-3) * 0.3, -0.55, 0.55), 1 - Math.exp(-dt * 3)); a.bank.rotation.z = a.roll; }
       }
     }
-    if (a.mixer) a.mixer.update(dt * clamp(0.6 + sp / Math.max(a.speed, 0.05) * 0.8, 0.4, 2.5));
+    if (a.mixer) a.mixer.update(dt * clamp(0.6 + sp / Math.max(a.speed, 0.05) * 0.8, 0.4, 2.8));
   }
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const f = puffs[i]; f.life -= dt; const arr = f.pts.geometry.attributes.position.array;
+    f.v.forEach((v, k) => { arr[k * 3] += v.x * dt; arr[k * 3 + 1] += (v.y + 0.8) * dt; arr[k * 3 + 2] += v.z * dt; });
+    f.pts.geometry.attributes.position.needsUpdate = true; f.pts.material.opacity = Math.max(0, f.life / 1.2);
+    if (f.life <= 0) { scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); puffs.splice(i, 1); }
+  }
+}
+// Everyday life for animals with a profile (behavior.js): where they stay and how they move
+function live(a, dt, T) {
+  const p = a.holder.position, pr = a.prof, st = a.style;
+  const awake = !pr.night || night > 0.5;               // night animals hide or rest by day
+  const sleepy = !awake || (!pr.night && night > 0.5 && !a.hunter); // day animals rest at night
+  a.timer -= dt;
+  // air-breathers head up to the surface now and then
+  if (pr.breathe && !a.goingUp && (a.air -= dt) <= 0) { a.goingUp = true; a.idle = 0; a.lying = false; a.goal = new THREE.Vector3(p.x + rand(-2, 2), env.t.surfaceY - 0.3 - a.len * 0.15, p.z + rand(-2, 2)); }
+  if (a.goingUp) {
+    tmp.subVectors(a.goal, p); if (tmp.length() < 0.5 || p.y > env.t.surfaceY - 0.6 - a.len * 0.2) { a.goingUp = false; a.air = rand(25, 60); a.timer = 0; }
+    tmp.setLength(Math.max(a.speed, 0.5)); a.vel.lerp(tmp, 1 - Math.exp(-dt * 1.5)); return;
+  }
+  if (a.feeding > 0) { a.feeding -= dt; tmp.set(Math.sin(T * 3 + a.phase) * 0.05, Math.sin(T * 5 + a.phase) * 0.04, 0); a.vel.lerp(tmp, 1 - Math.exp(-dt * 3)); return; }
+  if (a.idle > 0) { // holding still: on the bottom, in a den, or hanging near cover with tiny fin moves
+    a.idle -= dt * (a.hunter && a.hunger <= 0 ? 0.3 : 1);
+    tmp.set(Math.sin(T * 0.7 + a.phase) * 0.03, Math.sin(T * 0.9 + a.phase) * 0.02, 0); a.vel.lerp(tmp, 1 - Math.exp(-dt * 2.5));
+    a.lying = st === 'rest' || st === 'den' || (sleepy && pr.zone[0] < 0.03);
+    return;
+  }
+  a.lying = false;
+  if (a.timer <= 0 || p.distanceTo(a.goal) < Math.max(0.4, a.len * 0.4)) {
+    if (a.goalFeed && p.distanceTo(a.goal) < 0.8) { a.feeding = rand(3, 7); a.goalFeed = false; return; }
+    // stop for a while?
+    const stopChance = { rest: 0.75, den: 0.8, hover: 0.6, graze: 0.15, wander: 0.08, cruise: 0 }[st] ?? 0.1;
+    if (a.arrived && Math.random() < (sleepy ? Math.max(stopChance, st === 'cruise' ? 0 : 0.6) : stopChance)) {
+      a.arrived = false; a.idle = st === 'rest' || st === 'den' ? rand(8, 22) * (sleepy ? 1.8 : 1) : rand(3, 9); return;
+    }
+    a.arrived = true;
+    // pick the next place, staying near home and inside its depth band
+    const r = (st === 'den' ? (awake && pr.night ? a.homeR * 3 : a.homeR) : a.homeR) * (pr.night && awake ? 1.5 : 1);
+    if (a.home) a.goal = near(a.home, r, a.band, a.len);
+    else if (st === 'cruise') { a.goal = pointInTank(a.band, a.len); a.goal.x += Math.sign(a.goal.x - p.x || 1) * 6; }
+    else if (st === 'rest' || st === 'den' || st === 'hover') { tmp.set(rand(-1, 1), 0, rand(-1, 1)).setLength(rand(2, 6)); a.goal = p.clone().add(tmp); a.goal.y = zoneY(a.goal.x, a.goal.z, a.band, a.len); }
+    else a.goal = pointInTank(a.band, a.len);
+    if (st === 'graze' || (a.grazer && Math.random() < 0.4)) { a.goalFeed = true; a.goal.y = env.heightAt(a.goal.x, a.goal.z) + 0.12 + a.len * 0.35; }
+    if (st === 'rest' || st === 'den') a.goal.y = env.heightAt(a.goal.x, a.goal.z) + 0.15 + a.len * 0.1;
+    a.timer = st === 'cruise' ? rand(10, 16) : rand(5, 10);
+  }
+  tmp.subVectors(a.goal, p);
+  let v = a.speed * (sleepy ? 0.45 : 1);
+  if (st === 'wander' || st === 'graze') v *= 1 + 0.22 * Math.sin(T * 1.3 + a.phase); // swim a little, coast a little
+  if (st === 'rest' || st === 'den') v *= 0.8;                                       // short low glides
+  if (st === 'hover') v *= 0.7;
+  tmp.setLength(v);
+  a.vel.lerp(tmp, 1 - Math.exp(-dt * (st === 'cruise' ? 0.6 : 1.2)));
+}
+function doing(a) {
+  if (a.kind === 'scenery') return '';
+  if (a.chase) return a.chase.strike ? 'Striking from ambush' : 'Hunting';
+  if (a.goingUp) return 'Going up for a breath of air';
+  if (a.prof && !(a.flee > 0) && !(a.feeding > 0)) {
+    const st = a.style, awake = !a.prof.night || night > 0.5;
+    if (a.prof.night && !awake && (st === 'den' || st === 'rest' || a.idle > 0)) return st === 'den' ? 'Hiding in its den until dark' : 'Resting until night';
+    if (st === 'den' && a.idle > 0) return 'Peeking out of its hiding place';
+    if (st === 'rest' && a.idle > 0) return 'Lying still on the bottom';
+    if (a.prof.ambush && a.idle > 0) return 'Waiting in ambush';
+    if (a.prof.home === 'anemone') return 'Staying close to its anemone';
+    if (st === 'hover' && a.idle > 0) return 'Hovering near cover';
+    if (st === 'cruise') return 'Cruising the open water';
+    if (st === 'graze') return 'Picking food off the bottom';
+  }
+  if (a.flee > 0 || (a.school && a.school.panic > 0)) return 'Escaping a predator';
+  if (a.feeding > 0) return 'Feeding on the bottom';
+  if (a.hunter) return night > 0.5 ? 'Out hunting in the dark' : 'Patrolling';
+  if (a.school) return night > 0.5 ? 'Resting in a tight school' : 'Swimming with its school';
+  return night > 0.5 ? 'Resting' : 'Swimming';
 }
 
 // ---------------- camera
@@ -505,6 +787,7 @@ function pick(x, y) {
   let best = null, bd = Infinity;
   const finger = 26;
   for (const tg of targets) for (const a of tg.members) {
+    if (!a.holder.visible) continue;
     const c = a.holder.position.clone(); const v = c.clone().project(camera); if (v.z > 1 || v.z < -1) continue;
     const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
     const dist = camera.position.distanceTo(c);
@@ -530,16 +813,17 @@ function pick(x, y) {
 function hideCard() { $('card').classList.add('hide'); cardFor = null; }
 function showCard(tg, a) {
   const s = tg.sp; cardFor = { tg, a };
-  if (!SCENERY_MOVES.has(s.move)) { found.add(s.key); renderActivity(); }
+  if (!SCENERY_MOVES.has(s.move) || (s.roles || []).length) { found.add(s.key); journal.addFound(region.key, s.key); renderActivity(); }
   const len = s.lengthMeters >= 1 ? s.lengthMeters.toFixed(1) + ' m' : Math.round(s.lengthMeters * 100) + ' cm';
   const fish = s.gear || s.uses || s.status;
   $('card').innerHTML = `
-    <h2>${esc(s.name)}</h2>${s.latin ? `<div class="latin">${esc(s.latin)}</div>` : ''}
+    <h2>${esc(s.name)}</h2>${s.latin ? `<div class="latin">${esc(s.latin)}</div>` : ''}${doing(a) ? `<div class="now">Right now: ${doing(a)}</div>` : ''}
     <dl><dt>Length</dt><dd>up to about ${len}</dd>${s.habitat ? `<dt>Habitat</dt><dd>${esc(s.habitat)}</dd>` : ''}${s.scales ? `<dt>Skin</dt><dd>${esc(s.scales)}</dd>` : ''}</dl>
     ${(s.idFeatures || []).length ? `<h4>How to spot it</h4><ul>${s.idFeatures.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
     ${(s.roles || []).length ? `<h4>Role in the food web</h4>${s.roles.map(r => `<span class="tag">${esc(r)}</span>`).join('')}` : ''}
     ${s.fact ? `<h4>Fun fact</h4><div>${esc(s.fact)}</div>` : ''}
     ${fish ? `<h4>Fishing</h4><dl style="margin-top:0">${s.gear ? `<dt>Caught with</dt><dd>${esc(s.gear)}</dd>` : ''}${s.uses ? `<dt>Used for</dt><dd>${esc(s.uses)}</dd>` : ''}${s.status ? `<dt>Status</dt><dd>${esc(s.status)}</dd>` : ''}</dl>` : ''}
+    <div class="talk"><h4>Talk about it</h4><ul>${talk(s).map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
     <div class="row"><button class="primary" id="cFollow">${follow && tg.members.includes(follow) ? 'Stop following' : 'Follow'}</button><button id="cQuiz">Quiz me</button><button id="cClose">Close</button></div>`;
   $('card').classList.remove('hide');
   $('cFollow').onclick = () => { if (follow && tg.members.includes(follow)) follow = null; else { if (mode === 'fly') resetView(); follow = a; } showCard(tg, a); };
@@ -547,19 +831,38 @@ function showCard(tg, a) {
   $('cClose').onclick = hideCard;
 }
 
-// ---------------- activity sheet
+function talk(s) {
+  const r = s.roles || [], q = [], nm = s.name;
+  if (r.includes('apex predator') || r.includes('predator')) q.push(`The ${nm} is a hunter. What would happen to the animals it eats if it disappeared?`);
+  if (r.some(x => ['keystone', 'habitat', 'foundation', 'engineer'].includes(x))) q.push(`Which animals here depend on the ${nm}? What would they do without it?`);
+  if (r.includes('grazer') || r.includes('filter feeder')) q.push(`How does the way the ${nm} feeds help keep this place healthy?`);
+  if ((s.idFeatures || [])[0]) q.push(`Look closely: ${s.idFeatures[0].replace(/\.$/, '').toLowerCase()}. How might that help it survive?`);
+  if (s.gear) q.push(`People catch the ${nm} with ${s.gear}. How could we make sure there are still plenty in 20 years?`);
+  return q.slice(0, 3);
+}
+
+// ---------------- missions + animal checklist
+let missions = [];
 function renderActivity() {
   const el = $('act'); if (!region) return;
+  missions = journal.missionsFor(region, [...new Set(targets.map(t => t.sp))], { canHunt, animals: present.length });
+  const done = journal.review(region, missions), stamp = journal.s.stamps[region.key];
+  $('misCount').textContent = `${done}/${missions.length}`;
   const list = [...present].sort((a, b) => a.name.localeCompare(b.name));
   const n = list.filter(s => found.has(s.key)).length;
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Fish ID: ${esc(region.name)}</h3><button id="actClose" style="padding:4px 10px">✕</button></div>
-    <div class="mute" style="font-size:13px;margin-top:4px">Find and tap each animal to open its ID card. ${n} of ${list.length} found.</div>
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Missions: ${esc(region.name)}</h3><button id="actClose" style="padding:4px 10px">✕</button></div>
+    <div class="stampline">${stamp ? `Passport stamp earned ${esc(stamp)} ✓` : `Finish all ${missions.length} missions to earn this place's passport stamp.`}</div>
+    <ol class="mis">${missions.map(m => { const ok = m.check(); return `<li class="${ok ? 'done' : ''}"><span class="box">${ok ? '✓' : ''}</span><span class="nm">${esc(m.text)}</span>${m.prog && !ok ? `<small>${m.prog()}</small>` : ''}</li>`; }).join('')}</ol>
+    <button class="primary" id="actQuiz">Quick quiz (5 questions)</button>
+    <h4>Animals here</h4>
+    <div class="mute" style="font-size:13px;margin-top:4px">Tap each animal to open its ID card. ${n} of ${list.length} found.</div>
     <div class="prog"><b style="width:${list.length ? n / list.length * 100 : 0}%"></b></div>
     <ol>${list.map(s => `<li data-k="${s.key}" class="${found.has(s.key) ? 'done' : ''}"><span class="box">${found.has(s.key) ? '✓' : ''}</span><span class="nm">${esc(s.name)}</span></li>`).join('')}</ol>
     ${n === list.length && list.length ? '<p class="good"><b>All found. Great spotting!</b></p>' : ''}
     <a href="${WORKSHEET(region.key)}" target="_blank" rel="noopener">Printable worksheet (PDF)</a>`;
   $('actClose').onclick = () => { el.classList.add('hide'); $('bAct').classList.remove('on'); };
-  el.querySelectorAll('li').forEach(li => li.onclick = () => { if (!found.has(li.dataset.k)) return; const tg = targets.find(t => t.sp.key === li.dataset.k); if (tg) { if (mode === 'fly') resetView(); follow = tg.members[0]; showCard(tg, tg.members[0]); } });
+  $('actQuiz').onclick = () => startPlaceQuiz();
+  el.querySelectorAll('li[data-k]').forEach(li => li.onclick = () => { if (!found.has(li.dataset.k)) return; const tg = targets.find(t => t.sp.key === li.dataset.k); if (tg) { if (mode === 'fly') resetView(); follow = tg.members[0]; showCard(tg, tg.members[0]); } });
 }
 
 // ---------------- map picker (shared by aquarium and quiz)
@@ -594,7 +897,7 @@ function pinInfo(r) {
 
 // ---------------- screens
 function startAquarium() { aqActive = true; $('home').classList.add('hide'); $('bar').classList.remove('hide'); $('hint').classList.remove('hide'); }
-function goHome() { aqActive = false; hideCard(); $('act').classList.add('hide'); $('bar').classList.add('hide'); $('hint').classList.add('hide'); $('fly').classList.add('hide'); $('home').classList.remove('hide'); }
+function goHome() { aqActive = false; hideCard(); if (tour.active) tour.stop(false); setPhoto(false); $('ecoBanner').classList.add('hide'); $('act').classList.add('hide'); $('bar').classList.add('hide'); $('hint').classList.add('hide'); $('fly').classList.add('hide'); $('home').classList.remove('hide'); }
 function setHint(t) { const h = $('hint'); h.textContent = t; h.classList.remove('hide'); clearTimeout(setHint.t); setHint.t = setTimeout(() => h.classList.add('hide'), 7000); }
 function showLoading(t, f) { $('loading').classList.remove('hide'); $('loadTxt').textContent = t; $('loadBar').style.width = (f * 100) + '%'; }
 function hideLoading() { $('loading').classList.add('hide'); }
@@ -603,13 +906,83 @@ $('hAq').onclick = () => openMap('aq');
 $('hQuiz').onclick = () => openQuiz();
 $('hCred').onclick = showCredits;
 let labOpen = false;
-const lab = new FoodWebLab({ regions: REGIONS, openMap: () => openMap('lab'), onClose: () => { labOpen = false; if (!aqActive) $('home').classList.remove('hide'); } });
-function openLab(key) { labOpen = true; hideCard(); $('map').classList.add('hide'); $('home').classList.add('hide'); lab.open(key); }
+const lab = new FoodWebLab({ regions: REGIONS, openMap: () => openMap('lab'), onClose: () => {
+  labOpen = false;
+  const snap = lab.snapshot();
+  if (snap) { if (Object.keys(snap.changed).length) ecoOv[snap.key] = snap.changed; else delete ecoOv[snap.key]; saveEco(); }
+  if (aqActive && region && snap && snap.key === region.key) enterRegion(region);
+  if (!aqActive) $('home').classList.remove('hide');
+} });
+function openLab(key) { labOpen = true; hideCard(); journal.award('lab'); if (tour.active) tour.stop(false); $('map').classList.add('hide'); $('home').classList.add('hide'); lab.open(key); }
 $('hLab').onclick = () => { $('home').classList.add('hide'); openMap('lab'); };
 $('bLab').onclick = () => openLab(region ? region.key : 'north-pacific');
 $('mapClose').onclick = () => { $('map').classList.add('hide'); if (mapMode === 'lab' && labOpen) return; if (mapMode !== 'aq' || !region) { if (!aqActive) $('home').classList.remove('hide'); } };
 $('bChange').onclick = () => openMap('aq');
 $('bAct').onclick = () => { const on = $('act').classList.toggle('hide'); $('bAct').classList.toggle('on', !on); renderActivity(); };
+const closeMore = () => $('more').classList.add('hide');
+$('bMore').onclick = e => { e.stopPropagation(); $('more').classList.toggle('hide'); };
+$('more').addEventListener('click', closeMore);
+document.addEventListener('pointerdown', e => { if (!$('more').contains(e.target) && e.target !== $('bMore')) closeMore(); });
+$('bNight').onclick = () => { nightTarget = nightTarget ? 0 : 1; $('bNight').textContent = nightTarget ? 'Day' : 'Night'; $('bNight').classList.toggle('on', !!nightTarget); if (nightTarget && region) journal.visit(region, true); setHint(nightTarget ? 'Night dive: many fish rest, hunters get busy. Your torch lights the way.' : 'Back to daylight'); };
+// ---- photo mode
+let photoMode = false;
+function setPhoto(on) {
+  photoMode = on; $('shot').classList.toggle('hide', !on);
+  for (const id of ['bar', 'act', 'card', 'hint', 'ecoBanner']) $(id).style.visibility = on ? 'hidden' : '';
+}
+$('bPhoto').onclick = () => { hideCard(); if (tour.active) tour.stop(false); setPhoto(true); };
+$('shotX').onclick = () => setPhoto(false);
+$('shutter').onclick = () => {
+  frame(); // draw this exact moment, then copy it
+  const src = renderer.domElement, w = Math.min(960, src.width), h = Math.round(src.height * w / src.width);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(src, 0, 0, w, h);
+  const img = c.toDataURL('image/jpeg', 0.82);
+  const seen = new Map();
+  for (const tg of targets) for (const a of tg.members) {
+    if (!a.holder.visible) continue; const v = a.holder.position.clone().project(camera);
+    if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.95) continue;
+    const px = a.len / (2 * camera.position.distanceTo(a.holder.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * innerHeight;
+    if (px > 16) seen.set(tg.sp.name, Math.max(seen.get(tg.sp.name) || 0, px + (a.kind === 'scenery' ? -1000 : 0)));
+  }
+  const tags = [...seen.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 5);
+  const animals = [...seen.entries()].filter(e => e[1] > 0).length;
+  journal.addPhoto({ img, place: region.name, region: region.key, date: new Date().toLocaleDateString(), tags });
+  if (animals >= 2) journal.mark(region.key, 'photo');
+  const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 0.85; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; });
+  toast(tags.length ? 'Saved to your journal: ' + tags.slice(0, 3).join(', ') : 'Saved to your journal', 'info');
+  renderActivity();
+};
+// ---- guided dive
+let tourFocus = null;
+const tour = new Tour({ el: $('tourBar'),
+  focus: tg => {
+    if (!tg) { tourFocus = null; follow = null; $('ring').classList.add('hide'); return; }
+    const vis = tg.members.filter(m => m.holder.visible), d = m => m.holder.position.length();
+    const m = vis.find(m => d(m) > 5 && d(m) < 14) || vis[0] || tg.members[0]; if (mode === 'fly') resetView();
+    follow = m; tourFocus = m; found.add(tg.sp.key); journal.addFound(region.key, tg.sp.key); renderActivity();
+  },
+  onEnd: () => { journal.count('tours'); renderActivity(); toast('Guided dive complete!', 'badge'); $('bTour').classList.remove('on'); },
+  onStop: () => $('bTour').classList.remove('on') });
+$('bTour').onclick = () => { if (tour.active) return tour.stop(false); hideCard(); $('act').classList.add('hide'); $('bTour').classList.add('on'); tour.start(buildTour(region, targets, env.t)); };
+// ---- journal
+async function openJournal() { $('journal').classList.remove('hide'); const x = await journal.render($('journalBody')); const bind = () => { const b = $('jClose'); if (b) b.onclick = () => $('journal').classList.add('hide'); }; bind(); new MutationObserver(bind).observe($('journalBody'), { childList: true }); }
+$('bJournal').onclick = openJournal; $('hJournal').onclick = openJournal;
+// ---- teacher mode
+function setTeacher(on) { teacher = on; document.body.classList.toggle('teacher', on); for (const b of [$('hTeacher'), $('bTeacher2')]) { b.classList.toggle('on', on); b.textContent = on ? 'Teacher mode: on' : 'Teacher mode'; } try { localStorage.setItem('efishTeacher', on ? '1' : '0'); } catch (_) {} if (on && photoMode) setPhoto(false); if (on && mode === 'fly') resetView(); }
+$('hTeacher').onclick = () => { setTeacher(!teacher); $('offMsg').textContent = teacher ? 'Teacher mode: no free swim, photos or night dives; predators chase but never catch; ID cards add discussion questions.' : ''; };
+$('bTeacher2').onclick = () => setTeacher(!teacher);
+try { setTeacher(localStorage.getItem('efishTeacher') === '1'); } catch (_) {}
+// ---- Food Web Lab changes shown in the aquarium
+function ecoBanner() {
+  const b = $('ecoBanner'), ov = region && ecoOv[region.key];
+  if (!ov || !Object.keys(ov).length) { b.classList.add('hide'); return; }
+  const items = Object.entries(ov).sort((a, b) => a[1] - b[1]).slice(0, 4).map(([k, v]) => `${esc(BYKEY[k]?.name || k)} ${v < 0.12 ? 'gone' : (v > 1 ? '+' : '') + Math.round((v - 1) * 100) + '%'}`);
+  b.innerHTML = `<span>Your Food Web Lab changes: ${items.join(' · ')}${Object.keys(ov).length > 4 ? ' …' : ''}</span><button id="ecoReset">Back to natural</button>`;
+  b.classList.remove('hide');
+  $('ecoReset').onclick = () => { delete ecoOv[region.key]; saveEco(); enterRegion(region); };
+}
+// ---- toasts
+function toast(msg, kind = '') { const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg; $('toasts').appendChild(d); setTimeout(() => d.remove(), kind === 'info' ? 2800 : 3800); }
 $('bFly').onclick = () => {
   if (mode === 'fly') { resetView(); setHint('Back on the tripod'); return; }
   mode = 'fly'; follow = null; cam.pos.set(0, 0, 0); cam.flyYaw = cam.yaw; cam.flyPitch = cam.pitch;
@@ -682,7 +1055,13 @@ async function startSpeciesQuiz(s) {
   if (round.length < 3) round = round.concat(buildRound(bank, 5 - round.length, region && region.key, new Set(['species', 'habitat', 'bodies'])).filter(q => !round.includes(q)));
   $('quiz').classList.remove('hide'); runQuiz(round, s.name);
 }
-function closeQuiz() { $('quiz').classList.add('hide'); if (!aqActive) $('home').classList.remove('hide'); }
+function closeQuiz() { $('quiz').classList.add('hide'); if (!aqActive) $('home').classList.remove('hide'); else renderActivity(); }
+async function startPlaceQuiz() {
+  const bank = await getBank(), k = region.key;
+  let round = shuffle(bank.filter(q => isLocal(q, k) && (q.difficulty || 1) <= 2)).slice(0, 5);
+  if (round.length < 5) round = round.concat(buildRound(bank, 5 - round.length, k, null).filter(q => !round.includes(q)));
+  $('quiz').classList.remove('hide'); runQuiz(round, region.name + ' quick quiz'); Q.mission = k;
+}
 
 function runQuiz(qs, label) { Q = { qs, i: 0, score: 0, label, answers: [] }; showQ(); }
 const norm = s => String(s).toLowerCase().trim().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
@@ -740,6 +1119,8 @@ function answer(ok, reveal) {
 }
 function showResults() {
   const n = Q.qs.length, pct = n ? Math.round(Q.score / n * 100) : 0;
+  if (Q.mission && Q.score >= 3) journal.mark(Q.mission, 'quiz');
+  if (n >= 10 && pct >= 90) journal.award('quiz');
   const msg = pct >= 90 ? 'Ocean expert!' : pct >= 70 ? 'Great work!' : pct >= 50 ? 'Good effort, keep exploring.' : 'Dive back into the aquarium and try again.';
   $('quizBody').innerHTML = `<div class="step">${esc(Q.label)}</div><h2>${Q.score} / ${n} · ${pct}%</h2><p>${msg}</p>
     <h3 style="margin-top:14px">Review</h3><ol style="padding-left:20px">${Q.answers.map(a => `<li class="${a.ok ? 'good' : 'badc'}" style="margin-bottom:4px"><span style="color:var(--txt)">${esc(a.q.prompt)}</span> ${a.ok ? '✓' : '✗'}</li>`).join('')}</ol>
@@ -775,15 +1156,26 @@ const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   if (labOpen) return;
+  if (night !== nightTarget) {
+    night = nightTarget > night ? Math.min(1, night + dt * 0.6) : Math.max(0, night - dt * 0.6);
+    env.setNight(night); hemi.intensity = 2.2 * (1 - 0.75 * night); sun.intensity = 1.6 * (1 - 0.9 * night); torch.intensity = 9 * night;
+  }
   if (env.t) { env.update(t, dt); updateFish(dt); }
   updateCamera(dt);
+  if (tourFocus && tourFocus.holder.visible) {
+    const v = tourFocus.holder.position.clone().project(camera), ring = $('ring');
+    if (v.z < 1) { const px = clamp(tourFocus.len / (2 * camera.position.distanceTo(tourFocus.holder.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * innerHeight * 1.25, 46, 360);
+      ring.style.width = ring.style.height = px + 'px'; ring.style.left = ((v.x + 1) / 2 * innerWidth - px / 2) + 'px'; ring.style.top = ((1 - v.y) / 2 * innerHeight - px / 2) + 'px'; ring.classList.remove('hide'); }
+    else ring.classList.add('hide');
+  }
   renderer.render(scene, camera);
 }
-window.__aq = { lab, openLab, env, scene, camera, renderer, frame, enterRegion: k => enterRegion(REGIONS.find(r => r.key === k)), startAquarium, get agents() { return agents; }, get targets() { return targets; }, showCard, pick, cam };
+window.__aq = { step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { clock.elapsedTime += dt; if (night !== nightTarget) { night = nightTarget; env.setNight(night); hemi.intensity = 2.2 * (1 - 0.75 * night); sun.intensity = 1.6 * (1 - 0.9 * night); torch.intensity = 9 * night; } env.update(clock.elapsedTime, dt); updateFish(dt); updateCamera(dt); } }, get journal() { return journal; }, tour, setTeacher, setNight: n => { nightTarget = n; }, get night() { return night; }, lab, openLab, env, scene, camera, renderer, frame, enterRegion: k => enterRegion(REGIONS.find(r => r.key === k)), startAquarium, get agents() { return agents; }, get targets() { return targets; }, showCard, pick, cam };
 
 (async () => {
-  SPECIES = await fetch('data/species.json').then(r => r.json());
+  [SPECIES, ECO] = await Promise.all([fetch('data/species.json').then(r => r.json()), fetch('data/eco.json').then(r => r.json()).catch(() => null)]);
   for (const s of SPECIES) BYKEY[s.key] = s;
+  journal = new Journal({ regions: REGIONS, species: SPECIES, toast });
   // idle background behind the menu
   env.build('coral-triangle', SMALL ? 0.5 : 0.8);
   if (!window.__noLoop) renderer.setAnimationLoop(frame);
