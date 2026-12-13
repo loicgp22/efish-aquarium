@@ -1181,6 +1181,7 @@ window.__aq = { step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { clock.
   if (!window.__noLoop) renderer.setAnimationLoop(frame);
   const h = location.hash.slice(1); const r = REGIONS.find(x => x.key === h);
   if (r) { startAquarium(); enterRegion(r); }
+  else if (h === 'aquarium') openMap('aq'); else if (h === 'quiz') openQuiz(); else if (h === 'lab') { $('home').classList.add('hide'); openMap('lab'); }
 })();
 </script>
 </body>
