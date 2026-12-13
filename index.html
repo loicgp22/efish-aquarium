@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>E-Fish In Sea: Virtual Aquarium &amp; Quiz</title>
 <meta name="claude:search" content="Virtual aquarium and fish quiz: pick a place on a world map, watch 3D fish swim in its landscape, tap them for ID cards, tick an activity sheet, fly around in Free swim, and take a quiz.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f3a55">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="E-Fish In Sea virtual aquarium and quiz by Copo Studio. Runs in the browser, no download.">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
 } }
 </script>
 <style>
@@ -163,7 +169,12 @@ select option{background:#13283a}
       <button id="hQuiz">Fish Quiz<small>2,200+ questions</small></button>
       <button id="hLab" style="grid-column:1/-1">Food Web Lab<small>Change the world, build a web, run a fishery</small></button>
     </div>
-    <button id="hCred">Credits</button>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button id="hInstall" class="hide">Install app</button>
+      <button id="hOffline" class="hide">Save for offline</button>
+      <button id="hCred">Credits</button>
+    </div>
+    <div id="offMsg" class="mute" style="font-size:12px;margin-top:8px"></div>
     <p class="mute" style="font-size:12px;margin:14px 0 0">Works on computers, tablets and phones. Drag to look, pinch or scroll to zoom, tap a fish.</p>
   </div>
 </div>
@@ -736,6 +747,28 @@ function showResults() {
   $('qAgain').onclick = () => { $('quiz').classList.add('hide'); openMap('quiz'); };
   $('qDone').onclick = closeQuiz;
 }
+
+// ---------------- install + offline (works when hosted on its own site, e.g. GitHub Pages)
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('hInstall').classList.remove('hide'); });
+$('hInstall').onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('hInstall').classList.add('hide'); }
+  else $('offMsg').textContent = 'On iPhone or iPad: tap Share, then "Add to Home Screen". On a computer: use the install icon in the address bar.';
+};
+(async () => {
+  try {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    const reg = await navigator.serviceWorker.register('sw.js');
+    $('hOffline').classList.remove('hide');
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) $('hInstall').classList.remove('hide');
+    try { if (localStorage.getItem('efishSaved')) $('hOffline').textContent = 'Saved for offline ✓'; } catch (_) {}
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data.type === 'progress') $('offMsg').textContent = `Saving for offline… ${e.data.done} of ${e.data.total} files`;
+      if (e.data.type === 'saved') { $('offMsg').textContent = 'Everything is saved. It now works with no internet.'; $('hOffline').textContent = 'Saved for offline ✓'; try { localStorage.setItem('efishSaved', '1'); } catch (_) {} }
+    });
+    $('hOffline').onclick = async () => { const r = await navigator.serviceWorker.ready; $('offMsg').textContent = 'Saving for offline… (about 22 MB)'; r.active.postMessage('save-all'); };
+  } catch (_) { /* no offline support here (e.g. inside a sandboxed preview) */ }
+})();
 
 // ---------------- loop
 const clock = new THREE.Clock();

@@ -1,0 +1,15 @@
+{
+  "name": "E-Fish In Sea: Virtual Aquarium, Quiz & Food Web Lab",
+  "short_name": "E-Fish In Sea",
+  "description": "Explore 20 places' fish in 3D, take the fish quiz and play with food webs. Works offline once saved.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f3a55",
+  "theme_color": "#0f3a55",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
