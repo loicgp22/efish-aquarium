@@ -6,7 +6,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { Environment } from './env.js';
-import { MODES, BIOMES, TASKS, FOOD, GEAR } from './fishlife-data.js';
+import { MODES, HAND, TASKS, FOOD, GEAR, CONTINENTS, WORKSHEET } from './fishlife-data.js';
+let BIOMES = [];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -86,14 +87,22 @@ const G = {
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), look = new THREE.Vector3(), Q0 = new THREE.Quaternion(), M0 = new THREE.Matrix4(), ORIGIN = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 
 function vRange(x, z, len) { const lo = env.heightAt(x, z) + 0.2 + len * 0.18, hi = env.t.surfaceY - 0.35 - len * 0.15; return [lo, Math.max(lo + 0.3, hi)]; }
+const RX = 7; // half-width of a river channel
 function randPoint(zone, len, rMin = 0, rMax = G.R * 0.92) {
-  const a = rand(0, 6.28), r = Math.sqrt(rand((rMin / rMax) ** 2, 1)) * rMax, p = new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r);
+  let p;
+  if (G.river) { const sg = Math.random() < 0.5 ? -1 : 1; p = new THREE.Vector3(rand(-RX, RX), 0, sg * rand(Math.min(rMin, rMax * 0.9), rMax)); }
+  else { const a = rand(0, 6.28), r = Math.sqrt(rand((rMin / rMax) ** 2, 1)) * rMax; p = new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r); }
   const [lo, hi] = vRange(p.x, p.z, len); p.y = lo + (hi - lo) * rand(zone[0], zone[1]); return p;
 }
 const ZONE = { school: [0.25, 0.85], dart: [0.05, 0.45], ambush: [0.05, 0.4], cruise: [0.2, 0.8], bottom: [0, 0.05], patrol: [0.15, 0.7] };
 // a few scenery builds can produce a stray bad vertex; clean it so culling and lighting stay correct
 function sanitizeEnv() { env.group.traverse(o => { const a = o.geometry?.attributes?.position?.array; if (!a) return; let bad = false; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) { a[i] = 0; bad = true; } if (bad) { o.geometry.attributes.position.needsUpdate = true; o.geometry.computeBoundingSphere(); } }); }
 function buildEnv(biome, detail) { env.build(biome.region, detail, { visibility: 70, fogVis: biome.fog || undefined }); env.setNight(0); sanitizeEnv(); }
+// keep a point inside the play area; returns true if it had to be moved
+function clampXZ(p, k = 1) {
+  if (G.river) { let moved = false; if (Math.abs(p.x) > RX * k) { p.x = Math.sign(p.x) * RX * k; moved = true; } if (Math.abs(p.z) > G.R * k) { p.z = Math.sign(p.z) * G.R * k; moved = true; } return moved; }
+  const r = Math.hypot(p.x, p.z); if (r > G.R * k) { p.x *= G.R * k / r; p.z *= G.R * k / r; return true; } return false;
+}
 function covers() { const A = env.anchors || {}; return [...(A.reef || []), ...(A.grass || []), ...(A.rocks || []), ...(A.kelp || []), ...(A.trunks || [])]; }
 let COVER = [];
 function nearCover(p, r = 1.8) {
@@ -244,7 +253,7 @@ function makePlayer(key, model) {
   const { holder, bank, mixer } = instance(model, len, flat); world.add(holder);
   const cruise = clamp(len * 1.1, 0.9, 3.0) * g.speed;
   const p = { key, s, g, len, holder, bank, mixer, flat, pos: new THREE.Vector3(), yaw: rand(0, 6.28), pitch: 0, speed: cruise, cruise, roll: 0, tier: tierOfKey(G.biome, key),
-    hunger: 100, stamina: 100, still: 0, strikeUntil: 0, alive: true, shield: 4, hunted: null };
+    hunger: 100, stamina: 100, air: g.air ? 100 : null, still: 0, strikeUntil: 0, alive: true, shield: 4, hunted: null };
   const start = randPoint(ZONE[g.style], len, 0, G.R * 0.4); if (g.style === 'bottom') start.y = env.heightAt(start.x, start.z) + 0.25;
   p.pos.copy(start); holder.position.copy(start);
   return p;
@@ -276,8 +285,7 @@ function updatePlayer(dt) {
   const dir = playerDir(p, tmp2).clone();
   p.pos.addScaledVector(dir, p.speed * dt);
   // stay in the world: soft wall, floor and surface
-  const r = Math.hypot(p.pos.x, p.pos.z);
-  if (r > G.R) { const k = G.R / r; p.pos.x *= k; p.pos.z *= k; const toC = Math.atan2(-p.pos.x, -p.pos.z); let dy = toC - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += clamp(dy, -1.5 * dt, 1.5 * dt); }
+  if (clampXZ(p.pos)) { const toC = G.river ? Math.atan2(-p.pos.x * 0.3, -p.pos.z) : Math.atan2(-p.pos.x, -p.pos.z); let dy = toC - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += clamp(dy, -1.5 * dt, 1.5 * dt); }
   const [lo, hi] = vRange(p.pos.x, p.pos.z, p.len);
   const floor = p.g.style === 'bottom' ? env.heightAt(p.pos.x, p.pos.z) + 0.2 : lo;
   if (p.pos.y < floor) { p.pos.y = floor; p.pitch = Math.max(p.pitch, 0); }
@@ -291,6 +299,14 @@ function updatePlayer(dt) {
   p.hidden = nearCover(p.pos) || (p.g.style === 'bottom' && p.pos.y < env.heightAt(p.pos.x, p.pos.z) + 0.5 && p.speed < p.cruise * 0.4);
   // hunger
   if (M.hunger) { p.hunger -= dt * 100 / (70 + p.tier * 20); if (p.hunger <= 0) return endDive('starved'); }
+  // air-breathers (seals, dolphins, turtles, crocodiles, arapaima...) must come up to breathe
+  if (p.g.air) {
+    if (p.pos.y >= hi - 0.4) p.air = Math.min(100, p.air + 70 * dt);
+    else p.air -= dt * 100 / (G.mode === 'young' ? 100 : 55 + p.tier * 10);
+    if (p.air < 25 && !p.airWarned) { p.airWarned = true; toast('Low on air! Swim up to the surface to breathe.'); }
+    if (p.air > 60) p.airWarned = false;
+    if (p.air <= 0) { if (G.mode === 'young') { p.air = 35; p.pitch = 0.8; p.pos.y = Math.min(hi, p.pos.y + 1.5); toast('You need air! Animals like you breathe at the surface.'); } else return endDive('air'); }
+  }
   // school time (staying close to your school-mates)
   if (p.g.style === 'school') { const sc = G.schools.find(s => s.player); if (sc && sc.members.some(m => m.alive && m.holder.position.distanceTo(p.pos) < 4)) d.schoolTime += dt; }
   eatStuff(p, dir);
@@ -398,7 +414,7 @@ function updateAgents(dt) {
         a.timer -= dt;
         if (a.timer <= 0 || pos.distanceTo(a.goal) < 1) {
           a.goal.copy(a.g.style === 'ambush' || a.g.style === 'dart' ? (COVER.length ? (() => { const c = pick(COVER); const q = new THREE.Vector3(c.x + rand(-2, 2), 0, c.z + rand(-2, 2)); const [lo, hi] = vRange(q.x, q.z, a.len); q.y = lo + (hi - lo) * rand(0, 0.3); return q; })() : randPoint(ZONE[a.g.style], a.len)) : randPoint(ZONE[a.g.style], a.len));
-          if (Math.hypot(a.goal.x, a.goal.z) > G.R) a.goal.multiplyScalar(0.8);
+          clampXZ(a.goal, 0.95);
           a.timer = a.g.style === 'ambush' ? rand(6, 12) : rand(4, 10);
         }
         desired = tmp.copy(a.goal).sub(pos); const dl = desired.length(); desired.normalize();
@@ -409,7 +425,7 @@ function updateAgents(dt) {
     tmp2.copy(desired).multiplyScalar(a.base * mult);
     a.vel.lerp(tmp2, 1 - Math.exp(-dt * (a.state === 'hunt' ? 2.4 : 1.6)));
     pos.addScaledVector(a.vel, dt);
-    const r = Math.hypot(pos.x, pos.z); if (r > G.R * 1.05) { pos.x *= G.R * 1.05 / r; pos.z *= G.R * 1.05 / r; a.goal.set(0, a.goal.y, 0); }
+    if (clampXZ(pos, 1.05)) a.goal.set(0, a.goal.y, 0);
     const [lo, hi] = vRange(pos.x, pos.z, a.len); const fl = a.g.style === 'bottom' ? env.heightAt(pos.x, pos.z) + 0.2 : lo; pos.y = clamp(pos.y, fl, hi);
     orient(a, dt);
     // gear catches fish too (bycatch counts in Biologist mode)
@@ -468,7 +484,7 @@ async function startDive(biome, key) {
   await new Promise(requestAnimationFrame);
   clearWorld();
   buildEnv(biome, SMALL ? 0.8 : 1.2);
-  G.R = 27; COVER = covers().filter(c => Math.hypot(c.x, c.z) < G.R);
+  G.R = 27; G.river = !!env.t.river; COVER = covers().filter(c => G.river ? Math.abs(c.x) < RX + 1 && Math.abs(c.z) < G.R : Math.hypot(c.x, c.z) < G.R);
   // who lives here this dive
   const ptier = tierOfKey(biome, key), all = biome.tiers.flat();
   const keys = [...new Set(all)];
@@ -486,7 +502,7 @@ async function startDive(biome, key) {
   for (const k of keys) {
     if (k === key) continue;
     const t = tierOfKey(biome, k), g = biome.sp[k], len = displayLength(SPECIES[k].lengthMeters || 0.3);
-    let n = t === 1 ? 14 : t === 2 ? 4 : t === 3 ? 2 : 1;
+    let n = t === 1 ? Math.min(14, Math.round(20 / biome.tiers[0].length)) : t === 2 ? 4 : t === 3 ? 2 : 1;
     if (threats.includes(k)) { n = Math.min(n, Math.max(1, Math.ceil(tBudget / Math.max(1, threats.length - threats.indexOf(k)))), tBudget); tBudget -= n; if (n <= 0) continue; }
     n = Math.max(t === 1 ? 4 : 1, Math.round(n * popK(k)));
     if (g.style === 'school') {
@@ -505,11 +521,12 @@ async function startDive(biome, key) {
   banner(spName(key), (G.mode === 'young' ? g.fact : g.fact + ' ' + howTo(g)), 'info');
 }
 function howTo(g) {
-  return g.style === 'school' ? 'Stay with your school: hunters pick off fish that swim alone.'
+  const air = g.air ? ' You breathe air: swim up to the surface before your air runs out.' : '';
+  return (g.style === 'school' ? 'Stay with your school: hunters pick off fish that swim alone.'
     : g.style === 'ambush' ? 'Hold still near cover, then strike for an ambush bonus.'
     : g.style === 'bottom' ? 'Lie still on the bottom to blend in; hunters can hardly see you.'
     : g.style === 'dart' ? 'Dart between hiding places; cover keeps you safe.'
-    : g.style === 'patrol' ? 'Cruise and look for weak or lone prey.' : 'Keep swimming: your speed is your weapon.';
+    : g.style === 'patrol' ? 'Cruise and look for weak or lone prey.' : 'Keep swimming: your speed is your weapon.') + air;
 }
 function clearWorld() {
   for (const a of G.agents) world.remove(a.holder);
@@ -535,8 +552,9 @@ function endDive(why, by) {
   $('hud').hidden = true; $('controls').hidden = true;
   const W = { time: ['You survived!', 'The dive is over and you made it.'], eaten: ['Eaten!', 'A ' + spName(by?.key) + ' caught you. ' + (canEat(by?.key, G.key) ? biome.sp[by.key].fact : '')],
     starved: ['Too hungry', 'You ran out of energy. Eat more often: bigger fish need more food.'],
+    air: ['Out of air', 'Air-breathing animals have to come up to the surface. Keep an eye on your air bar.'],
     netted: ['Caught in a gillnet', GEAR.gillnet.what], trawled: ['Caught in a trawl', GEAR.trawl.what], hooked: ['Hooked!', GEAR.line.what], quit: ['Dive ended', ''] }[why] || ['Dive over', ''];
-  const lost = !survived && why !== 'quit' && M.loseXP ? `<p class="mute">${why === 'starved' ? 'Running out of food' : 'Getting caught'} cost you ${Math.round(M.loseXP * 100)}% of this dive's XP.</p>` : '';
+  const lost = !survived && why !== 'quit' && M.loseXP ? `<p class="mute">${why === 'starved' ? 'Running out of food' : why === 'air' ? 'Running out of air' : 'Getting caught'} cost you ${Math.round(M.loseXP * 100)}% of this dive's XP.</p>` : '';
   let html = `<h2>${esc(W[0])}</h2><p>${esc(W[1])}</p>${lost}
     <div class="stats"><span><b>${xp}</b> XP</span><span><b>${d.food}</b> food bites</span><span><b>${d.fishEaten}</b> animals caught</span><span><b>${d.escapes}</b> escapes</span>${d.ambushes ? `<span><b>${d.ambushes}</b> ambushes</span>` : ''}</div>`;
   if (G.mode === 'bio') html += fleetReport();
@@ -594,25 +612,32 @@ function modeScreen() {
   showScreen('modes', html); idleView();
   document.querySelectorAll('.card.mode').forEach(b => b.onclick = () => { save.mode = G.mode = b.dataset.m; store(); biomeScreen(); });
 }
+let mapCont = 'all';
 function biomeScreen() {
   G.running = false; $('hud').hidden = true; $('controls').hidden = true; G.mode = save.mode;
   const M = MODES[G.mode];
-  let html = `<div class="top"><button id="modeBtn">${esc(M.name)} ▾</button></div><h2>Pick a biome</h2><p class="sub">Each biome is its own food chain. Start small and work your way up to the apex predator.</p><div class="cards">`;
-  for (const b of BIOMES) {
+  let html = `<div class="top"><button id="modeBtn">${esc(M.name)} ▾</button></div><h2>Pick a place</h2><p class="sub">Every place in the aquarium and the worksheets is its own food chain. Start small and work your way up to the top predator.</p>`;
+  html += `<div class="chips">${CONTINENTS.map(([k, n]) => `<button class="chip${mapCont === k ? ' on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>`;
+  const list = BIOMES.filter(b => mapCont === 'all' || b.cont === mapCont);
+  html += `<div class="wmap"><img src="img/worldmap.png" alt="World map">${list.map(b => { const t = tierOf(G.mode, b), done = t >= b.tiers.length; const x = (b.lon + 180) / 360 * 100, y = (1 - (b.lat + 70) / 150) * 100; return `<button class="pin${done ? ' done' : t > 1 ? ' some' : ''}" style="left:${x}%;top:${y}%" data-b="${b.key}" title="${esc(b.name)}"></button>`; }).join('')}</div>`;
+  html += `<div class="cards plist">`;
+  for (const b of list) {
     const t = tierOf(G.mode, b), max = b.tiers.length;
-    html += `<button class="card biome" data-b="${b.key}"><span class="mute">${esc(b.kind)}</span><b>${esc(b.name)}</b><span>${esc(b.blurb)}</span><span class="chain">${b.tiers.map((l, i) => `<i class="${i < t ? 'on' : ''}">${esc(l.map(spName).join(' / '))}</i>`).join('<em>→</em>')}</span><span class="mute">Tier ${t} of ${max}</span></button>`;
+    html += `<button class="card biome" data-b="${b.key}"><span class="mute">${esc(b.kind)}</span><b>${esc(b.name)}</b><span class="chain">${b.tiers.map((l, i) => `<i class="${i < t ? 'on' : ''}">${esc(l.map(spName).join(' / '))}</i>`).join('<em>→</em>')}</span><span class="mute">Tier ${t} of ${max}</span></button>`;
   }
-  html += `</div><p class="mute small">More biomes coming: kelp forest, Mediterranean, Amazon, Arctic.</p>`;
+  html += `</div>`;
   if (G.mode === 'bio') html += `<label class="small"><input type="checkbox" id="pd" ${save.permadeath ? 'checked' : ''}> Permadeath: getting caught wipes your XP toward the next tier</label>`;
   showScreen('biomes', html); idleView();
   $('modeBtn').onclick = modeScreen;
   if ($('pd')) $('pd').onchange = e => { save.permadeath = e.target.checked; store(); };
-  document.querySelectorAll('.card.biome').forEach(b => b.onclick = () => speciesScreen(BIOMES.find(x => x.key === b.dataset.b)));
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { mapCont = c.dataset.c; biomeScreen(); });
+  document.querySelectorAll('.card.biome, .pin').forEach(b => b.onclick = () => speciesScreen(BIOMES.find(x => x.key === b.dataset.b)));
 }
 function speciesScreen(biome) {
   G.running = false; G.biome = biome; $('hud').hidden = true; $('controls').hidden = true;
   const M = MODES[G.mode], t = tierOf(G.mode, biome);
-  let html = `<div class="top"><button id="back">← Biomes</button><span class="mute">${esc(M.name)}</span></div><h2>${esc(biome.name)}</h2><p class="sub">Play any fish you've unlocked. Every dive earns XP toward the next one.</p>`;
+  let html = `<div class="top"><button id="back">← All places</button><span class="mute">${esc(M.name)}</span></div><h2>${esc(biome.name)}</h2><p class="sub">${esc(biome.kind)}${biome.blurb ? ': ' + esc(biome.blurb) : ''}. Play any animal you've unlocked; every dive earns XP toward the next one.</p>
+    <div class="links"><a href="${WORKSHEET(biome.key)}" target="_blank" rel="noopener">Fish ID worksheet for this place</a><a href="index.html#${biome.key}" target="_blank" rel="noopener">See it in the Virtual Aquarium</a></div>`;
   html += progressBlock(biome) + `<div class="tiers">`;
   biome.tiers.forEach((list, i) => {
     const open = i < t;
@@ -632,7 +657,7 @@ const eatsText = g => 'Eats ' + g.eats.map(e => FOOD[e] ? FOOD[e].name : spName(
 // the menu background: the biome with a fish turning slowly in front of the camera
 let show = null;
 async function showcase(key) {
-  const biome = G.biome || BIOMES[0];
+  const biome = G.biome || BIOMES.find(b => b.key === 'chesapeake');
   if (!env.t || env.region !== biome.region) { buildEnv(biome, SMALL ? 0.6 : 1); COVER = covers(); }
   const m = await loadModel(SPECIES[key].file); if (!m) return;
   stopShowcase(); if (G.running) return;
@@ -642,7 +667,7 @@ async function showcase(key) {
   inst.holder.position.set(TOUCH && innerWidth < innerHeight ? 0 : 1.2, y, -2.2 - len * 1.4);
 }
 function stopShowcase() { if (show) { world.remove(show.holder); show = null; } }
-function idleView() { stopShowcase(); if (!env.t) buildEnv(BIOMES[0], SMALL ? 0.6 : 1); const y = env.heightAt(0, -6) + 2.2; camera.position.set(0, y, 0); camera.lookAt(0, y - 0.3, -6); }
+function idleView() { stopShowcase(); if (!env.t) buildEnv(BIOMES.find(b => b.key === 'chesapeake') || BIOMES[0], SMALL ? 0.6 : 1); const y = env.heightAt(0, -6) + 2.2; camera.position.set(0, y, 0); camera.lookAt(0, y - 0.3, -6); }
 
 // ---------------- HUD
 function hud() {
@@ -655,7 +680,7 @@ function hud() {
   const frac = t >= max ? 1 : clamp((prog.xp + d.xp - M.tierXP * (t - 1)) / M.tierXP, 0, 1);
   $('hProg').style.width = Math.round(frac * 100) + '%';
   $('hNext').textContent = t >= max ? 'Apex unlocked' : 'Next: ' + G.biome.tiers[t].map(spName).join(' / ');
-  $('bars').hidden = !M.hunger;
+  $('bars').hidden = !M.hunger; $('airRow').hidden = !p.g.air; if (p.g.air) { $('hAir').style.width = Math.round(p.air) + '%'; $('hAir').classList.toggle('low', p.air < 25); }
   if (M.hunger) { $('hHunger').style.width = Math.round(p.hunger) + '%'; $('hStam').style.width = Math.round(p.stamina) + '%'; $('hHunger').classList.toggle('low', p.hunger < 25); }
   $('hHide').hidden = !p.hidden;
   $('hPhase').textContent = G.phase === 'fishing' ? 'Fishing boats above' : G.phase === 'recovery' ? 'Recovering' : '';
@@ -758,7 +783,11 @@ function updateGear(dt) {
 // ---------------- boot
 (async function boot() {
   loading('Loading…', 0.05);
-  try { const list = await fetch('data/species.json').then(r => r.json()); SPECIES = Object.fromEntries(list.map(s => [s.key, s])); }
+  try {
+    const [list, places] = await Promise.all([fetch('data/species.json').then(r => r.json()), fetch('data/fishlife-places.json').then(r => r.json())]);
+    SPECIES = Object.fromEntries(list.map(s => [s.key, s]));
+    BIOMES = places.map(p => { const h = HAND.find(x => x.key === p.key); return h ? { ...p, ...h, blurb: h.blurb } : p; });
+  }
   catch (e) { loading('Could not load the fish list. Check your connection and reload.', 0); return; }
   loading(null);
   requestAnimationFrame(frame);

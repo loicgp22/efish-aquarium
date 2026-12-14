@@ -34,9 +34,10 @@ export const TASKS = {
   school60: { text: 'Stay with your school for 60 seconds in one dive', test: d => d.schoolTime >= 60 },
 };
 
-export const BIOMES = [
+// Hand-written chains (these replace the generated ones for the same place).
+export const HAND = [
   {
-    key: 'estuary', region: 'chesapeake', name: 'Chesapeake Bay', kind: 'Estuary',
+    key: 'chesapeake', region: 'chesapeake', name: 'Chesapeake Bay', kind: 'Estuary', cont: 'na',
     blurb: 'The largest estuary in the US. Murky, grassy shallows where rivers meet the sea: a nursery for young fish.',
     fog: 20, gear: ['gillnet', 'trawl'],
     tiers: [['AtlanticMenhaden'], ['WinterFlounder', 'YellowPerch'], ['Bluefish', 'StripedBass'], ['SandTigerShark']],
@@ -63,7 +64,7 @@ export const BIOMES = [
     },
   },
   {
-    key: 'reef', region: 'great-barrier-reef', name: 'Great Barrier Reef', kind: 'Coral reef',
+    key: 'great-barrier-reef', region: 'great-barrier-reef', name: 'Great Barrier Reef', kind: 'Coral reef', cont: 'oc',
     blurb: 'Clear, warm water full of coral heads to hide in. Lots of food, lots of hunters.',
     gear: ['line', 'gillnet'],
     tiers: [['Clownfish', 'BlueTang'], ['RedLionfish', 'PicassoTriggerfish'], ['GreatBarracuda', 'GiantTrevally'], ['BlacktipReefShark']],
@@ -93,7 +94,7 @@ export const BIOMES = [
     },
   },
   {
-    key: 'ocean', region: 'north-atlantic', name: 'North Atlantic', kind: 'Open ocean',
+    key: 'north-atlantic', region: 'north-atlantic', name: 'North Atlantic', kind: 'Open ocean', cont: 'oceans',
     blurb: 'Cold, deep open water. Huge schools, fast hunters, and nowhere much to hide.',
     gear: ['trawl', 'line', 'gillnet'],
     tiers: [['AtlanticHerring', 'Capelin'], ['AtlanticMackerel', 'AtlanticCod'], ['AtlanticBluefinTuna', 'Swordfish', 'BlueShark'], ['GreatWhiteShark']],
@@ -132,6 +133,9 @@ export const FOOD = {
   algae: { color: 0x5fae4a, size: 0.09, name: 'algae' },
   bottom: { color: 0xd8875a, size: 0.08, name: 'worms and shrimp' },
 };
+
+export const CONTINENTS = [['all', 'World'], ['na', 'North America'], ['sa', 'South America'], ['eu', 'Europe'], ['af', 'Africa'], ['as', 'Asia'], ['oc', 'Oceania'], ['oceans', 'Open oceans']];
+export const WORKSHEET = k => `https://loicgp22.github.io/efish-aquarium/worksheets/Fish-ID-${k}.pdf`;
 
 export const GEAR = {
   gillnet: { name: 'Gillnet', what: 'A wall of fine net that fish swim into and get stuck by the gills. Catches lots of bycatch: anything the right size.' },
