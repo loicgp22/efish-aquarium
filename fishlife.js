@@ -442,10 +442,10 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function updateCamera(dt, snap) {
   const p = G.player; if (!p) return;
   const dist = (p.len * 2.2 + 2.3) * (camera.aspect < 1 ? 1.3 : 1), dir = playerDir(p, new THREE.Vector3());
-  const want = tmp.set(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)).multiplyScalar(dist).add(p.pos); want.y += p.len * 0.35 + 0.6 - dir.y * dist * 0.6;
+  const want = tmp.set(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)).multiplyScalar(dist).add(p.pos); want.y += p.len * 0.75 + 1.2 - dir.y * dist * 0.6;
   const fl = env.heightAt(want.x, want.z) + 0.3; want.y = clamp(want.y, fl, env.t.surfaceY + 0.2);
   if (snap) camPos.copy(want); else camPos.lerp(want, 1 - Math.exp(-dt * 4));
-  const lk = tmp2.copy(p.pos).addScaledVector(dir, p.len * 1.2);
+  const lk = tmp2.copy(p.pos).addScaledVector(dir, p.len * 0.8);
   if (snap) camLook.copy(lk); else camLook.lerp(lk, 1 - Math.exp(-dt * 6));
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
