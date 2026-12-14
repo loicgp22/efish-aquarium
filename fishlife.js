@@ -610,7 +610,7 @@ function modeScreen() {
   for (const M of Object.values(MODES)) html += `<button class="card mode${save.mode === M.key ? ' sel' : ''}" data-m="${M.key}"><b>${M.name}</b><span class="mute">${M.ages}</span><span>${M.blurb}</span></button>`;
   html += `</div><p class="mute small">You can switch any time. Each mode keeps its own progress.</p>`;
   showScreen('modes', html); idleView();
-  document.querySelectorAll('.card.mode').forEach(b => b.onclick = () => { save.mode = G.mode = b.dataset.m; store(); biomeScreen(); });
+  document.querySelectorAll('.card.mode').forEach(b => b.onclick = () => { save.mode = G.mode = b.dataset.m; store(); const want = BIOMES.find(x => x.key === location.hash.slice(1)); if (want && !G.biome) speciesScreen(want); else biomeScreen(); });
 }
 let mapCont = 'all';
 function biomeScreen() {
