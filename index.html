@@ -1085,7 +1085,9 @@ const isGlobal = q => !q.regions || !q.regions.length || q.regions.includes('glo
 const localNames = {};
 function namesIn(k) { return localNames[k] || (localNames[k] = new Set(SPECIES.filter(s => (s.regions || []).includes(k)).map(s => s.name.toLowerCase()))); }
 // a newer place also uses its parent place's questions, as long as the question's animal lives there too
-const isLocal = (q, k) => !!(k && q.regions && (q.regions.includes(k) || (PARENT[k] && q.regions.includes(PARENT[k]) && (!q.species || namesIn(k).has(String(q.species).toLowerCase())))));
+const isLocal = (q, k) => !!(k && q.regions && (q.regions.includes(k) || (PARENT[k] && q.regions.includes(PARENT[k]) && (!q.species || namesIn(k).has(String(q.species).toLowerCase())))
+  // a question about one animal's body or looks fits any place where that animal lives
+  || (q.species && (q.topics || []).some(t => t === 'species' || t === 'bodies') && namesIn(k).has(String(q.species).toLowerCase()))));
 function matches(q, rk, topics, species) {
   if ((q.difficulty || 1) > 3) return false;
   if (species && !(String(q.species || '').toLowerCase() === species.name.toLowerCase() || q.modelKey === species.key)) return false;
