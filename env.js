@@ -327,10 +327,10 @@ export class Environment {
 
   schools(R) {
     const t = this.t; const c = new THREE.Color().setRGB(...lerpC(t.deep, BLACK, 0.3), THREE.SRGBColorSpace);
-    for (let k = 0; k < 4; k++) {
-      const r = R(t.visibility * 0.3, t.visibility * 0.6), a = R(0.2, Math.PI - 0.2), n = 220, rad = R(3, 6);
+    for (let k = 0; k < 3; k++) {
+      const r = R(t.visibility * 0.5, t.visibility * 0.75), a = R(0.4, Math.PI - 0.4), n = 180, rad = R(2.5, 5);
       const ctr = new THREE.Vector3(r * Math.cos(a), R(t.floorY + 3, t.surfaceY - 2), -r * Math.sin(a));
-      const p = this.points(n, c, 0.4, 0.9); p.material.map = null; p.position.copy(ctr); p.scale.set(1.6, 0.5, 1);
+      const p = this.points(n, c, 0.3, 0.6); p.position.copy(ctr); p.scale.set(1.6, 0.5, 1); // soft round dots, not square sprites
       const arr = p.geometry.attributes.position.array; for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(rad * Math.cbrt(Math.random())); arr.set([v.x, v.y, v.z], i * 3); }
       const spd = R(0.15, 0.35); this.anim.push((time, dt) => { p.rotation.y += spd * dt; });
     }

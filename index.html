@@ -207,6 +207,8 @@ body.teacher .fun{display:none!important}
   .pin{width:16px;height:16px;margin:-8px 0 0 -8px;border-width:2px}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="hud.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -1251,6 +1253,7 @@ function frame() {
   }
   renderer.render(scene, camera);
 }
+{ const hb = document.createElement('div'); hb.className = 'bubbles'; for (let i = 0; i < 22; i++) { const b = document.createElement('i'); const sz = 4 + Math.random() * 10; b.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${8 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;--dx:${(Math.random() * 60 - 30).toFixed(0)}px`; hb.appendChild(b); } const h = document.getElementById('home'); if (h) h.appendChild(hb); }
 window.__aq = { step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { clock.elapsedTime += dt; if (night !== nightTarget) { night = nightTarget; env.setNight(night); hemi.intensity = 2.2 * (1 - 0.75 * night); sun.intensity = 1.6 * (1 - 0.9 * night); torch.intensity = 9 * night; } env.update(clock.elapsedTime, dt); updateFish(dt); updateCamera(dt); } }, get journal() { return journal; }, tour, setTeacher, setNight: n => { nightTarget = n; }, get night() { return night; }, lab, openLab, env, scene, camera, renderer, frame, enterRegion: k => enterRegion(REGIONS.find(r => r.key === k)), startAquarium, get agents() { return agents; }, get targets() { return targets; }, showCard, pick, cam };
 
 (async () => {

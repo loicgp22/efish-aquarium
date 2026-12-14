@@ -1,0 +1,112 @@
+/* E-Fish In Sea: "ocean game HUD" theme. Loaded after the page's own styles and overrides them. */
+:root{--panel:rgba(3,22,36,.78);--line:rgba(79,227,255,.28);--txt:#e6f7ff;--mute:#8fc3d6;--acc:#4fe3ff;--ok:#5cf2b0;--bad:#ff6b7a;--warn:#ffc857;--sel:#4fe3ff;--fresh:#5cf2b0;--salt:#e9fbff;--glow:0 0 14px rgba(79,227,255,.45)}
+html,body{font-family:"Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}
+
+/* panels: dark glass with a thin cyan edge and corner brackets */
+.panel{position:relative;background:linear-gradient(180deg,rgba(4,30,48,.86),rgba(2,16,28,.9));border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 0 40px rgba(79,227,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.panel:before,.panel:after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;border:2px solid var(--acc);opacity:.85}
+.panel:before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+h1,h2,h3{letter-spacing:.04em}
+h1{font-size:34px;text-transform:uppercase;letter-spacing:.1em;text-shadow:0 0 18px rgba(79,227,255,.45)}
+.step{color:var(--acc);letter-spacing:.24em}
+#card h4,#act h4{color:var(--acc);letter-spacing:.18em}
+
+/* buttons: chamfered, glowing */
+button{border:0;border-radius:0;background:rgba(79,227,255,.09);box-shadow:inset 0 0 0 1px rgba(79,227,255,.32);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);transition:background .15s,box-shadow .15s,transform .1s;font-weight:600;letter-spacing:.03em}
+button:hover{background:rgba(79,227,255,.2);box-shadow:inset 0 0 0 1px rgba(79,227,255,.65)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,#6af2ff,#1fb6d8);color:#03202d;box-shadow:var(--glow)}
+button.primary:hover{filter:brightness(1.08)}
+.pin,#stick,#stick b,#shot .shutter,.tb,#updown button{clip-path:none}
+
+/* top bar */
+#bar .place{border-radius:0;background:var(--panel);border:1px solid var(--line);text-transform:uppercase;letter-spacing:.14em;font-size:14px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);padding-left:34px;position:relative}
+#bar .place:before{content:"";position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--acc);background:conic-gradient(from 0deg,rgba(79,227,255,.8),transparent 35%);animation:hudspin 2.4s linear infinite;box-shadow:var(--glow)}
+@keyframes hudspin{to{transform:rotate(360deg)}}
+#bar button{background:var(--panel);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+#bar button.on{background:linear-gradient(180deg,#6af2ff,#1fb6d8);color:#03202d;box-shadow:var(--glow)}
+#bar .count{background:rgba(79,227,255,.25);color:#e6f7ff}
+#hint{background:rgba(3,22,36,.7);border:1px solid var(--line);border-radius:999px;letter-spacing:.04em}
+#hint.panel:before,#hint.panel:after{display:none}
+
+/* overlays get a sonar-blue backdrop with faint scanlines */
+.overlay{background:radial-gradient(120% 90% at 50% 10%,rgba(6,60,88,.55),rgba(2,10,18,.78))}
+.overlay:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+
+/* home */
+#home .panel{padding:34px 30px 26px}
+#home .big button{border-radius:0;padding:20px 12px;font-size:19px;text-transform:uppercase;letter-spacing:.08em;position:relative;overflow:hidden}
+#home .big button small{text-transform:none;letter-spacing:.02em;opacity:.85}
+#home .big button:not(.primary):after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(79,227,255,.18) 50%,transparent 70%);transform:translateX(-100%);animation:hudsheen 4s ease-in-out infinite}
+@keyframes hudsheen{60%,100%{transform:translateX(100%)}}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.bubbles i{position:absolute;bottom:-20px;width:8px;height:8px;border-radius:50%;border:1px solid rgba(200,245,255,.6);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),rgba(255,255,255,.05) 60%);animation:hudrise linear infinite}
+@keyframes hudrise{to{transform:translate(var(--dx,20px),-110vh)}}
+
+/* world map: sonar grid and sweep, pinging pins */
+#mapWrap{border-radius:8px;border:1px solid var(--line);box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
+#mapWrap img{filter:saturate(.7) hue-rotate(-10deg) brightness(.92)}
+#mapWrap:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(79,227,255,.07) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(79,227,255,.07) 1px,transparent 1px) 0 0/40px 40px}
+#mapWrap:after{content:"";position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;margin:-100% 0 0 -100%;z-index:1;pointer-events:none;background:conic-gradient(from 0deg,rgba(79,227,255,.16),transparent 12%);animation:hudspin 7s linear infinite;mix-blend-mode:screen}
+#mapInner{z-index:2}
+.pin{width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid #03202d;background:var(--salt);box-shadow:0 0 0 2px rgba(79,227,255,.6),0 0 12px rgba(79,227,255,.7)}
+.pin.fresh{background:var(--fresh);box-shadow:0 0 0 2px rgba(92,242,176,.6),0 0 12px rgba(92,242,176,.7)}
+.pin:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(79,227,255,.7);animation:hudping 2.4s ease-out infinite;animation-delay:inherit;pointer-events:none}
+.pin.fresh:after{border-color:rgba(92,242,176,.7)}
+#mapInner .pin:nth-child(3n):after{animation-delay:.8s}#mapInner .pin:nth-child(3n+1):after{animation-delay:1.6s}
+@keyframes hudping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.pin:hover,.pin.sel{background:#fff;box-shadow:0 0 0 3px var(--acc),0 0 20px var(--acc)}
+.pin span{background:rgba(3,22,36,.95);border:1px solid var(--line);border-radius:4px;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+#contChips button,.tabs button{border-radius:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;padding:6px 12px}
+#contChips button.on,.tabs button.on{background:linear-gradient(180deg,#6af2ff,#1fb6d8);color:#03202d;border-color:transparent;box-shadow:var(--glow)}
+.legend i{border-color:#03202d;box-shadow:0 0 8px currentColor}
+
+/* species ID card: a scanner readout */
+#card{border-left:3px solid var(--acc)}
+#card h2{text-transform:uppercase;letter-spacing:.08em;font-size:20px}
+#card dl{background:rgba(0,0,0,.25);border:1px solid rgba(79,227,255,.15);border-radius:6px;padding:8px 10px}
+#card dt{text-transform:uppercase;font-size:11px;letter-spacing:.14em;align-self:center}
+.tag{background:rgba(79,227,255,.12);border:1px solid rgba(79,227,255,.3);border-radius:3px;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+#ring{border-color:var(--acc);box-shadow:0 0 0 4px rgba(79,227,255,.2),0 0 22px rgba(79,227,255,.6);border-style:dashed;animation:hudspin 6s linear infinite}
+
+/* activity / missions / progress */
+#act li:hover{background:rgba(79,227,255,.1)}
+#act li .box{border-color:var(--acc);border-radius:2px}
+#act li.done .box{background:var(--ok);border-color:var(--ok)}
+.prog{border-radius:2px;background:rgba(79,227,255,.12)}
+.prog b{background:linear-gradient(90deg,#1fb6d8,#5cf2b0);box-shadow:0 0 10px rgba(92,242,176,.6)}
+#act .stampline{background:rgba(255,200,87,.12);border-left:2px solid var(--warn)}
+
+/* toasts */
+.toast{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:linear-gradient(180deg,#6af2ff,#1fb6d8);color:#03202d;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.toast.badge{background:linear-gradient(180deg,#7dffc8,#22b980)}.toast.stamp{background:linear-gradient(180deg,#ffd98a,#f0a43a)}
+.toast.info{background:rgba(3,22,36,.92);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* quiz */
+.topic{border-radius:0}
+.topic.on{background:rgba(79,227,255,.14);box-shadow:inset 0 0 0 1px var(--acc)}
+.topic.on .ck,.topic .ck{border-radius:2px}
+.topic.on .ck{background:var(--acc);border-color:var(--acc)}
+.qprompt{font-size:21px;letter-spacing:.01em}
+.qhead{text-transform:uppercase;letter-spacing:.12em;font-size:11.5px}
+.opts button{padding:13px 16px;text-align:left}
+.opts button.right{background:rgba(92,242,176,.25);box-shadow:inset 0 0 0 2px var(--ok),0 0 16px rgba(92,242,176,.35)}
+.opts button.wrong{background:rgba(255,107,122,.22);box-shadow:inset 0 0 0 2px var(--bad)}
+.fb{border-radius:0 8px 8px 0;background:rgba(79,227,255,.06)}
+.ord{border-radius:4px;background:rgba(79,227,255,.06)}
+.ord .n{color:var(--acc)}
+select,input[type=text]{border-radius:4px;background:rgba(0,0,0,.3);border-color:var(--line)}
+input[type=range]{accent-color:var(--acc)}
+.sliderVal{color:var(--acc);text-shadow:0 0 12px rgba(79,227,255,.5)}
+
+/* misc */
+#more{border-radius:6px}
+#more button{clip-path:none;box-shadow:none;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+#tourBar .tcap{letter-spacing:.01em}
+#loading{text-transform:uppercase;letter-spacing:.14em;font-size:13px}
+#ecoBanner{border-left:3px solid var(--warn)}
+.stamp .ring{border-color:rgba(79,227,255,.3)}
+#stick{border-color:rgba(79,227,255,.5);background:rgba(79,227,255,.08);box-shadow:var(--glow)}
+#stick b{background:radial-gradient(circle at 35% 35%,#bff6ff,#1fb6d8)}

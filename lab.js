@@ -88,46 +88,77 @@ class EcoSim {
 
 // ------------------------------------------------------------------ UI
 const CSS = `
-#lab{position:fixed;inset:0;z-index:40;background:#0f2a38;display:flex;flex-direction:column;color:var(--txt)}
-#lab .top{display:flex;gap:6px;align-items:center;padding:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-#lab .top h2{margin:0 auto 0 4px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#lab .top button{padding:7px 11px;font-size:14px}
+#lab{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;color:#e6f7ff;background:radial-gradient(120% 80% at 50% 0%,#0d4a66 0%,#062538 45%,#020d17 100%);font-family:"Exo 2",system-ui,sans-serif}
+#lab:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);z-index:5}
+#lab .top{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap;border-bottom:1px solid rgba(79,227,255,.22);background:linear-gradient(180deg,rgba(3,20,32,.9),rgba(3,20,32,.55));position:relative;z-index:6}
+#lab .top h2{margin:0 auto 0 0;font-size:17px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:flex;align-items:center;gap:10px}
+#lab .top h2:before{content:"";width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #4fe3ff;box-shadow:0 0 10px #4fe3ff;background:conic-gradient(from 0deg,rgba(79,227,255,.75),transparent 35%);animation:lspin 2.4s linear infinite}
+#lab .top h2 em{font-style:normal;color:#4fe3ff;font-weight:600}
+@keyframes lspin{to{transform:rotate(360deg)}}
+#lab .seg{display:flex;background:rgba(0,0,0,.35);border:1px solid rgba(79,227,255,.3);border-radius:8px;padding:3px;gap:2px}
+#lab .seg button{border:0;background:transparent;border-radius:6px;padding:7px 13px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:#9fd6ea}
+#lab .seg button:hover{background:rgba(79,227,255,.12);color:#fff}
+#lab .seg button.on{background:linear-gradient(180deg,#5ff0ff,#1fb6d8);color:#03202d;box-shadow:0 0 14px rgba(79,227,255,.55)}
+#lab .top>button{padding:7px 12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;background:rgba(79,227,255,.08);border:1px solid rgba(79,227,255,.3);border-radius:8px}
 #lab .top .sm{display:none}
-#lab .top button.on{background:var(--acc);color:#13222c}
-#lab .main{flex:1;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);min-height:0}
-#lab .webwrap{position:relative;overflow:auto;background:#123646;-webkit-overflow-scrolling:touch}
+#lab .main{flex:1;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr);min-height:0;position:relative}
+#lab .webwrap{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,rgba(110,220,255,.10) 0%,rgba(20,90,130,.05) 45%,rgba(0,0,0,.25) 100%)}
 #lab svg{display:block;touch-action:manipulation}
-#lab .side{overflow:auto;padding:14px 16px;background:#0b2230;border-left:1px solid var(--line)}
-#lab .side p{margin:0 0 10px;font-size:14px}
-#lab .side h3{font-size:16px;margin:0 0 6px}
-#lab .srow{margin:10px 0}
-#lab .srow label{display:flex;justify-content:space-between;font-size:14px;gap:8px}
-#lab .btns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-#lab .btns button{flex:1 1 auto;min-height:44px}
-#lab .health{font-size:16px;margin:10px 0 6px}
-#lab .feed{font-size:13.5px;line-height:1.45}
-#lab .feed div{padding:6px 0;border-top:1px solid var(--line)}
-#lab .up{color:#7be0a0}#lab .dn{color:#ffb070}#lab .gone{color:#ff8a7a}#lab .ev{color:#ffb35a}
-#lab .fishbtn{width:100%;text-align:left;margin-bottom:6px}
-#lab .fishinfo{font-size:12.5px;color:#9cc8e0;margin:-2px 0 8px}
-#lab .fishinfo i{color:#e8d890;font-style:normal;display:block}
-#lab .node text{font-size:11px;fill:#eaf6fb;paint-order:stroke;stroke:#123646;stroke-width:3px;pointer-events:none}
-#lab .node .pct{font-weight:700;font-size:11px}
+#lab .band{fill:rgba(79,227,255,.035)}#lab .band.alt{fill:rgba(0,0,0,.08)}
+#lab .bandl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;fill:#4fe3ff;opacity:.55;font-weight:700}
+#lab .flow{animation:lflow 1.1s linear infinite}
+@keyframes lflow{to{stroke-dashoffset:-14}}
+#lab .side{overflow:auto;padding:16px 16px 20px;background:linear-gradient(180deg,rgba(3,22,36,.92),rgba(2,14,24,.95));border-left:1px solid rgba(79,227,255,.22)}
+#lab .side p{margin:0 0 10px;font-size:14px;color:#cfe8f2}
+#lab .side h3{font-size:13px;margin:0 0 8px;letter-spacing:.2em;text-transform:uppercase;color:#4fe3ff}
+#lab .srow{margin:12px 0;padding:10px 12px;border-radius:8px;background:rgba(79,227,255,.05);border:1px solid rgba(79,227,255,.14)}
+#lab .srow label{display:flex;justify-content:space-between;font-size:13px;gap:8px;margin-bottom:6px;color:#cfe8f2}
+#lab .srow label b{color:#4fe3ff;font-variant-numeric:tabular-nums}
+#lab input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,#1fb6d8,#5cf2b0 50%,#ffc857 75%,#ff6b7a);outline:none;opacity:.85}
+#lab input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#e9fbff;border:3px solid #4fe3ff;box-shadow:0 0 12px #4fe3ff;cursor:pointer}
+#lab input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#e9fbff;border:3px solid #4fe3ff;box-shadow:0 0 12px #4fe3ff;cursor:pointer}
+#lab .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#lab .btns button,#lab .scard .row button,#lab .fishbtn{flex:1 1 auto;min-height:44px;border:0;border-radius:0;background:rgba(79,227,255,.1);color:#e6f7ff;font-weight:600;letter-spacing:.04em;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:inset 0 0 0 1px rgba(79,227,255,.35)}
+#lab .btns button:hover,#lab .scard .row button:hover,#lab .fishbtn:hover{background:rgba(79,227,255,.22)}
+#lab .btns button.primary{background:linear-gradient(180deg,#5ff0ff,#1fb6d8);color:#03202d;box-shadow:0 0 16px rgba(79,227,255,.45)}
+#lab .gauge{display:flex;align-items:center;gap:14px;margin:12px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(79,227,255,.18)}
+#lab .gauge svg{flex:none}
+#lab .gauge .gt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8fc9dc}
+#lab .gauge .gv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#lab .gauge .gs{font-size:12.5px;color:#cfe8f2}
+#lab .feed{font-size:13px;line-height:1.45;margin-top:6px}
+#lab .feed div{padding:7px 10px;margin:5px 0;border-left:2px solid rgba(79,227,255,.5);background:rgba(79,227,255,.05);border-radius:0 6px 6px 0;animation:lin .35s ease}
+@keyframes lin{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+#lab .up{color:#5cf2b0}#lab .dn{color:#ffc857}#lab .gone{color:#ff6b7a}#lab .ev{color:#ff9e5a}
+#lab .fishbtn{width:100%;text-align:left;margin-bottom:6px;padding:10px 14px}
+#lab .fishinfo{font-size:12.5px;color:#9cc8e0;margin:2px 0 8px}
+#lab .fishinfo i{color:#ffc857;font-style:normal;display:block}
+#lab .node text{pointer-events:none}
+#lab .node .lbl{font-size:11px;fill:#d8f3ff;paint-order:stroke;stroke:#03141f;stroke-width:3.5px;letter-spacing:.02em}
+#lab .node .pct{font-weight:700;font-size:11px;paint-order:stroke;stroke:#03141f;stroke-width:3px}
 #lab .node{cursor:pointer}
+#lab .node:hover .halo{opacity:.9}
 #lab .node svg,#lab .node image{pointer-events:none}
-#lab .scard{position:absolute;left:10px;top:10px;width:min(360px,calc(100% - 20px));padding:12px 14px;font-size:13.5px;z-index:3}
-#lab .scard b.t{font-size:16px}
-#lab .scard .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-#lab .scard .row button{flex:1;padding:8px 6px;font-size:13px;min-height:40px}
-#lab .spark{display:flex;align-items:flex-end;gap:2px;height:46px;margin:8px 0}
-#lab .spark i{flex:1;background:#7be0a0;border-radius:2px 2px 0 0;min-height:2px}
-#lab .spark i.low{background:#ff8a7a}
-#lab .legend2{position:sticky;left:8px;bottom:6px;font-size:11.5px;color:var(--mute);padding:4px 8px;display:inline-block;background:rgba(10,30,46,.8);border-radius:8px;margin:0 0 6px 8px}
+#lab .scard{position:absolute;left:12px;top:12px;width:min(380px,calc(100% - 24px));padding:14px 16px;font-size:13.5px;z-index:3;background:rgba(3,22,36,.88);border:1px solid rgba(79,227,255,.35);border-radius:10px;box-shadow:0 0 30px rgba(0,0,0,.45),inset 0 0 30px rgba(79,227,255,.06);backdrop-filter:blur(10px)}
+#lab .scard b.t{font-size:17px;letter-spacing:.04em}
+#lab .scard>div{margin:3px 0}
+#lab .scard .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#lab .scard .row button{flex:1;padding:8px 6px;font-size:12.5px;min-height:40px}
+#lab .scard .row button[data-a=rm]{box-shadow:inset 0 0 0 1px rgba(255,107,122,.6);color:#ffb3bb}
+#lab .scard #scX{border:0;background:rgba(255,255,255,.08);border-radius:6px}
+#lab .spark{display:flex;align-items:flex-end;gap:3px;height:60px;margin:10px 0;padding:6px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(79,227,255,.15)}
+#lab .spark i{flex:1;background:linear-gradient(180deg,#5cf2b0,#1fb6d8);border-radius:2px 2px 0 0;min-height:2px;box-shadow:0 0 6px rgba(92,242,176,.5)}
+#lab .spark i.low{background:linear-gradient(180deg,#ff6b7a,#a8323e);box-shadow:0 0 6px rgba(255,107,122,.5)}
+#lab .legend2{position:sticky;left:8px;bottom:6px;font-size:11px;letter-spacing:.06em;color:#9fd6ea;padding:5px 10px;display:inline-flex;gap:12px;background:rgba(3,20,32,.85);border:1px solid rgba(79,227,255,.2);border-radius:8px;margin:0 0 8px 8px}
+#lab .legend2 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#lab .side .mute{color:#8fb8c8}
 @media (max-width:760px){
   #lab .main{grid-template-columns:1fr;grid-template-rows:minmax(0,58%) minmax(0,42%)}
-  #lab .side{border-left:0;border-top:1px solid var(--line);padding:10px 12px}
-  #lab .top h2{width:100%;margin:0 0 2px;font-size:16px}
-  #lab .top button{padding:6px 10px;font-size:13px;flex:1 1 auto}
+  #lab .side{border-left:0;border-top:1px solid rgba(79,227,255,.22);padding:10px 12px}
+  #lab .top{padding:8px 10px;gap:6px}
+  #lab .top h2{width:100%;margin:0 0 2px;font-size:14px}
+  #lab .seg{flex:1}#lab .seg button{flex:1;padding:7px 4px;font-size:11.5px}
+  #lab .top>button{padding:7px 9px;font-size:11.5px}
   #lab .top .sm{display:inline}#lab .top .lg{display:none}
   #lab .legend2{display:none}
 }`;
@@ -151,7 +182,7 @@ export class FoodWebLab {
     this.sim = new EcoSim(p, this.data);
     if (!this.el) this.build();
     this.el.classList.remove('hide');
-    this.el.querySelector('h2').textContent = 'Food Web Lab: ' + (this.region ? this.region.name : p.key);
+    this.el.querySelector('h2').innerHTML = 'Food Web Lab <em>// ' + esc(this.region ? this.region.name : p.key) + '</em>';
     this.layout(); this.setMode(this.mode);
     if (!this.raf) { let last = performance.now(), acc = 0; const loop = t => { this.raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (t - last) / 1000); last = t; if (this.el.classList.contains('hide')) return; if (this.mode === 'sandbox') { acc += dt * 60; let n = Math.min(10, acc | 0); acc -= n; while (n--) this.sim.step(); this.report(); } this.paint(); }; this.raf = requestAnimationFrame(loop); }
   }
@@ -166,9 +197,9 @@ export class FoodWebLab {
   build() {
     const el = this.el = document.createElement('div'); el.id = 'lab';
     el.innerHTML = `<div class="top"><h2></h2>
-      <button data-m="sandbox">Sandbox</button><button data-m="build"><span class="lg">Build the web</span><span class="sm">Build</span></button><button data-m="fishing"><span class="lg">Fishing boss</span><span class="sm">Fishing</span></button>
+      <div class="seg"><button data-m="sandbox">Sandbox</button><button data-m="build"><span class="lg">Build the web</span><span class="sm">Build</span></button><button data-m="fishing"><span class="lg">Fishing boss</span><span class="sm">Fishing</span></button></div>
       <button id="lPlace">Place</button><button id="lClose" aria-label="Close"><span class="lg">Close</span><span class="sm">✕</span></button></div>
-      <div class="main"><div class="webwrap"><svg></svg><div class="legend2">Arrows point from food to eater. Bigger circle = more of them.</div></div><div class="side"></div></div>`;
+      <div class="main"><div class="webwrap"><svg></svg><div class="legend2"><span>Energy flows food → eater</span><span><i style="background:#5cf2b0"></i>growing</span><span><i style="background:#ffc857"></i>shrinking</span><span><i style="background:#ff6b7a"></i>in danger</span><span>Bigger = more of them</span></div></div><div class="side"></div></div>`;
     document.body.appendChild(el);
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => this.setMode(b.dataset.m));
     el.querySelector('#lClose').onclick = () => this.close();
@@ -188,7 +219,8 @@ export class FoodWebLab {
     const maxRow = Math.max(...R.map(r => r.length));
     const small = innerWidth < 760, W = Math.max(this.wrap.clientWidth, maxRow * (small ? 56 : 66) + 20), H = Math.max(this.wrap.clientHeight - 4, R.length * (small ? 78 : 96) + 30);
     this.W = W; this.H = H; this.nodeR = clamp(Math.min(W / maxRow, H / R.length) * 0.3, small ? 17 : 18, 34);
-    this.pos = {};
+    this.pos = {}; this.bands = [];
+    R.forEach((row, r) => { const ny = 0.1 + 0.8 * (R.length === 1 ? 0.5 : r / (R.length - 1)); this.bands.push({ y: H - (ny * (H - 40) + 10), lvl: avg(row.map(n => s.level[n])), prod: row.some(n => s.isProducer(n)) }); });
     R.forEach((row, r) => row.forEach((n, i) => {
       const stagger = row.length > 6 && i % 2 ? 0.045 : 0;
       const ny = 0.1 + 0.8 * (R.length === 1 ? 0.5 : r / (R.length - 1)) + stagger;
@@ -205,33 +237,45 @@ export class FoodWebLab {
   draw() {
     const s = this.sim, r = this.nodeR;
     this.svg.setAttribute('width', this.W); this.svg.setAttribute('height', this.H);
-    this.svg.innerHTML = `<defs>${['w', 'g', 'o', 'b', 'r'].map((k, i) => `<marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${['#ffffff', '#73e68a', '#ff9a4d', '#80c8ff', '#ff6a5a'][i]}"/></marker>`).join('')}</defs>
-      <g class="links"></g><g class="nodes">${s.nodes.map(n => `<g class="node" data-k="${esc(n)}" transform="translate(${this.pos[n][0]},${this.pos[n][1]})">
-        <circle class="ring" r="${r}" fill="#cdd9df"/><circle r="${r - 4}" fill="#eef5f7"/>${this.icon(n) || `<text text-anchor="middle" dy="3" style="fill:#13303d;stroke:none;font-size:${Math.min(10, (2 * r - 10) / ((ABSTRACT[n] || n).length * 0.58)).toFixed(1)}px;font-weight:700">${esc(ABSTRACT[n] || n)}</text>`}
-        <text class="lbl" text-anchor="middle" y="${r + 13}">${esc(short(this.data.name(n)))}</text><text class="pct" text-anchor="middle" y="${-r - 5}"></text></g>`).join('')}</g>`;
+    const bandName = b => b.prod && b.lvl < 1.5 ? 'Producers' : b.lvl < 2.5 ? 'Grazers & filter feeders' : b.lvl < 3.3 ? 'Small hunters' : b.lvl < 4 ? 'Hunters' : 'Top predators';
+    const bh = this.bands.length > 1 ? Math.abs(this.bands[0].y - this.bands[1].y) : this.H;
+    const bands = this.bands.map((b, i) => `<rect class="band${i % 2 ? ' alt' : ''}" x="0" y="${b.y - bh / 2}" width="${this.W}" height="${bh}"/><text class="bandl" x="10" y="${b.y - bh / 2 + 14}">${bandName(b)}</text>`).join('');
+    this.svg.innerHTML = `<defs>${['w', 'g', 'o', 'b', 'r'].map((k, i) => `<marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${['#9fe9ff', '#5cf2b0', '#ffc857', '#80c8ff', '#ff6b7a'][i]}"/></marker>`).join('')}
+      <radialGradient id="lglass" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#2b6f8c"/><stop offset=".7" stop-color="#0b3247"/><stop offset="1" stop-color="#061e2d"/></radialGradient>
+      <filter id="lglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+      <g class="bands">${bands}</g><g class="links"></g><g class="nodes">${s.nodes.map(n => `<g class="node" data-k="${esc(n)}" transform="translate(${this.pos[n][0]},${this.pos[n][1]})">
+        <circle class="halo" r="${r + 3}" fill="none" stroke="#4fe3ff" stroke-width="5" opacity=".35" filter="url(#lglow)"/>
+        <circle r="${r}" fill="url(#lglass)"/>
+        <circle class="ring" r="${r}" fill="none" stroke="#4fe3ff" stroke-width="2"/>
+        <circle class="arc" r="${r + 5}" fill="none" stroke="#4fe3ff" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="0 999" opacity=".9"/>
+        ${this.icon(n) || `<text text-anchor="middle" dy="3" style="fill:#bfefff;font-size:${Math.min(10, (2 * r - 10) / ((ABSTRACT[n] || n).length * 0.58)).toFixed(1)}px;font-weight:700;letter-spacing:.04em">${esc(ABSTRACT[n] || n)}</text>`}
+        <text class="lbl" text-anchor="middle" y="${r + 17}">${esc(short(this.data.name(n)))}</text><text class="pct" text-anchor="middle" y="${-r - 9}"></text></g>`).join('')}</g>`;
     this.svg.querySelectorAll('.node').forEach(g => g.addEventListener('click', e => { e.stopPropagation(); this.tap(g.dataset.k); }));
     this.svg.onclick = () => { if (this.mode !== 'build' && this.selected) { this.selected = null; this.card(); this.drawLinks(); } };
-    this.gNodes = Object.fromEntries([...this.svg.querySelectorAll('.node')].map(g => [g.dataset.k, { g, ring: g.querySelector('.ring'), pct: g.querySelector('.pct'), sc: 1 }]));
+    this.gNodes = Object.fromEntries([...this.svg.querySelectorAll('.node')].map(g => [g.dataset.k, { g, ring: g.querySelector('.ring'), halo: g.querySelector('.halo'), arc: g.querySelector('.arc'), pct: g.querySelector('.pct'), sc: 1 }]));
     this.drawLinks();
   }
   realLink(f, e) { const p = this.sim.place; return p.eatFood.some((x, i) => x === f && p.eatEater[i] === e); }
   drawLinks() {
     const s = this.sim, p = s.place, r = this.nodeR, out = [];
-    const add = (f, e, col, w) => {
+    const add = (f, e, col, w, flow) => {
       const a = this.pos[f], b = this.pos[e]; if (!a || !b) return;
       const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) return;
-      const ux = dx / L, uy = dy / L;
-      out.push(`<line x1="${a[0] + ux * (r + 2)}" y1="${a[1] + uy * (r + 2)}" x2="${b[0] - ux * (r + 4)}" y2="${b[1] - uy * (r + 4)}" stroke="${col[0]}" stroke-opacity="${col[1]}" stroke-width="${w}" marker-end="url(#ah${col[2]})"/>`);
+      const ux = dx / L, uy = dy / L, bend = Math.min(40, L * 0.18) * ((a[0] < b[0]) ? 1 : -1);
+      const x1 = a[0] + ux * (r + 3), y1 = a[1] + uy * (r + 3), x2 = b[0] - ux * (r + 8), y2 = b[1] - uy * (r + 8);
+      const cx = (x1 + x2) / 2 - uy * bend, cy = (y1 + y2) / 2 + ux * bend, d = `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      out.push(`<path d="${d}" fill="none" stroke="${col[0]}" stroke-opacity="${col[1] * 0.55}" stroke-width="${w}" marker-end="url(#ah${col[2]})"/>`);
+      if (flow) out.push(`<path class="flow" d="${d}" fill="none" stroke="${col[0]}" stroke-opacity="${Math.min(1, col[1] * 1.3)}" stroke-width="${w + 1.2}" stroke-linecap="round" stroke-dasharray="1.5 12.5"/>`);
     };
-    if (this.mode === 'build') for (const l of this.links) { const [f, e] = l.split('>'); add(f, e, !this.checked ? ['#fff', 0.85, 'w'] : this.realLink(f, e) ? ['#73e68a', 1, 'g'] : ['#ff6a5a', 1, 'r'], 3); }
+    if (this.mode === 'build') for (const l of this.links) { const [f, e] = l.split('>'); add(f, e, !this.checked ? ['#9fe9ff', 0.95, 'w'] : this.realLink(f, e) ? ['#5cf2b0', 1, 'g'] : ['#ff6b7a', 1, 'r'], 2.5, true); }
     else {
       p.eatFood.forEach((f, i) => {
         const e = p.eatEater[i]; if (e === s.invader && !s.invaded) return;
-        let c = ['#fff', 0.22, 'w'], w = 1.6;
-        if (this.selected) { if (e === this.selected) { c = ['#73e68a', 0.95, 'g']; w = 3; } else if (f === this.selected) { c = ['#ff9a4d', 0.95, 'o']; w = 3; } else c = ['#fff', 0.08, 'w']; }
-        add(f, e, c, w);
+        let c = ['#9fe9ff', 0.45, 'w'], w = 1.3, fl = !this.selected;
+        if (this.selected) { if (e === this.selected) { c = ['#5cf2b0', 1, 'g']; w = 2.6; fl = true; } else if (f === this.selected) { c = ['#ffc857', 1, 'o']; w = 2.6; fl = true; } else c = ['#9fe9ff', 0.1, 'w']; }
+        add(f, e, c, w, fl);
       });
-      (p.homeSpecies || []).forEach((sp, i) => { if (this.selected && (sp === this.selected || p.homeHabitat[i] === this.selected)) add(p.homeHabitat[i], sp, ['#80c8ff', 0.9, 'b'], 3); });
+      (p.homeSpecies || []).forEach((sp, i) => { if (this.selected && (sp === this.selected || p.homeHabitat[i] === this.selected)) add(p.homeHabitat[i], sp, ['#80c8ff', 0.9, 'b'], 2.6, true); });
     }
     this.svg.querySelector('.links').innerHTML = out.join('');
   }
@@ -243,18 +287,27 @@ export class FoodWebLab {
       const b = s.B[n], target = this.mode === 'build' ? 1 : 0.6 + 0.4 * Math.sqrt(Math.min(b, 3));
       v.sc += (target - v.sc) * 0.2;
       const [x, y] = this.pos[n]; v.g.setAttribute('transform', `translate(${x},${y}) scale(${v.sc.toFixed(3)})`);
-      let c = '#cdd9df', t = '';
+      let c = '#4fe3ff', t = '';
       if (this.mode !== 'build') {
-        if (b <= 0) c = '#55595f'; else if (b < 0.85) c = mix('#e0604c', '#cdd9df', (b - 0.3) / 0.55); else if (b > 1.15) c = mix('#cdd9df', '#4cc870', (b - 1.15) / 0.6);
-        t = b <= 0 ? 'gone' : Math.abs(b - 1) < 0.05 ? '' : (b > 1 ? '+' : '') + Math.round((b - 1) * 100) + '%';
+        if (b <= 0) c = '#55606a'; else if (b < 0.5) c = '#ff6b7a'; else if (b < 0.85) c = mix('#ffc857', '#4fe3ff', (b - 0.5) / 0.35); else if (b > 1.15) c = mix('#4fe3ff', '#5cf2b0', (b - 1.15) / 0.5);
+        t = b <= 0 ? 'GONE' : Math.abs(b - 1) < 0.05 ? '' : (b > 1 ? '+' : '') + Math.round((b - 1) * 100) + '%';
       }
-      if (n === this.selected || n === this.buildFrom) c = '#ffd866';
-      v.ring.setAttribute('fill', c); if (v.pct.textContent !== t) { v.pct.textContent = t; v.pct.style.fill = b <= 0 ? '#ff8a7a' : b > 1 ? '#7be0a0' : '#ffb070'; }
+      if (n === this.selected || n === this.buildFrom) c = '#ffffff';
+      v.ring.setAttribute('stroke', c); v.halo.setAttribute('stroke', c); v.halo.setAttribute('opacity', n === this.selected || n === this.buildFrom ? 0.9 : b <= 0 ? 0 : 0.35);
+      const circ = 2 * Math.PI * (this.nodeR + 5), frac = this.mode === 'build' ? 0 : Math.min(1, Math.max(0, b) / 2);
+      v.arc.setAttribute('stroke', c); v.arc.setAttribute('stroke-dasharray', `${(circ * frac).toFixed(1)} ${circ.toFixed(1)}`);
+      v.g.style.opacity = b <= 0 && this.mode !== 'build' ? 0.45 : 1;
+      if (v.pct.textContent !== t) { v.pct.textContent = t; v.pct.style.fill = b <= 0 ? '#ff6b7a' : b > 1 ? '#5cf2b0' : '#ffc857'; }
     }
     const h = this.side.querySelector('.health');
-    if (h) h.innerHTML = this.mode === 'sandbox' ? `Ecosystem health: <b>${Math.round(s.health() * 100)}%</b>`
-      : this.mode === 'fishing' ? `Year <b>${this.year}</b> of 20 · Total catch <b>${Math.round(this.catchTotal)} t</b> · Health <b>${Math.round(s.health() * 100)}%</b>`
-      : `Links drawn: <b>${this.links.size}</b>${this.buildFrom ? ` · now tap what eats the <b>${esc(this.data.name(this.buildFrom))}</b>` : ''}`;
+    if (h) {
+      const hv = s.health(), col = hv > 0.8 ? '#5cf2b0' : hv > 0.55 ? '#ffc857' : '#ff6b7a', C = 2 * Math.PI * 26;
+      const sub = this.mode === 'sandbox' ? (hv > 0.9 ? 'Balanced and thriving' : hv > 0.7 ? 'Under some stress' : hv > 0.5 ? 'Struggling' : 'Collapsing')
+        : this.mode === 'fishing' ? `Year ${this.year} of 20 · Catch ${Math.round(this.catchTotal)} t`
+        : `Links drawn: ${this.links.size}${this.buildFrom ? ` · now tap what eats the ${esc(this.data.name(this.buildFrom))}` : ''}`;
+      if (this.mode === 'build') h.innerHTML = `<div class="gauge"><div><div class="gt">Build the web</div><div class="gs">${sub}</div></div></div>`;
+      else h.innerHTML = `<div class="gauge"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * hv).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 4px ${col})"/></svg><div><div class="gt">Ecosystem health</div><div class="gv" style="color:${col}">${Math.round(hv * 100)}%</div><div class="gs">${sub}</div></div></div>`;
+    }
   }
   say(html) { this.story.unshift(html); this.story.length = Math.min(this.story.length, 8); const f = this.side.querySelector('.feed'); if (f) f.innerHTML = this.story.map(x => `<div>${x}</div>`).join(''); }
   report() {
