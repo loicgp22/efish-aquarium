@@ -155,15 +155,15 @@ export class Environment {
   /** height under a three.js point */
   heightAt(x, z3) { return this.height(x, -z3); }
 
-  build(region, detail = 1) {
+  build(region, detail = 1, over = null) {
     this.clear();
-    const t = this.t = themeFor(region); this.region = region;
+    const t = this.t = Object.assign(themeFor(region), over || {}); this.region = region;
     this.s = Math.abs(hashStr(region)) % 1000; this.rand = rng(hashStr(region));
     const R = (a, b) => a + this.rand() * (b - a);
     const toLinear = c => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
     this.dayBg = toLinear(t.water); this.nightBg = toLinear(lerpC(t.deep, hex('#02060E'), 0.6));
     this.scene.background = this.dayBg.clone();
-    this.scene.fog = new THREE.Fog(this.dayBg.clone(), t.visibility * 0.12, t.visibility);
+    this.scene.fog = new THREE.Fog(this.dayBg.clone(), (t.fogVis || t.visibility) * 0.12, t.fogVis || t.visibility);
     U.uSurf.value = t.surfaceY; U.uCaus.value = t.river ? 0.05 : t.clear ? 0.34 : t.visibility >= 40 ? 0.26 : 0.14;
     this.tinted = [];
 
@@ -341,7 +341,7 @@ export class Environment {
     const t = this.t; if (!t) return; this.night = n; U.uNight.value = n;
     this.scene.background.copy(this.dayBg).lerp(this.nightBg, n);
     this.scene.fog.color.copy(this.scene.background);
-    this.scene.fog.near = t.visibility * (0.12 - 0.08 * n); this.scene.fog.far = t.visibility * (1 - 0.55 * n);
+    this.scene.fog.near = (t.fogVis || t.visibility) * (0.12 - 0.08 * n); this.scene.fog.far = (t.fogVis || t.visibility) * (1 - 0.55 * n);
     const tint = new THREE.Color(1, 1, 1).lerp(new THREE.Color(0.22, 0.28, 0.46), n);
     for (const m of this.tinted) m.color.copy(tint);
     if (this.rayGroup) this.rayGroup.visible = n < 0.5;
