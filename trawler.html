@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Trawler: a bycatch game</title>
+<meta name="description" content="Trawler by Copo Studio: run a fishing boat with a trawl, gillnets or trolling lines. Bring back the catch, avoid bycatch and keep the seaweed healthy.">
+<meta name="theme-color" content="#0d4a63">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<style>
+:root{--panel:rgba(9,32,44,.88);--line:rgba(255,255,255,.16);--acc:#ffd866;--ok:#7be0a0;--bad:#ff8a7a;--mute:#a6c6d3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d4a63;color:#eef7fb;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:10px;padding:8px 13px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.16)}button.primary{background:var(--acc);color:#14262e;border-color:transparent;font-weight:650}
+button.on{outline:2px solid var(--acc)}
+[hidden]{display:none!important}.mute{color:var(--mute)}.small{font-size:12.5px}
+.box{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+#hud .stat{display:flex;justify-content:space-between;gap:14px;font-size:13px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:3px 0 7px}.bar i{display:block;height:100%;background:var(--ok)}.bar i.low{background:var(--bad)}
+#tl{left:10px;top:10px;width:220px}#tl .big{font-size:20px;font-weight:700}
+#tr{right:10px;top:10px;width:220px;font-size:12.5px}#pops>div{display:flex;align-items:center;gap:6px;margin:2px 0}#tr b{margin-left:auto}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+#ctl{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#ctl .g{font-weight:700;margin-right:4px}
+#dock{left:50%;bottom:76px;transform:translateX(-50%);text-align:center;max-width:94vw}#dock .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#feed{position:fixed;left:10px;bottom:80px;font-size:13px;pointer-events:none;display:flex;flex-direction:column;gap:3px}
+#feed div{background:var(--panel);border-radius:8px;padding:3px 9px;transition:opacity 1s}#feed .ok{color:var(--ok)}#feed .bad{color:var(--bad)}#feed .old{opacity:.35}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--panel);border-radius:10px;padding:8px 14px;opacity:0;transition:.3s;max-width:90vw;text-align:center;pointer-events:none}#toast.on{opacity:1}
+#banner{position:fixed;left:50%;top:60px;transform:translate(-50%,-10px);opacity:0;transition:.4s;width:min(520px,92vw);background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px;pointer-events:none}#banner.on{opacity:1;transform:translate(-50%,0)}#banner span{font-size:13.5px}
+.screen{position:fixed;inset:0;display:flex;background:rgba(6,24,34,.72);overflow:auto;padding:16px}
+.card{margin:auto;max-width:620px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+h1{margin:0 0 4px;font-size:38px}h2{margin:0 0 8px}.big{font-size:22px}
+ul{padding-left:20px}li{margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+#info{right:10px;top:auto;bottom:70px;width:min(340px,92vw);display:none;font-size:13px}#info.open{display:block}#pops2>div{display:flex;align-items:center;gap:6px;margin:2px 0}#pops2 b{margin-left:auto}
+@media (max-width:640px){#tl{width:190px;padding:7px 9px}#tl .stat{font-size:12px}#tr{display:none}#tl .big{font-size:16px}#ctl,#dock{left:8px;right:8px;transform:none;max-width:none}#ctl button{padding:8px 10px}#dock{bottom:70px}#feed{bottom:auto;top:200px}#banner{top:auto;bottom:150px}#info{bottom:70px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" hidden>
+  <div class="box" id="tl">
+    <div class="stat"><span id="hDay">Day 1</span><span class="mute">Score</span></div>
+    <div class="bar"><i id="hDayBar" style="width:0;background:#7fd0ff"></i></div>
+    <div class="stat"><span class="big" id="hScore">0</span></div>
+    <div class="stat"><span>Seaweed (environment health)</span><span id="hEnv">100%</span></div>
+    <div class="bar"><i id="hEnvBar" style="width:100%"></i></div>
+    <div class="stat"><span>Hold</span><span id="hHold"></span></div>
+    <div class="bar"><i id="hHoldBar" style="width:0;background:var(--acc)"></i></div>
+    <div class="stat"><span style="color:var(--ok)">Catch <b id="hCatch">0 kg</b></span><span style="color:var(--bad)">Bycatch <b id="hBy">0 kg</b></span></div>
+  </div>
+  <div class="box" id="tr"><div class="mute">Fish in the area</div><div id="pops"></div></div>
+  <div class="box" id="dock" hidden><b>At the dock</b> <span class="mute small">Unload your catch, change gear or rest for the night.</span>
+    <div class="row"><button id="bUnload" class="primary">Unload catch</button><button data-gear="trawl">Trawl</button><button data-gear="gillnet">Gillnet</button><button data-gear="troll">Trolling</button><button id="bWait">Rest until morning</button></div></div>
+  <div class="box" id="ctl"><span class="g" id="gearName">Trawl</span><button class="primary" id="bMain">Lower trawl</button><button id="bHaul" hidden>Haul gillnet</button><button id="bInfo">How to play</button><button id="bPause">Pause</button></div>
+  <div class="box" id="info">
+    <b>How to play</b>
+    <p>Tap or click the water to steer there (or use W A S D / arrows). Fish near your boat show on the sonar: <span style="color:var(--ok)">green</span> rings are your target, <span style="color:var(--bad)">red</span> rings are bycatch.</p>
+    <p><b>Trawl:</b> lower it and drive through fish. Catches everything, and tears up seaweed on the shallow reefs.<br><b>Gillnet:</b> set it across where fish swim, come back later and haul it.<br><b>Trolling:</b> put lines out and keep moving fast. Mahi mahi love floating weed mats.</p>
+    <p>Change gear and unload at the dock. Every 6 days fish breed and seaweed starts to regrow.</p>
+    <p><b>Score</b> = seaweed health × (target catch − bycatch).</p>
+    <div class="mute">Fish in the area</div><div id="pops2"></div>
+  </div>
+  <div id="feed"></div>
+</div>
+<div id="toast"></div><div id="banner"></div>
+
+<div class="screen" id="loading"><div class="card"><h2>Loading the fishing grounds…</h2></div></div>
+<div class="screen" id="start" hidden><div class="card">
+  <h1>Trawler</h1>
+  <p class="mute">A Copo Studio mini game about bycatch</p>
+  <p>You run a small fishing boat. Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Great white sharks</b> and <b style="color:var(--bad)">emperor angelfish</b> are bycatch: their weight counts against you.</p>
+  <ul>
+    <li><b>Trawl:</b> drag a big net. Catches the most, and the most bycatch, and scrapes up seaweed.</li>
+    <li><b>Gillnet:</b> set a wall of net and haul it later. Catches anything the right size.</li>
+    <li><b>Trolling:</b> pull lures behind the boat. Less catch, very little bycatch.</li>
+  </ul>
+  <p>Your score is <b>seaweed health × (catch − bycatch)</b>. Every 6 days the fish breed and the seaweed grows back, but only if there's some left.</p>
+  <p class="mute small">Controls: tap or click the water to steer (or W A S D / arrows). Space uses your gear. Switch gear and unload at the dock.</p>
+  <div class="row"><button class="primary" data-len="short">Short season (12 days, about 6 min)</button><button data-len="full">Full season (24 days)</button></div>
+</div></div>
+<div class="screen" id="pause" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="bResume">Resume</button></div></div></div>
+<div class="screen" id="end" hidden><div class="card" id="endBody"></div></div>
+
+<script type="module" src="trawler.js"></script>
+</body>
+</html>
