@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seafood Seasons: what's best to eat near you this month</title>
+<meta name="description" content="A month-by-month map of 128 seafood species: where they are, when they taste best, when they spawn, and how sustainable they are, so you can pick the best fish near you.">
+<style>
+:root{--ink:#14323F;--mute:#5B7380;--bg:#F6F1E7;--card:#FFFDF8;--line:#E2D8C6;--sea:#1F5C7A;--sea2:#2E86A8;--good:#3E8E5E;--think:#D3922A;--avoid:#C0473A;--peak:#3E8E5E;--spawn:#E7A04A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1{font:700 clamp(22px,3.4vw,32px)/1.15 Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 12px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.months{display:flex;gap:4px;flex-wrap:wrap}
+.months button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;cursor:pointer;min-width:44px}
+.months button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.months button.now{box-shadow:inset 0 -3px 0 var(--think)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;cursor:pointer}
+.btn.pr{background:var(--sea);color:#fff;border-color:var(--sea)}
+select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#map{position:relative;width:100%;aspect-ratio:2.4/1;cursor:grab;border-radius:10px;overflow:hidden;background:#123;touch-action:pan-y}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:700px){#map{aspect-ratio:1.25/1}}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:rgba(255,253,248,.95);font-size:18px;cursor:pointer;padding:0}
+.maphead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.maphead b{font-size:16px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer}
+.tabs button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tabs button span{opacity:.75;font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto;padding-right:2px}
+.c{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:grid;grid-template-columns:54px 1fr;gap:10px;cursor:pointer}
+.c.sel{outline:3px solid var(--sea2)}
+.ic{width:54px;height:54px;border-radius:10px;background:#EAF2F5 no-repeat;background-size:auto}
+.c h3{margin:0;font-size:16px;line-height:1.2}
+.c .why{margin:4px 0 0;color:var(--mute);font-size:13.5px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;margin-left:6px;vertical-align:2px}
+.badge.g{background:var(--good)}.badge.t{background:var(--think)}.badge.a{background:var(--avoid)}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin:4px 4px 0 0;color:var(--mute)}
+.tag.hot{border-color:var(--good);color:var(--good);font-weight:600}
+.tag.warn{border-color:var(--spawn);color:#9A5A10;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:6px}
+.cal span{height:14px;border-radius:3px;background:#EDE6D8;font-size:9px;line-height:14px;text-align:center;color:#8A7F6C}
+.cal span.p{background:var(--peak);color:#fff}
+.cal span.s{background:repeating-linear-gradient(45deg,var(--spawn) 0 3px,#F6D7AE 3px 6px);color:#5a3a10}
+.cal span.p.s{background:repeating-linear-gradient(45deg,var(--peak) 0 3px,var(--spawn) 3px 6px)}
+.cal span.m{outline:2px solid var(--ink);outline-offset:-1px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:13.5px}
+.links a{color:var(--sea);font-weight:600}
+.empty{color:var(--mute);padding:14px;text-align:center}
+.note{color:var(--mute);font-size:12.5px;margin-top:10px}
+input[type=search]{border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:100%;margin-bottom:8px;background:#fff}
+.rank{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px}
+.rank button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;cursor:pointer;font-size:13px}
+.rank button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#info{min-height:22px;font-size:13.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>What's best to eat this month?</h1>
+  <p class="sub">128 seafood species on one map. Pick a month and your coast: we rank what's <b>in season near you</b> by <b>taste</b> (when it's at its best) and <b>sustainability</b> (how well it's fished), and show where each one is, and where it travels, through the year.</p>
+  <div class="bar">
+    <div class="months" id="months"></div>
+    <button class="btn" id="play" title="Play the year to watch the migrations">▶ Play the year</button>
+  </div>
+  <div class="bar">
+    <label for="place" class="rank">Near:</label>
+    <select id="place"></select>
+    <button class="btn pr" id="geo">📍 Use my location</button>
+    <div class="rank">Rank by:
+      <button data-w="bal" class="on">Balanced</button><button data-w="sus">Sustainability first</button><button data-w="taste">Taste first</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="maphead"><b id="mapTitle"></b><span id="info">Tap a place on the map, or a fish in the list.</span></div>
+      <div id="map"><canvas id="cv"></canvas><div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zh" aria-label="Center on me" title="Center on me">⌖</button></div></div>
+      <div class="legend">
+        <span><i style="background:#FFD35A;border:2px solid #14323F"></i>You</span>
+        <span><i style="background:var(--good)"></i>Many good fish in season</span>
+        <span><i style="background:#9FB8C2"></i>Fewer</span>
+        <span id="lgSel" style="display:none"><i style="background:#FF7A59"></i>Where the selected fish is this month · <span style="color:#FF7A59">→</span> its route through the year</span>
+      </div>
+      <p class="note">Taste: months a fish is fattest, firmest or in its main season. Striped months: spawning, so give it a break (many fisheries close). Ratings are a general guide from NOAA, FAO, ICES, MSC and Seafood Watch; check the label (MSC/ASC) and ask where and how it was caught.</p>
+    </div>
+    <div class="panel">
+      <div class="tabs" id="tabs"></div>
+      <input type="search" id="q" placeholder="Search a fish…" style="display:none">
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</div>
+<script>
+(async function(){
+const $ = id => document.getElementById(id);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SITE = (() => { try { const r = document.referrer && new URL(document.referrer); if (r && /squarespace|fishfriendlyfood|copostudio/.test(r.host)) return r.origin; } catch (e) {} return 'https://copostudio.squarespace.com'; })();
+const [DATA, ICONS] = await Promise.all([fetch('data/seasons.json').then(r => r.json()), fetch('data/icons.json').then(r => r.json()).catch(() => null)]);
+const P = DATA.places, PK = Object.fromEntries(P.map(p => [p.k, p])), SP = DATA.sp;
+const CONT = { 'North America': 'caribbean north-pacific great-lakes mississippi gulf-maine chesapeake florida-keys gulf-california columbia', 'South America': 'amazon humboldt galapagos patagonia orinoco abrolhos', 'Europe': 'mediterranean european-rivers north-sea baltic norway gibraltar black-sea', 'Africa': 'african-lakes red-sea zambezi congo cape madagascar guinea', 'Asia': 'mekong baikal nw-pacific coral-triangle sundarbans yangtze persian-gulf', 'Oceania': 'murray-darling great-barrier-reef ningaloo new-zealand tasmania hawaii fiji', 'Open ocean': 'arctic north-atlantic south-atlantic indian-ocean southern-ocean' };
+let month = new Date().getMonth() + 1, me = null, weight = 'bal', tab = 'near', sel = null, playing = null;
+// ---------- where the user is: from the place picker, a guess from the time zone, or the phone/computer location
+const sel$ = $('place');
+for (const [c, ks] of Object.entries(CONT)) { const g = document.createElement('optgroup'); g.label = c; for (const k of ks.split(' ')) if (PK[k]) { const o = document.createElement('option'); o.value = k; o.textContent = PK[k].n; g.appendChild(o); } sel$.appendChild(g); }
+const TZ = { 'America/New_York': 'gulf-maine', 'America/Toronto': 'great-lakes', 'America/Chicago': 'mississippi', 'America/Denver': 'columbia', 'America/Los_Angeles': 'north-pacific', 'America/Vancouver': 'north-pacific', 'America/Anchorage': 'north-pacific', 'Pacific/Honolulu': 'hawaii', 'America/Halifax': 'gulf-maine', 'America/Mexico_City': 'gulf-california', 'America/Sao_Paulo': 'abrolhos', 'America/Argentina/Buenos_Aires': 'patagonia', 'America/Lima': 'humboldt', 'America/Santiago': 'humboldt', 'America/Bogota': 'caribbean', 'America/Caracas': 'orinoco', 'Europe/London': 'north-sea', 'Europe/Dublin': 'north-atlantic', 'Europe/Lisbon': 'north-atlantic', 'Europe/Madrid': 'gibraltar', 'Europe/Paris': 'north-atlantic', 'Europe/Rome': 'mediterranean', 'Europe/Athens': 'mediterranean', 'Europe/Berlin': 'baltic', 'Europe/Amsterdam': 'north-sea', 'Europe/Oslo': 'norway', 'Europe/Stockholm': 'baltic', 'Europe/Helsinki': 'baltic', 'Europe/Istanbul': 'black-sea', 'Africa/Cairo': 'red-sea', 'Africa/Johannesburg': 'cape', 'Africa/Lagos': 'guinea', 'Africa/Nairobi': 'african-lakes', 'Asia/Tokyo': 'nw-pacific', 'Asia/Seoul': 'nw-pacific', 'Asia/Shanghai': 'yangtze', 'Asia/Bangkok': 'mekong', 'Asia/Ho_Chi_Minh': 'mekong', 'Asia/Kolkata': 'indian-ocean', 'Asia/Dhaka': 'sundarbans', 'Asia/Dubai': 'persian-gulf', 'Asia/Manila': 'coral-triangle', 'Asia/Jakarta': 'coral-triangle', 'Australia/Sydney': 'murray-darling', 'Australia/Brisbane': 'great-barrier-reef', 'Australia/Perth': 'ningaloo', 'Australia/Hobart': 'tasmania', 'Pacific/Auckland': 'new-zealand', 'Pacific/Fiji': 'fiji' };
+let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+const start = (location.hash.match(/near=([a-z-]+)/) || [])[1] || TZ[tz] || (tz.startsWith('Europe') ? 'north-sea' : tz.startsWith('America') ? 'gulf-maine' : 'mediterranean');
+function setPlace(k) { me = { lat: PK[k].lat, lon: PK[k].lon, name: PK[k].n, k }; sel$.value = k; fit(); centerOn(me.lat, me.lon, innerWidth < 700 ? 2.4 : 1); update(); }
+sel$.onchange = () => setPlace(sel$.value);
+$('geo').onclick = () => {
+  if (!navigator.geolocation) { $('info').textContent = 'Location is not available here; pick your coast from the list.'; return; }
+  $('info').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(p => {
+    const lat = p.coords.latitude, lon = p.coords.longitude; let best = P[0], bd = 1e9;
+    for (const q of P) { const d = dist(lat, lon, q.lat, q.lon); if (d < bd) { bd = d; best = q; } }
+    me = { lat, lon, name: 'your location', k: best.k }; sel$.value = best.k; fit(); centerOn(lat, lon, innerWidth < 700 ? 2.4 : 1); $('info').textContent = 'Nearest place: ' + best.n + ' (' + Math.round(bd) + ' km).'; update();
+  }, () => { $('info').textContent = 'Could not get your location; pick your coast from the list.'; }, { timeout: 8000, maximumAge: 3600e3 });
+};
+function dist(a, b, c, d) { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
+// ---------- seasons logic
+const placesIn = (s, m) => { if (s.mv) for (const [ms, ps] of s.mv) if (ms.includes(m)) return ps; return s.pl; };
+const near = (s, m) => { const R = 1500; return placesIn(s, m).some(k => dist(me.lat, me.lon, PK[k].lat, PK[k].lon) <= R); };
+const wrapM = m => ((m - 1 + 12) % 12) + 1;
+function taste(s, m) { if (s.fm) return s.pk.includes(m) && s.pk.length < 12 ? 2 : 1; return s.pk.includes(m) ? 2 : (s.pk.includes(wrapM(m - 1)) || s.pk.includes(wrapM(m + 1))) ? 0.7 : 0; }
+const spawning = (s, m) => !s.fm && s.sp.length < 12 && s.sp.includes(m);
+const SUS = { g: 3, t: 1.2, a: -20 };
+function score(s, m) {
+  const su = SUS[s.r], ta = taste(s, m) - (spawning(s, m) ? 1.6 : 0);
+  return weight === 'sus' ? su * 2 + ta : weight === 'taste' ? su * 0.6 + ta * 2 : su + ta;
+}
+// ---------- UI: months, tabs
+const mons = $('months'); const nowM = new Date().getMonth() + 1;
+MON.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.dataset.m = i + 1; if (i + 1 === nowM) b.classList.add('now'); b.onclick = () => { stop(); month = i + 1; update(); }; mons.appendChild(b); });
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { weight = b.dataset.w; document.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b)); renderList(); });
+$('play').onclick = () => { if (playing) return stop(); $('play').textContent = '❚❚ Pause'; playing = setInterval(() => { month = month % 12 + 1; update(); }, 1300); };
+function stop() { if (playing) { clearInterval(playing); playing = null; $('play').textContent = '▶ Play the year'; } }
+const TABS = [['near', 'Best near you'], ['else', 'Good from elsewhere'], ['skip', 'Skip this month'], ['all', 'All 128']];
+function icon(s) {
+  if (!ICONS || !s.f || ICONS.index[s.f] == null) return '';
+  const i = ICONS.index[s.f], c = ICONS.cell, x = (i % ICONS.cols) * c, y = Math.floor(i / ICONS.cols) * c, k = 54 / c;
+  return `background-image:url(img/icons.webp);background-size:${ICONS.cols * c * k}px auto;background-position:-${x * k}px -${y * k}px`;
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RN = { g: 'Good choice', t: 'Think first', a: 'Avoid' };
+function card(s) {
+  const m = month, sp = spawning(s, m), pk = s.pk.includes(m), cal = MON.map((n, i) => `<span class="${s.pk.includes(i + 1) ? 'p' : ''} ${!s.fm && s.sp.length < 12 && s.sp.includes(i + 1) ? 's' : ''} ${i + 1 === m ? 'm' : ''}" title="${MONL[i]}">${n[0]}</span>`).join('');
+  const where = placesIn(s, m).map(k => PK[k].n).slice(0, 3).join(', ');
+  return `<div class="c${sel === s ? ' sel' : ''}" data-id="${s.id}"><div class="ic" style="${icon(s)}"></div><div>
+    <h3>${esc(s.n)}<span class="badge ${s.r}">${RN[s.r]}</span></h3>
+    <div>${pk ? '<span class="tag hot">At its best now</span>' : ''}${sp ? '<span class="tag warn">Spawning now</span>' : ''}${s.fm ? '<span class="tag">Mostly farmed</span>' : ''}${s.mv ? '<span class="tag">Migrates</span>' : ''}<span class="tag">${esc(where)}${placesIn(s, m).length > 3 ? '…' : ''}</span></div>
+    <p class="why">${esc(s.w)}</p>
+    <div class="cal">${cal}</div>
+    <div class="links"><a href="${SITE}/index#${s.id}" target="_top">Fish Index</a>${s.rec ? `<a href="${SITE}/seafood-recipes#r-${s.id}" target="_top">Recipe: ${esc(s.rec)}</a>` : ''}</div>
+  </div></div>`;
+}
+function lists() {
+  const m = month, ok = SP.filter(s => s.r !== 'a');
+  const nearL = ok.filter(s => near(s, m) && (s.pk.includes(m) || s.fm || taste(s, m) > 0) && !spawning(s, m)).sort((a, b) => score(b, m) - score(a, m));
+  const elseL = SP.filter(s => s.r === 'g' && !near(s, m) && s.pk.includes(m) && !spawning(s, m)).sort((a, b) => score(b, m) - score(a, m));
+  const skipL = SP.filter(s => near(s, m) && (s.r === 'a' || spawning(s, m))).sort((a, b) => (a.r === 'a') - (b.r === 'a'));
+  return { near: nearL, else: elseL, skip: skipL, all: [...SP].sort((a, b) => a.n.localeCompare(b.n)) };
+}
+function renderList() {
+  const L = lists(), t$ = $('tabs');
+  t$.innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${n} <span>${L[k].length}</span></button>`).join('');
+  t$.querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; $('q').style.display = tab === 'all' ? '' : 'none'; renderList(); });
+  let items = L[tab]; const q = $('q').value.trim().toLowerCase();
+  if (tab === 'all' && q) items = items.filter(s => s.n.toLowerCase().includes(q));
+  const empty = { near: `Nothing local is at its best in ${MONL[month - 1]}; try "Good from elsewhere".`, else: 'No good choices from far away this month.', skip: 'Nothing to skip near you this month.', all: 'No fish found.' }[tab];
+  $('list').innerHTML = items.length ? items.map(card).join('') : `<div class="empty">${empty}</div>`;
+  $('list').querySelectorAll('.c').forEach(c => c.onclick = e => { if (e.target.closest('a')) return; const s = SP.find(x => x.id === c.dataset.id); sel = sel === s ? null : s; renderList(); draw(); });
+}
+$('q').oninput = renderList;
+// ---------- map
+const cv = $('cv'), ctx = cv.getContext('2d'), img = new Image(); img.src = 'img/worldmap.png'; img.onload = () => draw();
+// map view: centre (u,v in 0..1 of the world image) and zoom; the world image is 2.4:1
+const view = { u: 0.5, v: 0.5, z: 1 };
+let VW = 1, VH = 1;
+function fit() { const r = cv.getBoundingClientRect(); VW = r.width; VH = r.height; }
+function base() { return Math.max(VW / 2.4, VH) ; } // world image height in px at zoom 1 (covers the box)
+function clampView() { const h = base() * view.z, w = h * 2.4; const hu = VW / 2 / w, hv = VH / 2 / h; view.u = Math.min(1 - hu, Math.max(hu, view.u)); view.v = Math.min(1 - hv, Math.max(hv, view.v)); if (hu >= 0.5) view.u = 0.5; if (hv >= 0.5) view.v = 0.5; }
+const XY = (lat, lon) => { const h = base() * view.z, w = h * 2.4; return [VW / 2 + ((lon + 180) / 360 - view.u) * w, VH / 2 + ((1 - (lat + 70) / 150) - view.v) * h]; };
+function centerOn(lat, lon, z) { view.z = z; view.u = (lon + 180) / 360; view.v = 1 - (lat + 70) / 150; clampView(); }
+let hits = [];
+function draw() {
+  fit(); const dpr = Math.min(devicePixelRatio || 1, 2), W = VW, H = VH; if (!W) return; clampView();
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#16394a'; ctx.fillRect(0, 0, W, H);
+  { const h = base() * view.z, w = h * 2.4; if (img.complete) ctx.drawImage(img, W / 2 - view.u * w, H / 2 - view.v * h, w, h); }
+  ctx.fillStyle = 'rgba(10,30,45,.18)'; ctx.fillRect(0, 0, W, H);
+  const m = month, ok = SP.filter(s => s.r !== 'a' && s.pk.includes(m) && !spawning(s, m));
+  const count = {}; for (const s of ok) for (const k of placesIn(s, m)) count[k] = (count[k] || 0) + (s.r === 'g' ? 1 : 0.5);
+  const mx = Math.max(1, ...Object.values(count)); hits = [];
+  const rr = Math.max(5, Math.min(10, base() * view.z * 2.4 / 170));
+  // selected fish: where it is through the year (faint) and now (bright), plus its route
+  if (sel) {
+    if (sel.mv) {
+      const cent = sel.mv.map(([ms, ps]) => { const pts = ps.map(k => XY(PK[k].lat, PK[k].lon)); return [ms, [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length]]; });
+      cent.sort((a, b) => a[0][0] - b[0][0]);
+      ctx.strokeStyle = 'rgba(255,122,89,.9)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+      for (let i = 0; i < cent.length; i++) { const a = cent[i][1], b = cent[(i + 1) % cent.length][1]; arrow(a, b); }
+      ctx.setLineDash([]);
+      cent.forEach(([ms, c]) => { ctx.fillStyle = 'rgba(20,50,63,.85)'; const t = MON[ms[0] - 1] + '–' + MON[ms[ms.length - 1] - 1]; ctx.font = '600 11px system-ui'; const w = ctx.measureText(t).width; ctx.fillRect(c[0] - w / 2 - 4, c[1] - 26, w + 8, 16); ctx.fillStyle = '#fff'; ctx.fillText(t, c[0] - w / 2, c[1] - 14); });
+    }
+    for (const k of sel.pl) { const [x, y] = XY(PK[k].lat, PK[k].lon); ctx.beginPath(); ctx.arc(x, y, rr * 2.2, 0, 7); ctx.fillStyle = 'rgba(255,122,89,.18)'; ctx.fill(); }
+    for (const k of placesIn(sel, m)) { const [x, y] = XY(PK[k].lat, PK[k].lon); ctx.beginPath(); ctx.arc(x, y, rr * 3.2, 0, 7); ctx.fillStyle = 'rgba(255,122,89,.45)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#FF7A59'; ctx.stroke(); }
+  }
+  for (const p of P) {
+    const [x, y] = XY(p.lat, p.lon), c = (count[p.k] || 0) / mx, rad = rr * (0.8 + c * 0.9);
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fillStyle = c > 0.45 ? '#3E8E5E' : c > 0 ? '#7FB08F' : '#9FB8C2'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#14323F'; ctx.stroke(); hits.push([x, y, Math.max(rad, 12), p]);
+  }
+  if (me) { const [x, y] = XY(me.lat, me.lon); ctx.beginPath(); ctx.arc(x, y, rr * 1.2, 0, 7); ctx.fillStyle = '#FFD35A'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#14323F'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, base() * view.z * 2.4 * 1500 / 40000 * 1.3, 0, 7); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,211,90,.8)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+  $('lgSel').style.display = sel ? '' : 'none';
+  $('mapTitle').textContent = sel ? `${sel.n} in ${MONL[m - 1]}` : `${MONL[m - 1]}: good seafood in season`;
+  function arrow(a, b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), mxp = (a[0] + b[0]) / 2, myp = (a[1] + b[1]) / 2; ctx.save(); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(mxp + Math.cos(ang) * 7, myp + Math.sin(ang) * 7); ctx.lineTo(mxp + Math.cos(ang + 2.5) * 7, myp + Math.sin(ang + 2.5) * 7); ctx.lineTo(mxp + Math.cos(ang - 2.5) * 7, myp + Math.sin(ang - 2.5) * 7); ctx.closePath(); ctx.fillStyle = '#FF7A59'; ctx.fill(); ctx.restore(); }
+}
+$('zi').onclick = () => { view.z = Math.min(6, view.z * 1.6); draw(); };
+$('zo').onclick = () => { view.z = Math.max(1, view.z / 1.6); draw(); };
+$('zh').onclick = () => { if (me) { centerOn(me.lat, me.lon, Math.max(view.z, 2.2)); draw(); } };
+let drag = null, moved = false;
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && view.z <= 1.01) return; drag = [e.clientX, e.clientY, view.u, view.v]; moved = false; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; const h = base() * view.z; view.u = drag[2] - dx / (h * 2.4); view.v = drag[3] - dy / h; draw(); });
+cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('wheel', e => { if (!e.ctrlKey && Math.abs(e.deltaY) < 1) return; e.preventDefault(); view.z = Math.min(6, Math.max(1, view.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); draw(); }, { passive: false });
+$('map').style.touchAction = 'pan-y';
+cv.addEventListener('click', e => { if (moved) { moved = false; return; }
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = null, bd = 1e9; for (const [hx, hy, hr, p] of hits) { const d = Math.hypot(hx - x, hy - y); if (d < hr && d < bd) { bd = d; best = p; } }
+  if (!best) return;
+  const here = SP.filter(s => s.r !== 'a' && placesIn(s, month).includes(best.k) && s.pk.includes(month) && !spawning(s, month)).sort((a, b) => score(b, month) - score(a, month));
+  $('info').innerHTML = `<b>${esc(best.n)}</b>: ${here.length ? 'best now: ' + here.slice(0, 5).map(s => esc(s.n)).join(', ') : 'nothing at its peak this month'}. <a href="#" id="setMe">Set as my place</a>`;
+  $('setMe').onclick = ev => { ev.preventDefault(); setPlace(best.k); };
+});
+addEventListener('resize', draw);
+function update() {
+  mons.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.m === month));
+  renderList(); draw();
+}
+setPlace(PK[start] ? start : 'gulf-maine');
+// deep link: #fish=atlantic-cod selects a fish, #near=gulf-maine picks the place
+const hf = (location.hash.match(/fish=([a-z-]+)/) || [])[1]; if (hf) { sel = SP.find(x => x.id === hf) || null; tab = 'all'; $('q').style.display = ''; if (sel) $('q').value = sel.n; update(); }
+// tell the page that embeds this how tall we are, so the frame can fit without a scrollbar
+if (parent !== window) { const send = () => parent.postMessage({ efSeasonsH: Math.ceil(document.documentElement.scrollHeight) }, '*'); new ResizeObserver(send).observe(document.body); send(); }
+window.__seasons = { lists, setPlace, set month(m) { month = m; update(); }, get month() { return month; }, select: id => { sel = SP.find(s => s.id === id); update(); } };
+})();
+</script>
+</body>
+</html>
