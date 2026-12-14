@@ -1,7 +1,7 @@
 {
   "name": "E-Fish In Sea: Virtual Aquarium, Quiz & Food Web Lab",
   "short_name": "E-Fish In Sea",
-  "description": "Explore 20 places' fish in 3D, take the fish quiz and play with food webs. Works offline once saved.",
+  "description": "Explore 48 places' fish in 3D, take the fish quiz and play with food webs. Works offline once saved.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

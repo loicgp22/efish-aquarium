@@ -23,7 +23,15 @@ export function perlin(x, y) {
 export function hashStr(s) { let h = 23; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
 function rng(seed) { let s = (Math.abs(seed) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
+import { EXTRA_REGIONS } from './regions.js';
+const EXTRA = Object.fromEntries(EXTRA_REGIONS.map(r => [r.key, r]));
 export function themeFor(region) {
+  if (EXTRA[region]) { // newer places: the parent's look with their own changes
+    const x = EXTRA[region], t = themeFor(x.parent);
+    for (const [k, v] of Object.entries(x.theme || {})) t[k] = typeof v === 'string' && v[0] === '#' ? hex(v) : v;
+    if (x.fresh && !t.river && !t.lakeBed) t.river = 1;
+    return t;
+  }
   const t = { water: hex('#2E7FA6'), deep: hex('#0F3A55'), surface: hex('#BFE8F2'), sand: hex('#D8C79A'), sand2: hex('#C8B585'), rock: hex('#6E7276'), rock2: hex('#565A5E'), mud: hex('#7A6A4E'), visibility: 60, floorY: -3.2, surfaceY: 7 };
   const set = o => Object.assign(t, o);
   switch (region) {

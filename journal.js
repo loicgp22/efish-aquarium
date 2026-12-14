@@ -10,7 +10,7 @@ export const BADGES = [
   ['globetrotter', 'Globetrotter', 'Dive in 5 different places.'],
   ['fresh-salt', 'Fresh and salty', 'Dive in both a sea and a river or lake.'],
   ['stamp-5', 'Passport collector', 'Earn 5 passport stamps.'],
-  ['world', 'World explorer', 'Earn all 20 passport stamps.'],
+  ['world', 'World explorer', 'Earn a passport stamp in every place.'],
   ['hunt', 'Predator watcher', 'See 10 predators catch a meal.'],
   ['night', 'Night diver', 'Dive at night.'],
   ['photo', 'Photographer', 'Take 10 photos.'],
@@ -70,7 +70,7 @@ export class Journal {
     const fresh = new Set(this.regions.filter(r => r.fresh).map(r => r.key));
     if (s.places.some(k => fresh.has(k)) && s.places.some(k => !fresh.has(k))) this.award('fresh-salt');
     const stamps = Object.keys(s.stamps).length;
-    if (stamps >= 5) this.award('stamp-5'); if (stamps >= 20) this.award('world');
+    if (stamps >= 5) this.award('stamp-5'); if (stamps >= this.regions.length) this.award('world');
     if (s.catches >= 10) this.award('hunt');
     if (s.photos >= 10) this.award('photo');
     if (s.tours >= 1) this.award('tour');
@@ -111,7 +111,7 @@ export class Journal {
     const s = this.s, regions = this.regions;
     const stampN = Object.keys(s.stamps).length, badgeN = Object.keys(s.badges).length;
     const photos = await this.photos();
-    const tabs = [['passport', `Passport (${stampN}/20)`], ['badges', `Badges (${badgeN}/${BADGES.length})`], ['photos', `Photos (${photos.length})`]];
+    const tabs = [['passport', `Passport (${stampN}/${regions.length})`], ['badges', `Badges (${badgeN}/${BADGES.length})`], ['photos', `Photos (${photos.length})`]];
     let body = '';
     if (tab === 'passport') body = `<p class="mute">Finish all the missions in a place to earn its stamp.</p><div class="stamps">${regions.map(r => {
       const d = s.stamps[r.key], seen = s.places.includes(r.key), n = (s.found[r.key] || []).length;
