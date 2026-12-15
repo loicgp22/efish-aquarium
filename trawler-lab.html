@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trawler lab: worksheets, quiz and teacher guide · E-Fish In Sea</title>
+<meta name="description" content="Printable lab worksheets, a quiz with answer key and a teacher guide for Trawler, the E-Fish In Sea fishing game with a live food web and water temperature.">
+<style>
+:root{--ink:#14262e;--mute:#5d6a6e;--line:#cfd8dc;--sea:#1f5f6b;--acc:#e0a43a;--ok:#2f8a55;--bad:#c0583f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#eef3f4}
+.wrap{max-width:880px;margin:0 auto;padding:24px 18px 60px}
+header{background:#0d3344;color:#eef7fb;padding:28px 18px}
+header .wrap{padding:0 18px}
+header h1{margin:0 0 4px;font-size:32px}header p{margin:0;color:#a6c6d3}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+nav a,.btn{display:inline-block;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.1);color:inherit;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.2)}
+.btn{background:var(--sea);color:#fff;border:0;cursor:pointer;font:inherit;font-size:14px}
+.btn.alt{background:#fff;color:var(--sea);border:1px solid var(--sea)}
+.page{background:#fff;border-radius:12px;padding:26px 30px;margin:18px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 4px;font-size:24px}h3{margin:18px 0 6px;font-size:17px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.name{display:flex;gap:18px;margin:10px 0 14px;font-size:14px}.name span{flex:1;border-bottom:1px solid var(--ink);padding-bottom:2px}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:14px}
+td,th{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{background:#f2f6f7}
+td.blank{height:34px}
+.lines div{border-bottom:1px solid var(--line);height:30px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.tip{background:#fdf6e6;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:14px}
+.setup{background:#e8f2f4;border-left:4px solid var(--sea);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:14px}
+.grid{height:230px;border:1px solid var(--ink);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 23px,40px 100%;margin:8px 0}
+ol li,ul li{margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.web{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;text-align:center;margin:14px 0}
+.web div{border:1.5px solid var(--ink);border-radius:8px;padding:10px 4px;font-weight:600;font-size:14px}
+.key li{color:var(--ok)}
+.mute{color:var(--mute)}
+@media(max-width:640px){.page{padding:18px 16px}.cols{grid-template-columns:1fr}}
+@media print{body{background:#fff}header,nav,.noprint{display:none!important}.wrap{padding:0;max-width:none}.page{box-shadow:none;border-radius:0;margin:0;padding:0 0 10px;page-break-after:always}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Trawler lab</h1>
+  <p>Worksheets, a quiz and a teacher guide for <b>Trawler</b>, the E-Fish In Sea fishing game with a live food web and water temperature. Grades about 4–9, with harder questions marked ★ for high school.</p>
+  <nav>
+    <a href="trawler.html">Play Trawler</a><a href="#guide">Teacher guide</a><a href="#lab1">Lab 1 · Gear</a><a href="#lab2">Lab 2 · Food web</a><a href="#lab3">Lab 3 · Warming</a><a href="#lab4">Lab 4 · Rules</a><a href="#graph">Graph practice</a><a href="#quiz">Quiz</a><a href="#key">Answer key</a><a href="#activities">Class activities</a>
+    <button class="btn" onclick="print()">Print everything</button>
+  </nav>
+</div></header>
+
+<div class="wrap">
+
+<!-- ======================================================= TEACHER GUIDE -->
+<section class="page" id="guide">
+  <div class="kicker">For teachers</div>
+  <h2>Teacher guide</h2>
+  <p>In Trawler, students run one small fishing boat for one season (12 or 24 in-game days). Under the boat a simple sea keeps changing every day. Plankton feeds the mackerel. Mahi mahi and sharks eat mackerel. Angelfish need seaweed reefs. Water temperature changes everything: warm water holds less oxygen, Atlantic mackerel move away to cooler water, and jellyfish bloom. Students see it all on a live graph, then get a season report with the data, a timeline of what happened and a 5-question quiz built from their own run.</p>
+
+  <h3>Learning goals</h3>
+  <ul>
+    <li>Explain how a change to one population (fishing, or temperature) spreads through a food web.</li>
+    <li>Compare fishing gear by catch, bycatch and habitat damage, using data.</li>
+    <li>Describe three effects of warmer water: species moving, less oxygen, jellyfish blooms.</li>
+    <li>Use evidence from graphs and tables to argue for a fishing rule (claim, evidence, reasoning).</li>
+  </ul>
+  <p class="mute">NGSS links: MS-LS2-1, MS-LS2-2, MS-LS2-4, MS-LS2-5, MS-ESS3-3; high school HS-LS2-6, HS-LS2-7.</p>
+
+  <h3>Before class (5 minutes)</h3>
+  <ol>
+    <li>Open Trawler, type a <b>class code</b> (any word, like <i>ROOM12</i>) and open <b>Teacher settings and experiments</b>.</li>
+    <li>Pick an experiment, change anything you like, then press <b>Copy class link</b> and share it. Everyone who opens the link gets the same sea and the same settings, so results compare fairly.</li>
+  </ol>
+  <div class="setup"><b>Ready-made links</b> (12-day season; change the code in the address to start a fresh sea):<br>
+    <a href="trawler.html?code=GEAR1&temp=19&warm=0&gear=trawl,gillnet,troll&len=12">Lab 1 · Gear test</a> ·
+    <a href="trawler.html?code=WEB1&temp=19&warm=0&gear=trawl&len=12">Lab 2 · Food web (trawl only)</a> ·
+    <a href="trawler.html?code=WARM1&temp=20&warm=4&heat=1&gear=trawl,gillnet,troll&len=12">Lab 3 · Warming sea</a> ·
+    <a href="trawler.html?code=RULES1&temp=19&warm=0&gear=trawl,gillnet,troll&quota=600&closed=1&len=12">Lab 4 · Quota + closed reefs</a></div>
+
+  <h3>One class period (about 45 minutes)</h3>
+  <table>
+    <tr><th>Time</th><th>What happens</th></tr>
+    <tr><td>5 min</td><td>Hook: "What happens to the rest of the sea when we take fish out?" Students write a prediction on the worksheet.</td></tr>
+    <tr><td>15 min</td><td>Play one 12-day season (about 6 minutes at normal speed; the <b>×2 / ×4</b> button speeds it up). Students watch the graph and note the pop-ups.</td></tr>
+    <tr><td>15 min</td><td>Fill in the worksheet from the season report. Students can print it or download the data as a spreadsheet (CSV).</td></tr>
+    <tr><td>10 min</td><td>Compare results across groups and discuss (questions below). Exit ticket.</td></tr>
+  </table>
+
+  <h3>Teacher controls during play</h3>
+  <ul>
+    <li><b>Events</b> button: start a heat wave (+3 °C for 3 days) or a cold snap (−3 °C for 3 days) whenever you want.</li>
+    <li><b>Pause</b> and <b>×1 / ×2 / ×4</b> speed.</li>
+    <li>Settings: starting temperature (14–28 °C), warming over the season (0, +2, +4 °C), heat wave halfway, gear allowed, quota (none, 600 kg, 1.2 t), closed reefs.</li>
+  </ul>
+
+  <h3>What students should see</h3>
+  <ul>
+    <li><b>Unfished sea at 19 °C:</b> populations stay roughly steady.</li>
+    <li><b>Fish out the mackerel:</b> mahi and sharks go hungry and drop; plankton builds up and jellyfish take over.</li>
+    <li><b>Remove the predators:</b> mackerel boom and eat down the plankton.</li>
+    <li><b>Warming (+4 °C) and a heat wave:</b> above about 21 °C mackerel leave the area (the dashed "all mackerel" line stays up while "mackerel here" falls); oxygen drops; in the heat wave some fish die; jellyfish rise.</li>
+    <li><b>Trawling the reefs:</b> seaweed is torn up and angelfish decline. Closing the reefs protects them.</li>
+  </ul>
+  <div class="tip">Trawler is a model, not a forecast. It keeps the real directions of change (warm water holds less oxygen; many cool-water fish such as mackerel shift toward the poles and deeper as the ocean warms; jellyfish do well in warm, overfished seas; bottom trawls have high bycatch and damage habitat) but the numbers are simplified so a season fits in one lesson. A good discussion question: "What does our model leave out?"</div>
+
+  <h3>Discussion questions</h3>
+  <ol>
+    <li>Which gear gave the most target fish for the least bycatch? Was it also the gear that caught the most?</li>
+    <li>When the mackerel dropped, which animals were affected next? Why?</li>
+    <li>The total number of mackerel stayed high, but you caught fewer. Where did they go?</li>
+    <li>Was the quota or the closed reefs better for the sea? Better for the fisher? Can it be both?</li>
+    <li>★ Which parts of this model are most simplified? How would you test it against real data?</li>
+  </ol>
+</section>
+
+<!-- ======================================================= LAB 1 -->
+<section class="page" id="lab1">
+  <div class="kicker">Lab 1 · Gear test</div>
+  <h2>Which gear is best?</h2>
+  <div class="name"><span>Name</span><span>Class code</span><span>Date</span></div>
+  <div class="setup"><b>Setup:</b> Experiment "1. Gear test" (or the Lab 1 link). Play one season with each gear (or each group uses a different gear). Same class code each time.</div>
+  <h3>1. Predict</h3>
+  <p>Which gear will catch the most target fish (mackerel and mahi)? Which will catch the most bycatch? Why?</p>
+  <div class="lines"><div></div><div></div><div></div></div>
+  <h3>2. Record (from the season report, "Your fishing" table)</h3>
+  <table><tr><th>Gear</th><th>Target catch (kg)</th><th>Bycatch (kg)</th><th>Bycatch share (%)</th><th>Seaweed lost (%)</th></tr>
+    <tr><td>Trawl</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Gillnet</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Trolling</td><td class="blank"></td><td></td><td></td><td></td></tr></table>
+  <h3>3. Explain</h3>
+  <p><b>Claim:</b> The best gear for both the fisher and the sea is ____________________ .</p>
+  <p><b>Evidence</b> (use two numbers from your table):</p><div class="lines"><div></div><div></div></div>
+  <p><b>Reasoning</b> (why does this gear catch less bycatch or do less damage?):</p><div class="lines"><div></div><div></div></div>
+  <p>★ Bycatch share = bycatch ÷ (target + bycatch). Why is the share a fairer comparison than the bycatch kilograms alone?</p><div class="lines"><div></div><div></div></div>
+</section>
+
+<!-- ======================================================= LAB 2 -->
+<section class="page" id="lab2">
+  <div class="kicker">Lab 2 · Food web</div>
+  <h2>Fish out the mackerel</h2>
+  <div class="name"><span>Name</span><span>Class code</span><span>Date</span></div>
+  <div class="setup"><b>Setup:</b> Experiment "2. Food web" (trawl only). Spend the season trawling through mackerel schools. Watch the graph.</div>
+  <h3>1. Draw the food web</h3>
+  <p>Draw arrows <b>from the food to the animal that eats it</b>.</p>
+  <div class="web"><div>Sharks</div><div>Mahi mahi</div><div>Jellyfish</div><div>Atlantic mackerel</div><div>Angelfish</div><div></div><div>Plankton</div><div>Seaweed</div><div></div></div>
+  <h3>2. Predict</h3>
+  <p>If you catch most of the mackerel, what will happen to the mahi? To the plankton? To the jellyfish?</p>
+  <div class="lines"><div></div><div></div></div>
+  <h3>3. Record (from the report table and graph)</h3>
+  <table><tr><th></th><th>Day 1</th><th>Day 4</th><th>Day 8</th><th>Day 12</th></tr>
+    <tr><td>Mackerel here</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Mahi mahi</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Sharks</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Plankton (%)</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Jellyfish</td><td class="blank"></td><td></td><td></td><td></td></tr></table>
+  <h3>4. Explain</h3>
+  <p>Which population changed <b>second</b>, after the mackerel? Use the arrows in your food web to explain why.</p><div class="lines"><div></div><div></div><div></div></div>
+  <p>★ This chain of effects is called a <i>trophic cascade</i>. Describe the cascade in your season in one sentence.</p><div class="lines"><div></div><div></div></div>
+</section>
+
+<!-- ======================================================= LAB 3 -->
+<section class="page" id="lab3">
+  <div class="kicker">Lab 3 · Warming sea</div>
+  <h2>What does warmer water do?</h2>
+  <div class="name"><span>Name</span><span>Class code</span><span>Date</span></div>
+  <div class="setup"><b>Setup:</b> Experiment "3. Warming sea" (starts at 20 °C, warms 4 °C over the season, heat wave halfway). For a comparison, run it again with warming "None".</div>
+  <h3>1. Predict</h3>
+  <p>The water warms by 4 °C. What will happen to the mackerel? To the oxygen? To the jellyfish?</p>
+  <div class="lines"><div></div><div></div></div>
+  <h3>2. Record</h3>
+  <table><tr><th></th><th>Day 1</th><th>Day 4</th><th>Day 7 (heat wave)</th><th>Day 12</th></tr>
+    <tr><td>Water °C</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Oxygen (%)</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Mackerel here</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Mackerel (all)</td><td class="blank"></td><td></td><td></td><td></td></tr><tr><td>Jellyfish</td><td class="blank"></td><td></td><td></td><td></td></tr></table>
+  <h3>3. Explain</h3>
+  <p>"Mackerel here" fell but "Mackerel (all)" did not. What happened to the mackerel?</p><div class="lines"><div></div><div></div></div>
+  <p>Why did fish die during the heat wave?</p><div class="lines"><div></div><div></div></div>
+  <p>Compare with the run without warming. Name two differences.</p><div class="lines"><div></div><div></div></div>
+  <p>★ Real ocean warming is about a degree over many decades, not 4 °C in two weeks. Why do you think the game speeds it up? What might happen to fishing towns as cool-water fish move away?</p><div class="lines"><div></div><div></div><div></div></div>
+</section>
+
+<!-- ======================================================= LAB 4 -->
+<section class="page" id="lab4">
+  <div class="kicker">Lab 4 · Rules</div>
+  <h2>Can rules keep the sea healthy?</h2>
+  <div class="name"><span>Name</span><span>Class code</span><span>Date</span></div>
+  <div class="setup"><b>Setup:</b> Run three seasons with the same class code: (A) no rules; (B) a 600 kg quota; (C) closed reefs. Or give each group one rule. Use the trawl for a fair test.</div>
+  <h3>1. Predict</h3>
+  <p>Which rule will protect the angelfish and seaweed best? Which will leave the most mackerel?</p>
+  <div class="lines"><div></div><div></div></div>
+  <h3>2. Record</h3>
+  <table><tr><th>Rule</th><th>Target catch (kg)</th><th>Bycatch (kg)</th><th>Seaweed at end (%)</th><th>Angelfish at end</th><th>Mackerel at end</th></tr>
+    <tr><td>A. No rules</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr><tr><td>B. 600 kg quota</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr><tr><td>C. Closed reefs</td><td class="blank"></td><td></td><td></td><td></td><td></td></tr></table>
+  <h3>3. Argue (claim, evidence, reasoning)</h3>
+  <p><b>Claim:</b> The town council should choose rule ______ .</p>
+  <p><b>Evidence:</b></p><div class="lines"><div></div><div></div></div>
+  <p><b>Reasoning:</b></p><div class="lines"><div></div><div></div></div>
+  <p>★ Who wins and who loses under your rule? Think about fishers, buyers and the sea.</p><div class="lines"><div></div><div></div></div>
+</section>
+
+<!-- ======================================================= GRAPH PRACTICE -->
+<section class="page" id="graph">
+  <div class="kicker">Graph and data practice</div>
+  <h2>Read the graph</h2>
+  <div class="name"><span>Name</span><span>Class code</span><span>Date</span></div>
+  <p>Use your season report (or download the data as a CSV and open it in a spreadsheet).</p>
+  <ol>
+    <li>Sketch two lines from your report graph on the grid: <b>mackerel here</b> and one predator (mahi or sharks). Label the axes: <i>day</i> along the bottom, <i>% of the start</i> up the side.</li>
+  </ol>
+  <div class="grid"></div>
+  <ol start="2">
+    <li>On which day did mackerel change the fastest? What happened that day (look at "What happened" in the report)?<div class="lines"><div></div></div></li>
+    <li>Does the predator line rise or fall <i>after</i> the mackerel line changes? About how many days later?<div class="lines"><div></div></div></li>
+    <li>Find the highest water temperature in the table. What was the oxygen on that day?<div class="lines"><div></div></div></li>
+    <li>★ Describe a <i>cause</i> and an <i>effect</i> you can see in the graph. How do you know it is not just a coincidence?<div class="lines"><div></div><div></div></div></li>
+  </ol>
+</section>
+
+<!-- ======================================================= QUIZ -->
+<section class="page" id="quiz">
+  <div class="kicker">Quiz</div>
+  <h2>Trawler quiz</h2>
+  <div class="name"><span>Name</span><span>Class</span><span>Date</span></div>
+  <ol>
+    <li>Bycatch is…<br>a) the fish you were trying to catch &nbsp; b) animals caught by accident &nbsp; c) fish sold at the dock &nbsp; d) fish that escape the net</li>
+    <li>Which gear usually catches the most bycatch and damages the sea floor?<br>a) trolling lines &nbsp; b) gillnet &nbsp; c) bottom trawl &nbsp; d) pole and line</li>
+    <li>In Trawler, what do mahi mahi eat?<br>a) seaweed &nbsp; b) plankton &nbsp; c) Atlantic mackerel &nbsp; d) jellyfish</li>
+    <li>If most of the mackerel are caught, what happens next to the mahi?<br>a) they grow faster &nbsp; b) they go hungry and their numbers fall &nbsp; c) nothing &nbsp; d) they eat seaweed instead</li>
+    <li>Warm water holds ______ oxygen than cold water.<br>a) more &nbsp; b) less &nbsp; c) the same</li>
+    <li>When the sea warmed above about 21 °C, the Atlantic mackerel…<br>a) moved away to cooler, deeper water &nbsp; b) all died at once &nbsp; c) grew bigger &nbsp; d) moved closer to shore</li>
+    <li>Jellyfish blooms are most likely when the water is ______ and there are ______ fish eating plankton.<br>a) cold, many &nbsp; b) warm, few &nbsp; c) warm, many &nbsp; d) cold, few</li>
+    <li>Angelfish in Trawler need ______ to live and breed.<br>a) open sand &nbsp; b) seaweed reefs &nbsp; c) floating weed mats &nbsp; d) jellyfish</li>
+    <li>A rule that closes the reefs to fishing mainly protects…<br>a) the sharks &nbsp; b) the seaweed and angelfish &nbsp; c) the mahi &nbsp; d) the plankton</li>
+    <li>★ Removing a predator makes its prey boom, which then eats down the plankton. This chain of effects is called…<br>a) a trophic cascade &nbsp; b) bycatch &nbsp; c) a quota &nbsp; d) a range shift</li>
+  </ol>
+  <p>Short answer: Use your own season to explain one way that fishing and temperature together changed the sea.</p>
+  <div class="lines"><div></div><div></div><div></div></div>
+</section>
+
+<!-- ======================================================= ANSWER KEY -->
+<section class="page" id="key">
+  <div class="kicker">For teachers</div>
+  <h2>Answer key</h2>
+  <ol class="key">
+    <li>b) animals caught by accident</li>
+    <li>c) bottom trawl</li>
+    <li>c) Atlantic mackerel</li>
+    <li>b) they go hungry and their numbers fall</li>
+    <li>b) less</li>
+    <li>a) moved away to cooler, deeper water</li>
+    <li>b) warm, few</li>
+    <li>b) seaweed reefs</li>
+    <li>b) the seaweed and angelfish</li>
+    <li>a) a trophic cascade</li>
+  </ol>
+  <h3>Lab answers to look for</h3>
+  <ul>
+    <li><b>Lab 1:</b> the trawl usually lands the most fish but has the highest bycatch share and is the only gear that tears up seaweed; trolling has the lowest bycatch share but a smaller catch; gillnets sit in between and catch anything the right size, sharks included.</li>
+    <li><b>Lab 2:</b> arrows: plankton → mackerel; plankton → jellyfish; mackerel → mahi; mackerel → sharks; mahi → sharks; seaweed → angelfish (habitat). After mackerel fall, mahi (and later sharks) fall; plankton rises at first, then jellyfish increase.</li>
+    <li><b>Lab 3:</b> as the water warms, oxygen drops; above about 21 °C "mackerel here" falls while "mackerel (all)" holds, because they moved to cooler water; during the heat wave low oxygen kills some fish; jellyfish increase.</li>
+    <li><b>Lab 4:</b> closed reefs protect seaweed and angelfish; the quota limits how many target fish are taken, so mackerel and their predators stay higher. Accept any rule backed by data.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= ACTIVITIES -->
+<section class="page" id="activities">
+  <div class="kicker">Class activities</div>
+  <h2>Team challenge, fishing council, exit ticket</h2>
+  <h3>Team challenge (20 minutes)</h3>
+  <p>Give every group the same class code. Each group gets one gear or one rule. After one season, groups put their numbers on the board: target catch, bycatch share, seaweed at the end, mackerel at the end. Which group had the best catch for the healthiest sea?</p>
+  <h3>Fishing council debate (20–30 minutes)</h3>
+  <p>Roles: fishers, fish buyers, a scientist, a reef tour guide and the town council. Each role argues for one rule (no rules, a quota, closed reefs, trawl ban) using numbers from their season reports. The council votes and explains its choice.</p>
+  <h3>Exit ticket</h3>
+  <div class="box">
+    <p>1. One thing I took out of the sea this season: ____________________</p>
+    <p>2. Something that changed because of it: ____________________</p>
+    <p>3. How warm water changed the sea: ____________________</p>
+  </div>
+  <p class="mute small">Made by Copo Studio for E-Fish In Sea. Free to print and share for teaching.</p>
+</section>
+
+<p class="noprint" style="text-align:center"><a class="btn" href="trawler.html">Play Trawler</a> <button class="btn alt" onclick="print()">Print everything</button></p>
+</div>
+</body>
+</html>

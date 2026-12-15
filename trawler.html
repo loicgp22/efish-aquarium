@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Trawler: a bycatch game</title>
-<meta name="description" content="Trawler by Copo Studio: run a fishing boat with a trawl, gillnets or trolling lines. Bring back the catch, avoid bycatch and keep the seaweed healthy.">
+<title>Trawler: a living-sea fishing lab</title>
+<meta name="description" content="Trawler by Copo Studio: a classroom fishing game. Fish with a trawl, gillnets or trolling lines while a live food web and the water temperature change the sea. Graphs, reports, quizzes and worksheets.">
 <meta name="theme-color" content="#0d4a63">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
@@ -13,7 +13,7 @@
 :root{--panel:rgba(9,32,44,.88);--line:rgba(255,255,255,.16);--acc:#ffd866;--ok:#7be0a0;--bad:#ff8a7a;--mute:#a6c6d3}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d4a63;color:#eef7fb;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:inherit;color:inherit;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:10px;padding:8px 13px;cursor:pointer}
 button:hover{background:rgba(255,255,255,.16)}button.primary{background:var(--acc);color:#14262e;border-color:transparent;font-weight:650}
 button.on{outline:2px solid var(--acc)}
@@ -37,7 +37,19 @@ ul{padding-left:20px}li{margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
 #info{right:10px;top:auto;bottom:70px;width:min(340px,92vw);display:none;font-size:13px}#info.open{display:block}#pops2>div{display:flex;align-items:center;gap:6px;margin:2px 0}#pops2 b{margin-left:auto}
-@media (max-width:640px){#tl{width:190px;padding:7px 9px}#tl .stat{font-size:12px}#tr{display:none}#tl .big{font-size:16px}#ctl,#dock{left:8px;right:8px;transform:none;max-width:none}#ctl button{padding:8px 10px}#dock{bottom:70px}#feed{bottom:auto;top:200px}#banner{top:auto;bottom:150px}#info{bottom:70px}h1{font-size:30px}}
+@media (max-width:640px){#tl{width:190px;padding:7px 9px}#tl .stat{font-size:12px}#tr{display:block;left:192px;right:6px;top:8px;width:auto!important;max-width:none;padding:6px 7px}#tr>.mute{font-size:11px}#graph{height:84px}#legend{font-size:9px;gap:0 6px;line-height:1.25}#pops{display:none}#tl{left:6px;top:8px;width:180px}#tl .bar{margin:2px 0 4px}#tl .big{font-size:16px}#ctl,#dock{left:8px;right:8px;transform:none;max-width:none}#ctl button{padding:8px 10px}#dock{bottom:118px}#evMenu{left:8px;right:8px;transform:none;bottom:118px}#feed{display:none}#banner{top:auto;bottom:150px}#info{bottom:70px}h1{font-size:30px}}
+#tr{width:270px}#graph{width:100%;height:118px;display:block;margin:4px 0 2px}
+#legend{display:flex;flex-wrap:wrap;gap:2px 9px;font-size:11px;color:var(--mute)}#legend2 i,#legend i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:3px}
+#evMenu{position:fixed;left:50%;bottom:70px;transform:translateX(-50%)}#evMenu .row{margin-top:6px}
+.setup label{display:block;margin:10px 0 3px;font-weight:600;font-size:14px}.setup .hint{font-weight:400;color:var(--mute);font-size:12.5px}
+.setup input[type=text]{font:inherit;font-size:18px;letter-spacing:.12em;text-transform:uppercase;width:9em;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:inherit}
+.setup input[type=range]{width:100%}.setup .opts{display:flex;flex-wrap:wrap;gap:6px}.setup .opts button{padding:6px 11px;font-size:13.5px}
+.setup details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.setup summary{cursor:pointer;font-weight:650}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.presets button{text-align:left;font-size:13px;line-height:1.3}.presets b{display:block;font-size:13.5px}
+#endBody{max-width:860px}#bigGraph{width:100%;height:260px;display:block;background:rgba(0,0,0,.18);border-radius:10px;margin:8px 0}
+.qz{margin:6px 0 12px}.qz p{margin:6px 0}.qz button{display:block;width:100%;text-align:left;margin:4px 0}.qz button.ok{background:rgba(123,224,160,.25);border-color:var(--ok)}.qz button.no{background:rgba(255,138,122,.22);border-color:var(--bad)}
+.ev{font-size:13px}.ev li{margin:3px 0}
+@media print{body{background:#fff;color:#000;overflow:visible;height:auto}canvas#gl,#hud,#toast,#banner{display:none!important}.screen{position:static;background:none;padding:0}.card{background:#fff;color:#000;border:0;max-width:none}button,.noprint{display:none!important}.mute{color:#444}#bigGraph{background:#0d3344}table td,table th{border-color:#bbb}}
 </style>
 </head>
 <body>
@@ -50,20 +62,25 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <div class="stat"><span class="big" id="hScore">0</span></div>
     <div class="stat"><span>Seaweed (environment health)</span><span id="hEnv">100%</span></div>
     <div class="bar"><i id="hEnvBar" style="width:100%"></i></div>
+    <div class="stat"><span>Water</span><span id="hT">19 °C</span></div>
+    <div class="bar"><i id="hTBar" style="width:50%;background:linear-gradient(90deg,#7fd0ff,#ffd866,#ff7a6b)"></i></div>
+    <div class="stat"><span>Oxygen</span><span id="hO">100%</span></div>
+    <div class="bar"><i id="hOBar" style="width:100%;background:#7fd0ff"></i></div>
     <div class="stat"><span>Hold</span><span id="hHold"></span></div>
     <div class="bar"><i id="hHoldBar" style="width:0;background:var(--acc)"></i></div>
     <div class="stat"><span style="color:var(--ok)">Catch <b id="hCatch">0 kg</b></span><span style="color:var(--bad)">Bycatch <b id="hBy">0 kg</b></span></div>
   </div>
-  <div class="box" id="tr"><div class="mute">Fish in the area</div><div id="pops"></div></div>
+  <div class="box" id="tr"><div class="mute">The sea right now <span class="small">(% of the start)</span></div><canvas id="graph" width="540" height="236"></canvas><div id="legend"></div><div id="pops" class="small" style="margin-top:6px"></div></div>
+  <div class="box" id="evMenu" hidden><b>Teacher: change the sea</b><div class="row"><button id="bHeat">Heat wave (+3 °C, 3 days)</button><button id="bCold">Cold snap (−3 °C, 3 days)</button><button id="bEvClose">Close</button></div></div>
   <div class="box" id="dock" hidden><b>At the dock</b> <span class="mute small">Unload your catch, change gear or rest for the night.</span>
     <div class="row"><button id="bUnload" class="primary">Unload catch</button><button data-gear="trawl">Trawl</button><button data-gear="gillnet">Gillnet</button><button data-gear="troll">Trolling</button><button id="bWait">Rest until morning</button></div></div>
-  <div class="box" id="ctl"><span class="g" id="gearName">Trawl</span><button class="primary" id="bMain">Lower trawl</button><button id="bHaul" hidden>Haul gillnet</button><button id="bInfo">How to play</button><button id="bPause">Pause</button></div>
+  <div class="box" id="ctl"><span class="g" id="gearName">Trawl</span><button class="primary" id="bMain">Lower trawl</button><button id="bHaul" hidden>Haul gillnet</button><button id="bInfo">How to play</button><button id="bSpeed" title="Speed up time">×1</button><button id="bEvents">Events</button><button id="bPause">Pause</button></div>
   <div class="box" id="info">
     <b>How to play</b>
     <p>Tap or click the water to steer there (or use W A S D / arrows). Fish near your boat show on the sonar: <span style="color:var(--ok)">green</span> rings are your target, <span style="color:var(--bad)">red</span> rings are bycatch.</p>
     <p><b>Trawl:</b> lower it and drive through fish. Catches everything, and tears up seaweed on the shallow reefs.<br><b>Gillnet:</b> set it across where fish swim, come back later and haul it.<br><b>Trolling:</b> put lines out and keep moving fast. Mahi mahi love floating weed mats.</p>
-    <p>Change gear and unload at the dock. Every 6 days fish breed and seaweed starts to regrow.</p>
-    <p><b>Score</b> = seaweed health × (target catch − bycatch).</p>
+    <p>Change gear and unload at the dock. <b>Every day the sea takes a step:</b> plankton feeds the mackerel, mahi and sharks eat mackerel, angelfish need seaweed. Warm water holds less oxygen, sends mackerel away to cooler water and lets jellyfish bloom. Watch the graph.</p>
+    <p><b>Score</b> = seaweed health × (target catch − bycatch), but the report at the end matters more.</p>
     <div class="mute">Fish in the area</div><div id="pops2"></div>
   </div>
   <div id="feed"></div>
@@ -71,18 +88,31 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 <div id="toast"></div><div id="banner"></div>
 
 <div class="screen" id="loading"><div class="card"><h2>Loading the fishing grounds…</h2></div></div>
-<div class="screen" id="start" hidden><div class="card">
+<div class="screen" id="start" hidden><div class="card setup">
   <h1>Trawler</h1>
-  <p class="mute">A Copo Studio mini game about bycatch</p>
-  <p>You run a small fishing boat. Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Great white sharks</b> and <b style="color:var(--bad)">emperor angelfish</b> are bycatch: their weight counts against you.</p>
-  <ul>
-    <li><b>Trawl:</b> drag a big net. Catches the most, and the most bycatch, and scrapes up seaweed.</li>
-    <li><b>Gillnet:</b> set a wall of net and haul it later. Catches anything the right size.</li>
-    <li><b>Trolling:</b> pull lures behind the boat. Less catch, very little bycatch.</li>
-  </ul>
-  <p>Your score is <b>seaweed health × (catch − bycatch)</b>. Every 6 days the fish breed and the seaweed grows back, but only if there's some left.</p>
-  <p class="mute small">Controls: tap or click the water to steer (or W A S D / arrows). Space uses your gear. Switch gear and unload at the dock.</p>
-  <div class="row"><button class="primary" data-len="short">Short season (12 days, about 6 min)</button><button data-len="full">Full season (24 days)</button></div>
+  <p class="mute">A Copo Studio fishing lab: one boat, one season, a living sea</p>
+  <p>Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Sharks, angelfish and jellyfish</b> are bycatch. Every day the sea answers: the food web shifts with what you take, and the water temperature changes who lives here. Watch the live graph, then read your report.</p>
+  <label>Class code <span class="hint">Everyone with the same code gets the same sea, so results compare fairly.</span></label>
+  <input type="text" id="sCode" maxlength="8" autocomplete="off" spellcheck="false">
+  <label>Season</label><div class="opts" id="sLen"><button data-v="12">12 days (about 6 min)</button><button data-v="24">24 days (about 12 min)</button></div>
+  <details id="teacher"><summary>Teacher settings and experiments</summary>
+    <label>Experiments <span class="hint">Pick one to set everything below, then change one thing at a time.</span></label>
+    <div class="presets">
+      <button data-p="gear"><b>1. Gear test</b>Normal sea. Run once with each gear and compare.</button>
+      <button data-p="web"><b>2. Food web</b>Trawl only. Fish out the mackerel and watch who goes hungry.</button>
+      <button data-p="warm"><b>3. Warming sea</b>+4 °C over the season and a heat wave.</button>
+      <button data-p="rules"><b>4. Rules</b>A 600 kg quota and closed reefs.</button>
+    </div>
+    <label>Starting water temperature: <span id="sTv">19</span> °C <span class="hint">Mackerel like it below about 21 °C.</span></label><input type="range" id="sT" min="14" max="28" step="0.5">
+    <label>Warming over the season</label><div class="opts" id="sWarm"><button data-v="0">None</button><button data-v="2">+2 °C</button><button data-v="4">+4 °C</button></div>
+    <label>Heat wave halfway <span class="hint">+3 °C for 3 days</span></label><div class="opts" id="sHeat"><button data-v="0">No</button><button data-v="1">Yes</button></div>
+    <label>Gear allowed</label><div class="opts" id="sGear"><button data-v="trawl">Trawl</button><button data-v="gillnet">Gillnet</button><button data-v="troll">Trolling</button></div>
+    <label>Quota <span class="hint">Maximum target catch for the season</span></label><div class="opts" id="sQuota"><button data-v="0">No limit</button><button data-v="600">600 kg</button><button data-v="1200">1.2 t</button></div>
+    <label>Closed areas</label><div class="opts" id="sClosed"><button data-v="0">None</button><button data-v="1">Close the reefs</button></div>
+    <div class="row"><button id="bLink">Copy class link</button><span class="mute small" id="linkMsg"></span></div>
+  </details>
+  <p class="mute small">Controls: tap or click the water to steer (or W A S D / arrows). Space uses your gear. Switch gear and unload at the dock. <a href="trawler-lab.html" style="color:var(--acc)">Worksheets &amp; teacher guide</a></p>
+  <div class="row"><button class="primary" id="bStart">Start the season</button></div>
 </div></div>
 <div class="screen" id="pause" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="bResume">Resume</button></div></div></div>
 <div class="screen" id="end" hidden><div class="card" id="endBody"></div></div>
