@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Web · E-Fish In Sea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e8;--card:#fffdf8;--ink:#1f2a2e;--mut:#5d6a6e;--line:#e2d9c8;--sea:#1f5f6b;--fw:#3f8a4b;--gold:#e0a43a;--red:#d1495b;--eat:#3f8a4b;--eaten:#d9822b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+body{opacity:0;transition:opacity .2s}body.ready{opacity:1}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+h3{font-size:1.25rem}h4{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 6px;color:var(--mut)}h5{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px;color:var(--mut)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h1{font-size:1.5rem}.top h1 small{display:block;font:600 .74rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{font:600 .9rem Inter,sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:260px}
+.seg{display:inline-flex;background:#e9e1d2;border-radius:99px;padding:3px;gap:2px}
+.seg button{font:600 .85rem Inter,sans-serif;border:0;border-radius:99px;padding:8px 14px;background:none;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;border-bottom:1.5px solid var(--line)}
+#tabs button{font:600 .95rem Inter,sans-serif;border:0;background:none;padding:10px 12px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+#tabs button.on{color:var(--ink);border-color:var(--sea)}
+#tabs button span{display:inline-block;width:22px;height:22px;border-radius:50%;background:#e9e1d2;color:var(--ink);font-size:.78rem;line-height:22px;text-align:center;margin-right:6px}
+#tabs button.on span{background:var(--sea);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px;align-items:start}
+.mute{color:var(--mut)}
+.btn{font:600 .88rem Inter,sans-serif;padding:9px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.sm{padding:6px 10px;font-size:.8rem}
+ol{padding-left:20px;margin:6px 0}ol li{margin:5px 0}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.ic{display:inline-block;flex:none;background-image:url(img/icons.webp);background-repeat:no-repeat;border-radius:50%;background-color:#eef3f2}
+.ic.ab{background:#eef3f2;display:inline-flex;align-items:center;justify-content:center}
+/* whole web */
+#webBox{overflow-x:auto;background:linear-gradient(180deg,#e6f1f2,#f4efe4);border-radius:12px;border:1px solid var(--line)}
+#webBox svg{display:block}
+.bl{font:700 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;fill:#7c8b8f}
+.bline{stroke:#d9d1bf;stroke-dasharray:3 5}
+.ln{fill:none;stroke:#9aa9ad;stroke-width:1.2;opacity:.55}
+.ln.dim{opacity:.08}.ln.eat{stroke:var(--eat);stroke-width:2.6;opacity:1}.ln.eaten{stroke:var(--eaten);stroke-width:2.6;opacity:1}
+.ah{fill:#9aa9ad}.ahg{fill:var(--eat)}.aho{fill:var(--eaten)}
+.nd{cursor:pointer;outline:none}.nd .bg{fill:#fff;stroke:#cfc6b2;stroke-width:1.5}
+.nd.sel .bg{stroke:var(--sea);stroke-width:3.5}.nd:hover .bg,.nd:focus .bg{stroke:var(--sea)}
+.nd.dim{opacity:.25}
+.nl{font:600 10.5px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#f4efe4;stroke-width:3px}
+.key{font-weight:700}.g{color:var(--eat)}.o{color:var(--eaten)}
+.focus{display:flex;gap:10px;align-items:center;margin-bottom:6px}.focus i{color:var(--mut);font-size:.85rem}
+.chain{font-weight:600}.chain span{color:var(--sea)}
+/* who */
+#whoList{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;max-height:168px;overflow:auto;padding:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 .8rem Inter,sans-serif;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px 3px 3px;cursor:pointer;color:var(--ink)}
+.chip.on{border-color:var(--sea);background:#e3eff0}
+.trio{display:grid;grid-template-columns:1fr minmax(170px,.9fr) 1fr;gap:12px;align-items:start}
+.trio .col{display:flex;flex-direction:column;gap:6px}
+.trio .mid{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:#f1ece2;border-radius:12px}
+.trio .mid .ic{width:96px;height:96px}
+.trio .mid i{color:var(--mut);font-size:.85rem}.tag{font-size:.78rem;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mut)}
+.arrow{color:var(--sea);font-size:1.4rem;line-height:1}
+.mini{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 8px;font:600 .85rem Inter,sans-serif;color:var(--ink);cursor:pointer}
+.mini:hover{border-color:var(--sea)}
+.facts{margin-top:12px}
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(260px,.95fr) minmax(0,1.6fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.presets button{font:600 .78rem Inter,sans-serif;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+.tog{display:flex;flex-wrap:wrap;gap:5px}
+.sp{display:inline-flex;align-items:center;gap:5px;font:600 .76rem Inter,sans-serif;border:1.5px dashed #cfc6b2;background:transparent;border-radius:99px;padding:2px 9px 2px 2px;cursor:pointer;color:#8a9497}
+.sp .ic{filter:grayscale(1);opacity:.45}
+.sp.on{border-style:solid;border-color:var(--fw);background:#fff;color:var(--ink)}.sp.on .ic{filter:none;opacity:1}
+#labWarn{margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e0;border:1px solid #f1d29a;font-size:.88rem}
+.sl{display:block;margin:10px 0}.sl>span{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;flex-wrap:wrap}.sl small{color:var(--mut);font-weight:400}
+.sl select{padding:3px 6px;font-size:.82rem}
+input[type=range]{width:100%;accent-color:var(--sea)}
+.run{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#labStat{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 8px}
+.clock{font-size:.95rem}.clock b{font-size:1.4rem;font-family:Fraunces,serif}.clock span{color:var(--mut);font-size:.82rem;margin-left:4px}
+.hl{display:flex;align-items:center;gap:8px;font-size:.85rem;flex:1;min-width:220px}.hl .bar{flex:1;height:9px;background:#e9e1d2;border-radius:9px;overflow:hidden}.hl .bar i{display:block;height:100%;border-radius:9px;transition:width .3s}
+#labChart{width:100%;height:240px;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+#labLegend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#labLegend button{font:600 .78rem Inter,sans-serif;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;cursor:pointer;color:var(--ink)}
+#labLegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#labLegend b{color:var(--mut);font-weight:600}#labLegend .dl{background:var(--ink);color:#fff;border-color:var(--ink)}
+#labNotes{max-height:300px;overflow:auto}
+#labNotes .yr{border-left:3px solid var(--sea);padding:2px 10px;margin:8px 0}#labNotes .yr p{margin:3px 0;font-size:.88rem}
+#labNotes .sum{background:#eef5ee;border:1px solid #cfe2cf;border-radius:10px;padding:8px 12px;margin-bottom:8px}#labNotes .sum h4{margin-top:4px;color:var(--fw)}
+.up{color:var(--fw);font-weight:700}.dn{color:#b7791f;font-weight:700}.gone{color:var(--red);font-weight:700}
+body.embed .top{display:none}body.embed #tabs{display:none}body.embed .wrap{padding:4px 2px 8px}
+.note{font-size:.8rem;color:var(--mut);margin-top:10px}
+@media (max-width:820px){.grid,.lab{grid-template-columns:1fr}.trio{grid-template-columns:1fr}.trio .mid{order:-1}.arrow{transform:rotate(90deg)}#labChart{height:200px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><small>Food web</small><span id="ttl">…</span></h1>
+    <div class="pick"><select id="placeSel" aria-label="Place"></select>
+      <div class="seg" id="ages"><button data-a="young">Ages 6–9</button><button data-a="mid">10–13</button><button data-a="old">14+</button></div></div>
+  </div>
+  <div id="tabs" role="tablist">
+    <button data-t="web"><span>1</span>The whole food web</button>
+    <button data-t="who"><span>2</span>Who eats whom</button>
+    <button data-t="lab"><span>3</span>Ecology lab</button>
+  </div>
+
+  <section class="pane" id="p-web"><div class="grid">
+    <div id="webBox" aria-label="Food web diagram"></div>
+    <div class="card" id="webSide"></div>
+  </div></section>
+
+  <section class="pane" id="p-who" hidden><div class="card">
+    <h4 style="margin-top:0">Pick an animal or plant</h4>
+    <div id="whoList"></div>
+    <div id="whoMain"></div>
+  </div></section>
+
+  <section class="pane" id="p-lab" hidden><div class="lab">
+    <div class="card">
+      <h3>1 · Who lives here?</h3>
+      <p class="mute" style="margin:4px 0 0">Tap to add or remove a species. Start with everyone, or try a preset.</p>
+      <div class="presets"><button data-preset="all">Everyone</button><button data-preset="chain">One food chain</button><button data-preset="notop">No top predators</button><button data-preset="base">Producers & grazers only</button></div>
+      <div id="labWarn" hidden></div>
+      <div id="labSpecies"></div>
+      <h3 style="margin-top:14px">2 · Change the water</h3>
+      <div id="labCtl"></div>
+    </div>
+    <div class="card">
+      <h3>3 · Run the years</h3>
+      <div class="run" style="margin-top:8px"><button class="btn" id="bRun">Run</button><button class="btn ghost" id="bStep">+1 year</button><button class="btn ghost" id="bReset">Reset</button></div>
+      <div id="labStat"></div>
+      <canvas id="labChart" aria-label="Population chart"></canvas>
+      <div id="labLegend"></div>
+      <h4>What happened</h4>
+      <div id="labNotes"></div>
+      <p class="note">A teaching model: it shows which way things change and why, not exact numbers. Inspired by Ginger Booth's Ecology Lab.</p>
+    </div>
+  </div></section>
+</div>
+<script type="module" src="foodweb.js"></script>
+</body>
+</html>

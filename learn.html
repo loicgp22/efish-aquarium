@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn · E-Fish In Sea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e8;--card:#fffdf8;--ink:#1f2a2e;--mut:#5d6a6e;--line:#e2d9c8;--sea:#1f5f6b;--fw:#3f8a4b;--gold:#e0a43a;--red:#c0583f;--navy:#14324a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+body{opacity:0;transition:opacity .2s}body.ready{opacity:1}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.15}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem)}h3{font-size:1.3rem}
+h4{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;margin:18px 0 6px;color:var(--mut)}
+a{color:var(--sea)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 28px}
+.eyebrow{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.lead{color:var(--mut);max-width:46em;margin:6px 0 16px}
+.mute{color:var(--mut)}.small{font-size:.85rem}
+.btn{display:inline-block;font:600 .9rem Inter,sans-serif;padding:10px 16px;border-radius:8px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--ink)}.btn.sm{padding:6px 11px;font-size:.82rem}
+.ic{display:inline-block;flex:none;background-image:url(img/icons.webp);background-repeat:no-repeat;border-radius:50%;background-color:#eef3f2}
+.ic.ab{background:#eef3f2}
+/* pickers */
+.step{display:flex;align-items:center;gap:10px;margin:0 0 8px}.step b{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-size:.85rem}.step span{font-weight:700}
+.pk{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid #bcd9df;background:#cfe7ec;aspect-ratio:2400/1000}
+#mapIn{position:absolute;inset:0}#mapIn img{width:100%;height:100%;display:block;object-fit:fill}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:0;background:none;padding:0;cursor:pointer;z-index:1}
+.pin i{display:block;width:13px;height:13px;margin:6.5px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.pin.sea i{background:var(--sea)}.pin.fw i{background:var(--fw)}
+.pin span{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap;font:600 11px Inter,sans-serif;background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:2px 6px;opacity:0;pointer-events:none;transition:opacity .15s}
+.pin:hover{z-index:3}.pin:hover span,.pin.cur span{opacity:1}.pin:hover i{transform:scale(1.35)}
+.pin.cur{z-index:2}.pin.cur i{background:var(--gold);transform:scale(1.45)}
+.pin.off{opacity:.15;pointer-events:none}
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+#filt{display:flex;gap:5px;flex-wrap:wrap}
+#filt button{font:600 .8rem Inter,sans-serif;padding:6px 11px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#filt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+select{font:600 .9rem Inter,sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+#placeCard .ty{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+#placeCard .ty.sea{color:var(--sea)}#placeCard .ty.fw{color:var(--fw)}
+#placeCard h3{margin:2px 0 6px}#placeCard p{margin:0 0 6px}
+#ages{display:grid;gap:8px}
+#ages button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--ink);font:inherit}
+#ages button b{font-size:1rem}#ages button span{font-size:.82rem;color:var(--mut)}
+#ages button.on{border-color:var(--navy);background:var(--navy);color:#fff}#ages button.on span{color:#cfe0ea}
+#kitHint{margin:18px 0 0;padding:14px 16px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center}
+/* kit */
+#kit{margin-top:22px;scroll-margin-top:8px}
+.kithead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;border-bottom:1.5px solid var(--line);padding-bottom:0}
+#kitTitle{font-size:1.5rem;margin-bottom:8px}#kitTitle span{color:var(--mut);font-size:1.05rem}
+#change{background:none;border:0;color:var(--sea);font:600 .85rem Inter,sans-serif;cursor:pointer;margin-bottom:10px;text-decoration:underline}
+#kitTabs{display:flex;gap:2px;flex-wrap:wrap;width:100%}
+#kitTabs button{font:600 .92rem Inter,sans-serif;border:0;background:none;padding:10px 12px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+#kitTabs button.on{color:var(--ink);border-color:var(--navy)}
+#kitBody{padding-top:14px}
+/* plan */
+.planhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.plan .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.plan ul{margin:4px 0;padding-left:20px}.plan li{margin:3px 0}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 48px;margin:8px 0;counter-increment:s}
+.steps li:before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:#e9e1d2;font:700 .8rem Inter;display:flex;align-items:center;justify-content:center}
+.steps .t{display:flex;justify-content:space-between;gap:8px}.steps .t span{color:var(--mut);font-size:.82rem;white-space:nowrap}
+.steps p{margin:3px 0 0}
+/* animals */
+.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.an{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.an i{display:block;color:var(--mut);font-size:.8rem}.an p{margin:3px 0 0;font-size:.82rem;color:var(--mut)}
+.an.hide{display:none}.more{grid-column:1/-1;justify-self:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{font-size:.82rem;padding:4px 10px;border-radius:99px;background:#eef3f2;color:var(--ink);text-decoration:none}
+.chips a:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#3f8a4b}
+.chips a.r-t:before{background:#d49a2a}.chips a.r-a:before{background:#c0583f}
+/* worksheets */
+.wshead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.wshead p{margin:0;max-width:44em}
+.wsview{margin:12px auto 8px;max-width:560px;text-align:center}
+.wsview img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.wsnav{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px;font-size:.85rem}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:6px 2px}
+.strip img{height:110px;border:2px solid var(--line);border-radius:6px;cursor:pointer;background:#fff}.strip img.on{border-color:var(--navy)}
+/* aquarium */
+.aqgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:16px}
+.aqf{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0d3550 url(img/aquarium2-cover.jpg) center/cover}
+.aqf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.aqs{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(8,30,38,.45);color:#fff;text-align:center;padding:16px}
+.aqs>b{font:600 1.5rem Fraunces,serif}.aqs .btn{background:#fff;color:var(--navy);border-color:#fff;font-size:1rem;padding:12px 22px;border-radius:99px}
+.hunt{display:grid;gap:6px}
+.hunt label{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px;cursor:pointer;font-weight:600;font-size:.9rem}
+.hunt input{order:3;margin-left:auto;width:18px;height:18px;accent-color:var(--fw)}
+.hunt label:has(input:checked){background:#eef5ee;border-color:#bcd9bc}
+/* food web */
+.fwcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.fwc{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.fwc span{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#e9e1d2;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;margin-right:6px}
+.fwc b{font-size:1rem}.fwc p{margin:6px 0 0;font-size:.84rem;color:var(--mut)}
+.fwc.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.fwc.on span{background:var(--navy);color:#fff}
+#fwFrame{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:block}
+/* quiz */
+.qz{max-width:680px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.qn{font-size:.8rem;color:var(--mut);font-weight:600;letter-spacing:.06em}
+.qq{display:flex;gap:14px;align-items:center;margin:10px 0 14px}.qq .ic{width:92px;height:92px}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo button{font:600 .95rem Inter,sans-serif;text-align:left;padding:12px 14px;border:1.5px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--ink)}
+.qo button:hover:not(:disabled){border-color:var(--navy)}.qo button.ok{background:#e3f1e3;border-color:var(--fw)}.qo button.no{background:#f8e3dd;border-color:var(--red)}
+.qf p{margin:12px 0 8px}.qz.done{text-align:center}.qz.done h3{font-size:2.4rem}
+@media (max-width:820px){.pk,.aqgrid,.plan .two{grid-template-columns:1fr}.fwcards{grid-template-columns:1fr}.qo{grid-template-columns:1fr}.pin{width:30px;height:30px;margin:-15px 0 0 -15px}.pin i{margin:8.5px}}
+@media print{body{background:#fff}#pickers,.kithead #kitTabs,.noprint,#change,.intro{display:none!important}#kit{margin:0}.steps li{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro"><div class="eyebrow">Learn · 48 seas, lakes and rivers</div>
+  <h2>Pick a place and an age group</h2>
+  <p class="lead">You get everything for that place in one spot: a lesson plan, the animals, printable worksheets, the Virtual Aquarium, food web activities and a quiz.</p></div>
+
+  <div id="pickers" class="pk">
+    <div>
+      <div class="step"><b>1</b><span>Choose a place</span></div>
+      <div class="mapbox"><div id="mapIn"><img src="img/worldmap.png" alt="World map"></div></div>
+      <div class="mapbar"><div id="filt"><button data-f="all" class="on">All</button><button data-f="sea">Seas &amp; oceans</button><button data-f="fw">Rivers &amp; lakes</button></div><select id="placeSel" aria-label="Choose a place"></select></div>
+    </div>
+    <div class="side">
+      <div class="card" id="placeCard"></div>
+      <div><div class="step"><b>2</b><span>Choose an age group</span></div><div id="ages"></div></div>
+    </div>
+  </div>
+  <div id="kitHint"></div>
+
+  <section id="kit" hidden>
+    <div class="kithead"><h3 id="kitTitle"></h3><button id="change">Change place or age</button><div id="kitTabs" role="tablist"></div></div>
+    <div id="kitBody"></div>
+  </section>
+</div>
+<script type="module" src="learn.js"></script>
+</body>
+</html>
