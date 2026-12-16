@@ -325,10 +325,11 @@ function cascadeHtml(w) {
   const T = nm(c.t), H = nm(c.h), P = nm(c.p);
   if (a === 'young') {
     return `<div class="igcas"><h4>The domino effect</h4><p>Change one animal and the others change too, like dominoes falling.</p>
-      ${row('If people caught lots of ' + T + '…', '', [step(c.t, 'down', 'Fewer ' + T, 54), step(c.h, 'up', 'More ' + H + ' (fewer hunters eat them)', 54), step(c.p, 'down', 'Less ' + P + ' (more is eaten)', 54)])}
+      ${row((byKey[c.t]?.group === 'fish' ? 'If people caught lots of ' : 'If there were fewer ') + T + '…', '', [step(c.t, 'down', 'Fewer ' + T, 54), step(c.h, 'up', 'More ' + H + ' (fewer hunters eat them)', 54), step(c.p, 'down', 'Less ' + P + ' (more is eaten)', 54)])}
       <p class="mute small">Talk about it: what would happen if there were MORE ${esc(T)}?</p></div>`;
   }
-  const top = row('Top-down: starts at the top', `For example, ${esc(T)} are overfished.`, [step(c.t, 'down', 'Fewer ' + T, 46), step(c.h, 'up', 'More ' + H + ': less is eaten', 46), step(c.p, 'down', 'Less ' + P + ': more is eaten', 46)]);
+  const cause = byKey[c.t]?.group === 'fish' || /squid|octopus|crab|lobster|shrimp/i.test(c.t) ? 'are overfished' : 'are hunted or lose their habitat';
+  const top = row('Top-down: starts at the top', `For example, ${esc(T)} ${cause}.`, [step(c.t, 'down', 'Fewer ' + T, 46), step(c.h, 'up', 'More ' + H + ': less is eaten', 46), step(c.p, 'down', 'Less ' + P + ': more is eaten', 46)]);
   const bottom = row('Bottom-up: starts at the bottom', 'For example, fertilizer washes into the water.', [step(null, 'up', 'More nutrients', 46), step(c.p, 'up', 'More ' + P, 46), step(c.h, 'up', 'More ' + H, 46), step(c.t, 'up', 'More ' + T, 46)]);
   if (a === 'mid') {
     return `<div class="igcas"><h4>Trophic cascades</h4><p>A <b>trophic cascade</b> is a chain reaction: a change at one level of the food web ripples through at least three levels.</p>${top}${bottom}
