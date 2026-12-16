@@ -38,6 +38,12 @@
 #ef-make .mcamp .twrap{overflow-x:auto}
 #ef-make .mcamp .camphd{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.15rem;margin:0 0 4px}
 @media(max-width:760px){#ef-make .mcamp .cols,#ef-make .mcamp .ages{grid-template-columns:1fr}}
+#ef-make .madult{display:flex;gap:12px;align-items:flex-start;background:#fff4e5;border:1px solid #ecc98f;border-radius:12px;padding:11px 14px;margin:0 0 16px;font-size:.92rem;line-height:1.5}
+#ef-make .madult b{color:#8a3b2b}
+#ef-make .mcamp .bens{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:6px}
+#ef-make .mcamp .bens div{background:#eef3f2;border-radius:10px;padding:9px 12px;font-size:.88rem;line-height:1.45}
+#ef-make .mcamp .bens b{display:block;color:#1f5f6b;margin-bottom:2px}
+@media(max-width:760px){#ef-make .mcamp .bens{grid-template-columns:1fr}}
 #ef-make [data-age]{display:none}#ef-make[data-show="young"] [data-age="young"],#ef-make[data-show="mid"] [data-age="mid"],#ef-make[data-show="old"] [data-age="old"]{display:grid}
 @media(max-width:760px){#ef-make{padding:32px 0 44px!important}#ef-make .mgrid{grid-template-columns:1fr}}
 @media print{#ef-make{background:#fff;margin:0!important;padding:0!important}#ef-make .mtog,#ef-make .mprint,#ef-make .link{display:none}#ef-make .mc{break-inside:avoid;border-color:#bbb}}
@@ -46,6 +52,7 @@
   <span class="mey">Hands-on · arts &amp; crafts</span>
   <h2>Make it: Tarifa &amp; the almadraba</h2>
   <p class="mlead">After the 3D lessons, build something with your hands. Pick an age group for two activities: one about Tarifa’s coast and winds, one about the almadraba. They use cheap classroom materials and each takes one session. Running a summer camp? There’s a beach activity for all ages below the cards.</p>
+  <div class="madult"><span aria-hidden="true" style="font-size:1.3rem">🧑‍🏫</span><div><b>Run by a careful adult.</b> Every activity here is teacher- or counselor-led. The adult sets the rules first, handles or hands out sharp tools, salt water and pins, keeps groups small enough to watch, and stays with the children the whole time.</div></div>
   <div class="mbar"><div class="mtog" role="tablist" aria-label="Age group"><button data-a="young">Ages 6–9</button><button data-a="mid" class="on">Ages 10–13</button><button data-a="old">Ages 14+</button></div><button class="mprint" type="button">Print these activities</button></div>
 
   <!-- ===== Ages 6-9 ===== -->
@@ -165,21 +172,32 @@
     </div>
     <h4>Make it fit the age</h4>
     <div class="ages">
-      <div><b>Ages 6–9</b>Sort rocks into “rough” and “smooth” piles and count strokes for just two of them. In the clay, draw a tuna and write your name. Counselors start each stick’s point.</div>
+      <div><b>Ages 6–9</b>Sort rocks into “rough” and “smooth” piles and count strokes for just two of them. In the clay, draw a tuna and write your name. The adult starts each stick’s point and campers only finish it, sitting beside them.</div>
       <div><b>Ages 10–13</b>Fill in the whole table and rank the rocks. Write a three-word message in Spanish (<i>el atún nada</i>, “the tuna swims”) and draw the almadraba net.</div>
       <div><b>Ages 14+</b>Try to identify each rock (sandstone, granite, basalt, slate, limestone) and explain the results with grain size and hardness, like sandpaper grit. Write a Roman-style tablet: a fish merchant’s receipt from Baelo Claudia for jars of salted tuna.</div>
     </div>
     <h4>Rock comparison table</h4>
     <div class="twrap"><table><thead><tr><th>Rock (name or number)</th><th>How it feels</th><th>Our guess (1 = best)</th><th>Point after 30 strokes (blunt / OK / sharp)</th><th>Line width in clay (mm)</th><th>Letters before it goes blunt</th><th>Final rank</th></tr></thead>
       <tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+    <h4>Why it’s worth the time</h4>
+    <div class="bens">
+      <div><b>Real science, not a worksheet</b>Campers make a prediction, run a fair test, record results in a table and check whether they were right: the scientific method with their own hands.</div>
+      <div><b>Earth science from the beach</b>They feel why some rocks grind and others don’t (grain size, hardness), learn to tell rock types apart, and notice how waves polish stones smooth.</div>
+      <div><b>The history of writing</b>Making their own tool shows how hard writing was before pencils, and links clay tablets and Roman styluses to the tuna-salting town of Baelo Claudia near Tarifa.</div>
+      <div><b>Hand skills and patience</b>Sharpening takes steady, repeated movement, and writing in clay builds the fine motor control younger children need for handwriting.</div>
+      <div><b>Teamwork and talking</b>Groups share rocks, argue for their rankings with evidence, and compare results with other groups.</div>
+      <div><b>Safe tool habits</b>With an adult watching, campers practise using something sharp the right way: away from the body, spaced apart, point down. A small, guided taste of responsibility.</div>
+      <div><b>Outdoors and screen-free</b>Half a day on the beach, looking closely at things they’d normally walk past, with a clay tablet to take home.</div>
+      <div><b>A little Spanish</b>Five new words used in context, written by hand in the clay.</div>
+    </div>
     <div class="why"><b>What it teaches:</b> a rock that sharpens well is covered in tiny hard grains, like sandpaper. Gritty rocks such as sandstone and granite grind wood fast. Smooth, polished pebbles like basalt or slate barely bite, and soft rocks like chalky limestone wear away themselves. Campers also practise a fair test: change one thing (the rock), keep everything else the same.</div>
     <div class="words"><span><b>piedra</b> stone</span><span><b>arcilla</b> clay</span><span><b>punta</b> point</span><span><b>escribir</b> to write</span><span><b>playa</b> beach</span></div>
-    <p class="safe">Sharpen away from your body and sit apart while sharpening. No poking: styluses point down when you’re not writing. Only take loose rocks and dead sticks. Check the beach’s rules first, since many beaches and parks don’t allow removing stones, and put the rocks back where you found them when you’re done.</p>
+    <p class="safe"><b>Adult-led throughout.</b> A teacher or counselor shows the sharpening first, watches every group the whole time (no more than about 8 campers per adult while sharpening), and collects the styluses when writing is done. Sharpen away from your body and sit apart while sharpening. No poking: styluses point down when you’re not writing. Only take loose rocks and dead sticks. Check the beach’s rules first, since many beaches and parks don’t allow removing stones, and put the rocks back where you found them when you’re done.</p>
     <p class="link"><a href="#ef-ta" onclick="window.efTA&amp;&amp;efTA('tf')">Open the Tarifa lesson ↑</a></p>
   </div>
 </div>
 <script>(function(){var s=document.getElementById('ef-make');if(!s)return;s.setAttribute('data-show','mid');var b=s.querySelectorAll('.mtog button');for(var i=0;i<b.length;i++)b[i].onclick=function(){s.setAttribute('data-show',this.getAttribute('data-a'));for(var j=0;j<b.length;j++)b[j].classList.toggle('on',b[j]===this);};
 var pb=s.querySelector('.mprint');if(pb)pb.onclick=function(){var a=s.getAttribute('data-show'),lab=s.querySelector('.mtog button.on').textContent,g=s.querySelector('[data-age="'+a+'"]'),w=window.open('','_blank');if(!w){window.print();return;}
-w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Make it: Tarifa & the almadraba · '+lab+'</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'+s.querySelector('style').outerHTML+'<style>body{margin:24px}#ef-make{margin:0!important;padding:0!important;background:#fff}#ef-make .mtog,#ef-make .mprint,#ef-make .link{display:none}#ef-make .mc{break-inside:avoid}</style></head><body><section id="ef-make" data-show="'+a+'"><div class="min"><span class="mey">E-Fish In Sea · hands-on · '+lab+'</span><h2>Make it: Tarifa &amp; the almadraba</h2>'+g.outerHTML+(s.querySelector('#ef-make-camp')?s.querySelector('#ef-make-camp').outerHTML:'')+'</div></section></body></html>');
+w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Make it: Tarifa & the almadraba · '+lab+'</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'+s.querySelector('style').outerHTML+'<style>body{margin:24px}#ef-make{margin:0!important;padding:0!important;background:#fff}#ef-make .mtog,#ef-make .mprint,#ef-make .link{display:none}#ef-make .mc{break-inside:avoid}</style></head><body><section id="ef-make" data-show="'+a+'"><div class="min"><span class="mey">E-Fish In Sea · hands-on · '+lab+'</span><h2>Make it: Tarifa &amp; the almadraba</h2>'+(s.querySelector('.madult')?s.querySelector('.madult').outerHTML:'')+g.outerHTML+(s.querySelector('#ef-make-camp')?s.querySelector('#ef-make-camp').outerHTML:'')+'</div></section></body></html>');
 w.document.close();setTimeout(function(){w.focus();w.print();},800);};})();</script>
 </section>
