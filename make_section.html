@@ -44,6 +44,13 @@
 #ef-make .mcamp .bens div{background:#eef3f2;border-radius:10px;padding:9px 12px;font-size:.88rem;line-height:1.45}
 #ef-make .mcamp .bens b{display:block;color:#1f5f6b;margin-bottom:2px}
 @media(max-width:760px){#ef-make .mcamp .bens{grid-template-columns:1fr}}
+#ef-make .mcamp .hunt{counter-reset:h;list-style:none;padding-left:0!important;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+#ef-make .mcamp .hunt li{counter-increment:h;background:#fff;border:1px solid #e2d9c8;border-radius:10px;padding:9px 12px 9px 44px;position:relative;margin:0;font-size:.9rem;line-height:1.45}
+#ef-make .mcamp .hunt li:before{content:counter(h);position:absolute;left:11px;top:9px;width:24px;height:24px;border-radius:50%;background:#1f5f6b;color:#fff;font:700 .8rem/24px Inter,system-ui,sans-serif;text-align:center}
+#ef-make .mcamp .hunt li b{display:block}
+#ef-make .mcamp .hunt li i{color:#5d6a6e}
+#ef-make .mcamp + .mcamp{margin-top:18px}
+@media(max-width:760px){#ef-make .mcamp .hunt{grid-template-columns:1fr}}
 #ef-make [data-age]{display:none}#ef-make[data-show="young"] [data-age="young"],#ef-make[data-show="mid"] [data-age="mid"],#ef-make[data-show="old"] [data-age="old"]{display:grid}
 @media(max-width:760px){#ef-make{padding:32px 0 44px!important}#ef-make .mgrid{grid-template-columns:1fr}}
 @media print{#ef-make{background:#fff;margin:0!important;padding:0!important}#ef-make .mtog,#ef-make .mprint,#ef-make .link{display:none}#ef-make .mc{break-inside:avoid;border-color:#bbb}}
@@ -51,7 +58,7 @@
 <div class="min">
   <span class="mey">Hands-on · arts &amp; crafts</span>
   <h2>Make it: Tarifa &amp; the almadraba</h2>
-  <p class="mlead">After the 3D lessons, build something with your hands. Pick an age group for two activities: one about Tarifa’s coast and winds, one about the almadraba. They use cheap classroom materials and each takes one session. Running a summer camp? There’s a beach activity for all ages below the cards.</p>
+  <p class="mlead">After the 3D lessons, build something with your hands. Pick an age group for two activities: one about Tarifa’s coast and winds, one about the almadraba. They use cheap classroom materials and each takes one session. Running a summer camp? Two camp activities for all ages are below the cards: a beach clay-writing day and a Tarifa sights scavenger hunt.</p>
   <div class="madult"><span aria-hidden="true" style="font-size:1.3rem">🧑‍🏫</span><div><b>Run by a careful adult.</b> Every activity here is teacher- or counselor-led. The adult sets the rules first, handles or hands out sharp tools, salt water and pins, keeps groups small enough to watch, and stays with the children the whole time.</div></div>
   <div class="mbar"><div class="mtog" role="tablist" aria-label="Age group"><button data-a="young">Ages 6–9</button><button data-a="mid" class="on">Ages 10–13</button><button data-a="old">Ages 14+</button></div><button class="mprint" type="button">Print these activities</button></div>
 
@@ -195,9 +202,69 @@
     <p class="safe"><b>Adult-led throughout.</b> A teacher or counselor shows the sharpening first, watches every group the whole time (no more than about 8 campers per adult while sharpening), and collects the styluses when writing is done. Sharpen away from your body and sit apart while sharpening. No poking: styluses point down when you’re not writing. Only take loose rocks and dead sticks. Check the beach’s rules first, since many beaches and parks don’t allow removing stones, and put the rocks back where you found them when you’re done.</p>
     <p class="link"><a href="#ef-ta" onclick="window.efTA&amp;&amp;efTA('tf')">Open the Tarifa lesson ↑</a></p>
   </div>
+
+  <!-- ===== Summer camp: scavenger hunt ===== -->
+  <div class="mc mcamp" id="ef-make-hunt"><span class="tag mk-camp">Summer camp · town walk · all ages</span>
+    <h3>Tarifa sights scavenger hunt</h3><p class="meta">About 2½ hours on foot, old town to the seafront · teams of 4–6, each with an adult</p>
+    <div class="cols">
+      <div>
+        <h4>You need</h4><ul>
+          <li>The hunt sheet below and a pencil for each team, on a clipboard</li>
+          <li>One phone or camera per team for the photo tasks</li>
+          <li>Water, sun hats, sun cream</li>
+          <li>A map of the old town with the meeting point and finish time marked</li></ul>
+        <h4>How it works</h4>
+        <p style="font-size:.93rem;line-height:1.5;margin:0">Teams walk the old town and the seafront, find each place, and complete its task: a photo, a sketch, a count or a question. Each task is worth 1 point, with a bonus point for using Spanish (or English, at an English camp). All teams follow the same route with their adult and meet at the tuna statue at the end to compare answers. <b>Not in Tarifa?</b> Run it in class with the 3D Tarifa lesson: each stop is on the map.</p>
+      </div>
+      <div>
+        <h4>Rules</h4><ol>
+          <li>Teams stay together with their adult the whole time. Nobody goes off alone.</li>
+          <li>Walk, don’t run. Cross streets only at crossings, with the adult.</li>
+          <li>Be polite: ask before taking photos of people, and keep your voices down in the church and the market.</li>
+          <li>The adult carries a phone and knows the finish time. If a team gets split up, everyone goes back to the last stop and waits.</li>
+          <li>Only go as far as the causeway path. The island beyond it is closed to the public.</li></ol>
+      </div>
+    </div>
+    <h4>The hunt</h4>
+    <ol class="hunt">
+      <li><b>Puerta de Jerez</b>Photo of your team under the arch. Question: what makes this gate special? <i>(It’s the only medieval gate still standing.)</i></li>
+      <li><b>Mercado de Abastos</b>Find three kinds of fish or seafood for sale and write their Spanish names. Is there any tuna (<i>atún</i>)? Go in the morning, when the stalls are open.</li>
+      <li><b>Iglesia de San Mateo</b>Sketch the bell tower. Question: the church was built in 1506 and its front in 1774. How many years apart is that? <i>(268)</i></li>
+      <li><b>Plaza de Santa María</b>Locals call it the Plaza de la Ranita. Find the animal that gives it its name and take a photo with it.</li>
+      <li><b>Castillo de Guzmán el Bueno</b>Count the towers you can see from outside. Sketch the tallest one.</li>
+      <li><b>Puerto de Tarifa</b>Find a boat name and copy it down. The ferries here cross to Tangier: which country is that? <i>(Morocco)</i></li>
+      <li><b>Playa Chica</b>Which sea is this little beach on? <i>(The Mediterranean.)</i> Dip a hand in. Warm or cold?</li>
+      <li><b>Punta de Tarifa</b>From the causeway, look south. What country can you see across the strait? About how far away is it? <i>(Morocco, about 14 km)</i> Why is this point famous? <i>(The southernmost point of mainland Europe.)</i></li>
+      <li><b>Castillo de Santa Catalina</b>It looks like an old castle on a hill. Is it? <i>(No, it’s a lookout from the 1930s.)</i></li>
+      <li><b>Atún y Viento statue</b>The big metal tuna is a weathervane. Which way is it pointing? So which wind is blowing today: levante or poniente?</li>
+      <li><b>Playa de Los Lances</b>Count the kites in the sky in one minute. Why do kitesurfers love Tarifa?</li>
+      <li><b>Bonus: talk to a local</b>Politely ask someone one question in Spanish (or in English, at an English camp) and write down the answer. Ideas: “¿Cuál es su sitio favorito de Tarifa?” (What’s your favourite place in Tarifa?)</li>
+    </ol>
+    <h4>Make it fit the age</h4>
+    <div class="ages">
+      <div><b>Ages 6–9</b>Do 6–8 stops in the old town and finish at the frog or the tuna statue. Photo and “find it” tasks only; the adult reads the questions. Give a sticker for each stop.</div>
+      <div><b>Ages 10–13</b>Do the full hunt. One camper is the map reader, one the photographer, one the writer, one the timekeeper, and the jobs swap halfway.</div>
+      <div><b>Ages 14+</b>Teams plan their own route on the map, then make a 1-minute video tour or a printed guide to their three favourite stops, in Spanish or English.</div>
+    </div>
+    <h4>Why it’s worth the time</h4>
+    <div class="bens">
+      <div><b>Knowing the place they’re in</b>Campers find out why Tarifa matters: two seas, two continents, Moorish walls, medieval gates and the tuna that shaped the town.</div>
+      <div><b>Language in real life</b>Reading signs, naming fish at the market and asking a local a question turns vocabulary into real conversation, in Spanish or English.</div>
+      <div><b>Map reading and orientation</b>Following a route, using a compass direction and finding Morocco across the water builds a sense of direction and of geography.</div>
+      <div><b>Teamwork and responsibility</b>Every camper has a job, the team only scores if it works together, and everyone looks out for each other.</div>
+      <div><b>Looking closely</b>Sketching, counting and photo tasks make campers stop and notice details they’d normally walk past.</div>
+      <div><b>A link to the lessons</b>The stops match the 3D Tarifa lesson, so campers can explore it before the walk or look back on it afterwards.</div>
+    </div>
+    <h4>Hunt sheet</h4>
+    <div class="twrap"><table><thead><tr><th style="width:28%">Stop</th><th>Our answer / sketch / photo ✓</th><th style="width:12%">Points</th></tr></thead>
+      <tbody><tr><td>1 Puerta de Jerez</td><td></td><td></td></tr><tr><td>2 Mercado de Abastos</td><td></td><td></td></tr><tr><td>3 Iglesia de San Mateo</td><td></td><td></td></tr><tr><td>4 Plaza de Santa María</td><td></td><td></td></tr><tr><td>5 Castillo de Guzmán el Bueno</td><td></td><td></td></tr><tr><td>6 Puerto de Tarifa</td><td></td><td></td></tr><tr><td>7 Playa Chica</td><td></td><td></td></tr><tr><td>8 Punta de Tarifa</td><td></td><td></td></tr><tr><td>9 Castillo de Santa Catalina</td><td></td><td></td></tr><tr><td>10 Atún y Viento</td><td></td><td></td></tr><tr><td>11 Playa de Los Lances</td><td></td><td></td></tr><tr><td>12 Bonus: a local</td><td></td><td></td></tr><tr><td><b>Total</b></td><td></td><td></td></tr></tbody></table></div>
+    <div class="words"><span><b>puerta</b> gate</span><span><b>castillo</b> castle</span><span><b>mercado</b> market</span><span><b>rana</b> frog</span><span><b>faro</b> lighthouse</span><span><b>cometa</b> kite</span></div>
+    <p class="safe"><b>Adult-led throughout.</b> One adult per team, plus a lead adult who knows the whole route. Agree on the meeting point and finish time before you set off. Take breaks in the shade and bring plenty of water: Tarifa’s summer sun and wind are strong. The answers in grey brackets are for the team’s adult: campers fill in the blank hunt sheet.</p>
+    <p class="link"><a href="#ef-ta" onclick="window.efTA&amp;&amp;efTA('tf')">Open the Tarifa lesson ↑</a></p>
+  </div>
 </div>
 <script>(function(){var s=document.getElementById('ef-make');if(!s)return;s.setAttribute('data-show','mid');var b=s.querySelectorAll('.mtog button');for(var i=0;i<b.length;i++)b[i].onclick=function(){s.setAttribute('data-show',this.getAttribute('data-a'));for(var j=0;j<b.length;j++)b[j].classList.toggle('on',b[j]===this);};
 var pb=s.querySelector('.mprint');if(pb)pb.onclick=function(){var a=s.getAttribute('data-show'),lab=s.querySelector('.mtog button.on').textContent,g=s.querySelector('[data-age="'+a+'"]'),w=window.open('','_blank');if(!w){window.print();return;}
-w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Make it: Tarifa & the almadraba · '+lab+'</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'+s.querySelector('style').outerHTML+'<style>body{margin:24px}#ef-make{margin:0!important;padding:0!important;background:#fff}#ef-make .mtog,#ef-make .mprint,#ef-make .link{display:none}#ef-make .mc{break-inside:avoid}</style></head><body><section id="ef-make" data-show="'+a+'"><div class="min"><span class="mey">E-Fish In Sea · hands-on · '+lab+'</span><h2>Make it: Tarifa &amp; the almadraba</h2>'+(s.querySelector('.madult')?s.querySelector('.madult').outerHTML:'')+g.outerHTML+(s.querySelector('#ef-make-camp')?s.querySelector('#ef-make-camp').outerHTML:'')+'</div></section></body></html>');
+w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Make it: Tarifa & the almadraba · '+lab+'</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">'+s.querySelector('style').outerHTML+'<style>body{margin:24px}#ef-make{margin:0!important;padding:0!important;background:#fff}#ef-make .mtog,#ef-make .mprint,#ef-make .link{display:none}#ef-make .mc{break-inside:avoid}</style></head><body><section id="ef-make" data-show="'+a+'"><div class="min"><span class="mey">E-Fish In Sea · hands-on · '+lab+'</span><h2>Make it: Tarifa &amp; the almadraba</h2>'+(s.querySelector('.madult')?s.querySelector('.madult').outerHTML:'')+g.outerHTML+(s.querySelector('#ef-make-camp')?s.querySelector('#ef-make-camp').outerHTML:'')+(s.querySelector('#ef-make-hunt')?s.querySelector('#ef-make-hunt').outerHTML:'')+'</div></section></body></html>');
 w.document.close();setTimeout(function(){w.focus();w.print();},800);};})();</script>
 </section>
