@@ -94,6 +94,24 @@ select{font:600 .9rem Inter,sans-serif;padding:8px 10px;border:1.5px solid var(-
 .hunt label{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px;cursor:pointer;font-weight:600;font-size:.9rem}
 .hunt input{order:3;margin-left:auto;width:18px;height:18px;accent-color:var(--fw)}
 .hunt label:has(input:checked){background:#eef5ee;border-color:#bcd9bc}
+/* food web infographic */
+.ig .ighead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}.ig .ey{font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--mut)}.ig .ighead p{margin:4px 0 0;max-width:52em}
+#igWeb{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;overflow:hidden}#igWeb svg{display:block}
+.igl{fill:none;stroke:#7f989d;stroke-width:1.3;opacity:.6}.igb{font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;fill:#5d6a6e}
+.ign{font:600 11px Inter,sans-serif;fill:#1f2a2e;paint-order:stroke;stroke:#fff;stroke-width:3px}.ign.big{font-size:14px}.iglv{font:700 10px Inter,sans-serif;fill:#14324a;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.igfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.igf{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.igf h4{margin:2px 0 6px;color:var(--navy)}.igf p{margin:4px 0}
+.igchain{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px}.igchain .it{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:.76rem;text-align:center;max-width:86px}.igchain .ar{color:var(--sea);font-weight:700}
+.igone{display:flex;gap:10px;align-items:flex-start}.igone p{margin:0}
+.igpyr div{display:grid;grid-template-columns:150px 1fr 28px;gap:8px;align-items:center;font-size:.82rem;margin:3px 0}.igpyr i{display:block;height:12px;border-radius:6px;background:var(--sea)}.igpyr b{text-align:right}
+/* trophic cascades */
+.igcas{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.igcas h4{margin:2px 0 4px;color:var(--navy)}.igcas>p{margin:4px 0 8px}
+.csrow{border-top:1px dashed var(--line);padding:10px 0 4px}.csrow h5{margin:0;font-size:.95rem}.csrow p{margin:2px 0 6px}
+.csline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.csar{color:var(--sea);font-weight:700;font-size:1.2rem}
+.cs{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:150px;text-align:center;font-size:.82rem;padding:6px 8px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.cb{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff}.cb.up{background:#3f8a4b}.cb.down{background:#c0583f}
+.ic.ab.big{width:46px;height:46px;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
+.csx{margin-top:10px;padding:10px 12px;background:#eef3f2;border-radius:10px;font-size:.88rem}
 /* food web */
 .fwcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
 .fwc{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
@@ -110,14 +128,14 @@ select{font:600 .9rem Inter,sans-serif;padding:8px 10px;border:1.5px solid var(-
 .qo button:hover:not(:disabled){border-color:var(--navy)}.qo button.ok{background:#e3f1e3;border-color:var(--fw)}.qo button.no{background:#f8e3dd;border-color:var(--red)}
 .qf p{margin:12px 0 8px}.qz.done{text-align:center}.qz.done h3{font-size:2.4rem}
 @media (max-width:820px){.pk,.aqgrid,.plan .two{grid-template-columns:1fr}.fwcards{grid-template-columns:1fr}.qo{grid-template-columns:1fr}.pin{width:30px;height:30px;margin:-15px 0 0 -15px}.pin i{margin:8.5px}}
-@media print{body{background:#fff}#pickers,.kithead #kitTabs,.noprint,#change,.intro{display:none!important}#kit{margin:0}.steps li{break-inside:avoid}a{color:inherit;text-decoration:none}}
+@media print{.igf,.csrow{break-inside:avoid}#igWeb{border:0}body{background:#fff}#pickers,.kithead #kitTabs,.noprint,#change,.intro{display:none!important}#kit{margin:0}.steps li{break-inside:avoid}a{color:inherit;text-decoration:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="intro"><div class="eyebrow">Learn · 48 seas, lakes and rivers</div>
   <h2>Pick a place and an age group</h2>
-  <p class="lead">You get everything for that place in one spot: a lesson plan, the animals, printable worksheets, the Virtual Aquarium, food web activities and a quiz.</p></div>
+  <p class="lead">You get everything for that place in one spot: a lesson plan, the animals, printable worksheets, the Virtual Aquarium, a food web infographic and a quiz.</p></div>
 
   <div id="pickers" class="pk">
     <div>
