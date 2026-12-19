@@ -1,0 +1,191 @@
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+.page-section:has(#dl),.page-section:has(#dl) .section-background{background:#f6f1e8!important}
+.dl{--ink:#1f2a2e;--muted:#5d6a6e;--sea:#1f5f6b;--navy:#14324a;--line:#e2d9c8;--card:#fffdf8;--wood:#8a5a2b;font-family:Inter,system-ui,sans-serif;color:var(--ink);line-height:1.6;padding:24px 0 48px}
+.dl *{box-sizing:border-box}.dl [hidden]{display:none!important}
+.dl .in{max-width:1120px;margin:0 auto;padding:0 24px}
+.dl .eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.dl h1,.dl h2,.dl h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+.dl h1{font-size:clamp(2rem,4.4vw,3rem);margin:8px 0 10px}.dl h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:6px 0 14px}.dl h3{font-size:1.12rem;margin:2px 0 4px}
+.dl .lead{color:var(--muted);max-width:46em;margin:0}
+.dl .grp{padding:40px 0 0}
+.dl .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dl .t{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink)}
+.dl .t .im{aspect-ratio:16/10;background:linear-gradient(160deg,#14324a,#1f5f6b 60%,#6fb3b0) center/cover no-repeat}
+.dl .t .bd{padding:12px 14px 14px}.dl .t p{font-size:.84rem;color:var(--muted);margin:0}
+.dl .pill{display:inline-block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;border-radius:99px;padding:2px 9px;background:#e6efe9;color:#1d6b45}
+.dl .pill.dev{background:#f3e7d3;color:var(--wood)}.dl .pill.concept{background:#e8e6ef;color:#56457a}.dl .pill.proto{background:#e9ecef;color:#4a5560}
+.dl .log{padding:8px 0 0}.dl .back{display:inline-block;font:600 .85rem Inter,sans-serif;color:var(--sea);text-decoration:none;margin:0 0 18px}
+.dl .meta{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
+.dl .links{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.dl .links a{font:600 .82rem Inter,sans-serif;padding:8px 13px;border-radius:6px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;background:#fff}
+.dl .links a.pr{background:var(--navy);border-color:var(--navy);color:#fff}
+.dl .noplay{font-size:.86rem;color:var(--muted);margin:0 0 8px}
+.dl .tl{list-style:none;margin:26px 0 0;padding:0;border-left:2px solid var(--line)}
+.dl .tl li{position:relative;padding:0 0 30px 26px}
+.dl .tl li:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--sea);border:2px solid #f6f1e8}
+.dl .date{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--sea)}
+.dl .tl p{margin:0 0 10px;max-width:46em}
+.dl .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-width:900px}
+.dl figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dl figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.dl figcaption{font-size:.78rem;color:var(--muted);padding:6px 10px}
+.dl .next{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;max-width:46em;font-size:.92rem}
+@media(max-width:900px){.dl .grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.dl .grid{grid-template-columns:1fr}}
+</style>
+<div id="dl" class="dl"><div class="in">
+<div class="idx"><span class="eyebrow">Copo Studio · Dev logs</span><h1>How each one is being made</h1><p class="lead">A short log for every game and digital activity across the three projects: where it started, what changed, and what comes next. Playable ones are marked; the rest are still being built.</p>
+<section class="grp"><span class="eyebrow">Project</span><h2>E-Fish In Sea</h2><div class="grid">
+<a class="t" href="#virtual-aquarium"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/aquarium2-cover.jpg)"></span><span class="bd"><span class="pill live">Playable now</span><h3>Virtual Aquarium 2.0</h3><p>Dive into 48 seas, lakes and rivers, identify the animals and take the quiz.</p></span></a>
+<a class="t" href="#learning-hub"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/learn-hub.jpg)"></span><span class="bd"><span class="pill live">Playable now</span><h3>Ocean learning hub</h3><p>Pick a place and an age group and get its lesson plan, animals, worksheets, food web and quiz.</p></span></a>
+<a class="t" href="#tarifa"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/tarifa-3d.jpg)"></span><span class="bd"><span class="pill live">Playable now</span><h3>Tarifa, where two seas meet</h3><p>A 3D model of the Tarifa coast with stops, winds, currents, Spanish words and a quiz.</p></span></a>
+<a class="t" href="#almadraba"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/almadraba-3d.jpg)"></span><span class="bd"><span class="pill live">Playable now</span><h3>How the almadraba works</h3><p>The 3,000-year-old tuna trap off Tarifa, animated step by step with its vocabulary and a quiz.</p></span></a>
+<a class="t" href="#light-island"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/light-island-seguin-2.jpg)"></span><span class="bd"><span class="pill live">Playable now</span><h3>Light Island</h3><p>Keep the lamp lit and guide ships home while an island town grows around the lighthouse.</p></span></a>
+<a class="t" href="#fish-life"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/fishlife.jpg)"></span><span class="bd"><span class="pill dev">In development</span><h3>Fish Life</h3><p>Eat, grow and spawn your way up the food web, one place at a time.</p></span></a>
+<a class="t" href="#trawler"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/trawler.jpg)"></span><span class="bd"><span class="pill dev">In development</span><h3>Trawler</h3><p>A fishing game where the ecosystem reacts in real time to your gear and to water temperature.</p></span></a>
+<a class="t" href="#overfish"><span class="im" style="background-image:url(https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/aa765539-b25e-4e29-9d71-fb61e5dcd2bb/Screenshot+2023-08-23+085040.png?format=1000w)"></span><span class="bd"><span class="pill dev">In development</span><h3>Overfish</h3><p>Fish for a living while bringing an overfished sea back to health.</p></span></a>
+<a class="t" href="#surf-kite"><span class="im"></span><span class="bd"><span class="pill concept">Concept</span><h3>Surf &amp; kite game</h3><p>Stylised surfing and kitesurfing in Hawaii and Polynesia, with wave runs that play like skate runs.</p></span></a>
+<a class="t" href="#swimming"><span class="im"></span><span class="bd"><span class="pill concept">Concept</span><h3>Swimming game</h3><p>An underwater third-person game with a camera that shows where you are heading.</p></span></a>
+</div></section>
+<section class="grp"><span class="eyebrow">Project</span><h2>Fish Friendly Food</h2><div class="grid">
+<a class="t" href="#fish-index"><span class="im"></span><span class="bd"><span class="pill live">Playable now</span><h3>Fish Index &amp; Seafood Recipes</h3><p>128 species with a sustainability rating, how to recognise them, and a recipe for each.</p></span></a>
+<a class="t" href="#seasons-map"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/devlog/seasons.jpg)"></span><span class="bd"><span class="pill live">Playable now</span><h3>Seafood Seasons map</h3><p>What is best to eat near you this month, by taste and by sustainability.</p></span></a>
+</div></section>
+<section class="grp"><span class="eyebrow">Project</span><h2>Bricole &amp; Tradition</h2><div class="grid">
+<a class="t" href="#demo-demo"><span class="im" style="background-image:url(https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/c39caed2-e3b0-4755-92ce-c50e71fd20e6/demo-demo-hero-after.jpg?format=1000w)"></span><span class="bd"><span class="pill dev">In development</span><h3>Demo Demo</h3><p>A two-man demolition game where every wall falls by real structural physics.</p></span></a>
+</div></section>
+<section class="grp"><span class="eyebrow">Earlier work</span><h2>Experiments &amp; class projects</h2><div class="grid">
+<a class="t" href="#farm-guardians"><span class="im" style="background-image:url(https://loicgp22.github.io/efish-aquarium/img/farm-guardians.jpg)"></span><span class="bd"><span class="pill proto">Prototype · redesign planned</span><h3>Farm Guardians</h3><p>A game about using antibiotics wisely on the farm.</p></span></a>
+<a class="t" href="#ar-viking"><span class="im" style="background-image:url(https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/76e49f8e-7700-48c6-82e6-682fb87d6429/Screenshot+2024-04-05+at+12.34.49%E2%80%AFPM.png?format=1000w)"></span><span class="bd"><span class="pill proto">Finished class project</span><h3>AR Viking</h3><p>A phone AR piece that stands a Viking warrior on your table.</p></span></a>
+</div></section>
+</div>
+<article class="log" id="virtual-aquarium"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Virtual Aquarium 2.0</h1><span class="pill live">Playable now</span><p class="meta">Unity 6 · C# · WebGL (classic version: three.js)</p><p class="lead" style="margin-bottom:14px">Dive into 48 seas, lakes and rivers, identify the animals and take the quiz.</p>
+<div class="links"><a class="pr" href="/e-fish-in-sea#ef-learn">Play</a><a href="https://loicgp22.github.io/efish-aquarium/unity/" target="_blank" rel="noopener">Play full screen</a></div>
+<ol class="tl">
+<li><span class="date">Nov 2023</span><h3>Virtual Fish Exhibit</h3><p>The first version: a small Unity prototype of a walk-up fish exhibit, built so the same simple setup could be reused for other exhibits.</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/0d8d3fbf-cddd-4d97-aa96-714d1031b4ee/Screenshot+2023-11-12+183735.png?format=1000w" alt="Virtual Fish Exhibit, November 2023"><figcaption>Virtual Fish Exhibit, November 2023</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/54367548-f43d-42d1-b461-affd9ce4ef7e/Screenshot+2023-11-13+103408.png?format=1000w" alt="Exhibit prototype, species view"><figcaption>Exhibit prototype, species view</figcaption></figure></div></li>
+<li><span class="date">13 Dec 2026</span><h3>Web version 2.0 to 2.2</h3><p>Rebuilt for the browser with three.js. It grew from 20 to 48 places, with a living food web, day and night, missions, a field journal, a quiz and a printable Fish ID worksheet for every place.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/aq-web22.jpg" alt="Web version 2.2, Great Barrier Reef: lively, but too crowded"><figcaption>Web version 2.2, Great Barrier Reef: lively, but too crowded</figcaption></figure></div></li>
+<li><span class="date">13–14 Dec 2026</span><h3>Rebuilt in Unity</h3><p>The web scenes felt cluttered, so the aquarium was rebuilt in Unity to get the habitats and the way animals move right first. Each body type swims its own way (a turtle keeps a rigid shell, a ray ripples), and scenery uses free CC0 scans. All 48 places were toured and tested.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/aquarium2-reef-wide.jpg" alt="Unity version: fewer animals, more depth"><figcaption>Unity version: fewer animals, more depth</figcaption></figure></div></li>
+<li><span class="date">14–17 Dec 2026</span><h3>Browser build, new HUD and phones</h3><p>The Unity build went online. Then came an ocean-style HUD, a phone layout, smoother polar sea ice with lumpy icebergs, and a chooser for crowded map pins.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/aq-arctic.jpg" alt="Arctic: sea ice from below"><figcaption>Arctic: sea ice from below</figcaption></figure><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/aq-southern.jpg" alt="Southern Ocean"><figcaption>Southern Ocean</figcaption></figure></div></li>
+</ol>
+<div class="next"><strong>Next:</strong> Better kelp forests, muddy rivers and coral.</div>
+</article>
+<article class="log" id="learning-hub"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Ocean learning hub</h1><span class="pill live">Playable now</span><p class="meta">JavaScript · lesson design · printable worksheets</p><p class="lead" style="margin-bottom:14px">Pick a place and an age group and get its lesson plan, animals, worksheets, food web and quiz.</p>
+<div class="links"><a class="pr" href="/e-fish-in-sea#ef-learn">Open</a></div>
+<ol class="tl">
+<li><span class="date">13 Dec 2026</span><h3>Map and worksheets</h3><p>A world map of the 48 places went on the E-Fish In Sea page, each with its Fish ID worksheet and a link into the aquarium.</p></li>
+<li><span class="date">15 Dec 2026</span><h3>One hub for teachers</h3><p>The map, worksheets, aquarium and food web were merged into one hub: choose a place, choose an age group (6–9, 10–13 or 14+), and every activity for it appears, with a lesson plan written for that age.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/learn-hub.jpg" alt="Step 1: pick a place and an age group"><figcaption>Step 1: pick a place and an age group</figcaption></figure></div></li>
+<li><span class="date">15 Dec 2026</span><h3>Food web as an infographic</h3><p>The food web simulation was swapped for a printable infographic per place and age, with simple trophic cascades drawn from that place&#x27;s own species.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/hub-foodweb.jpg" alt="Chesapeake Bay food web, ages 10–13"><figcaption>Chesapeake Bay food web, ages 10–13</figcaption></figure></div></li>
+</ol>
+<div class="next"><strong>Next:</strong> A single ecology lab where you change temperature, pollution and fishing and see what happens.</div>
+</article>
+<article class="log" id="tarifa"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Tarifa, where two seas meet</h1><span class="pill live">Playable now</span><p class="meta">three.js · Spanish vocabulary · geography</p><p class="lead" style="margin-bottom:14px">A 3D model of the Tarifa coast with stops, winds, currents, Spanish words and a quiz.</p>
+<div class="links"><a class="pr" href="/e-fish-in-sea#ef-ta">Open</a></div>
+<ol class="tl">
+<li><span class="date">13 Dec 2026</span><h3>A second activity for Tarifa</h3><p>After the almadraba lesson, Tarifa got its own 3D activity with places to visit, questions and a quiz.</p></li>
+<li><span class="date">14 Dec 2026</span><h3>The eight winds</h3><p>All eight named winds were added, and the activity moved from the About page to E-Fish In Sea, ahead of the almadraba.</p></li>
+<li><span class="date">15 Dec 2026</span><h3>Landmarks, beaches and a shorter tour</h3><p>Added the tuna weathervane statue (it turns into the wind), the old town, the harbour and the beaches. Name labels became numbered dots, the wind tab now shows where each wind comes from and where it blows, and the tour was cut to 12 stops plus an optional 7-stop old-town walk.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/tarifa-3d.jpg" alt="The coast with its 12 numbered stops"><figcaption>The coast with its 12 numbered stops</figcaption></figure></div></li>
+<li><span class="date">15 Dec 2026</span><h3>Cleaner models</h3><p>Playa Chica moved to the Mediterranean side of the causeway, and the town, walls, castle and island were remodelled with simpler, cleaner shapes.</p></li>
+</ol>
+</article>
+<article class="log" id="almadraba"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>How the almadraba works</h1><span class="pill live">Playable now</span><p class="meta">three.js · animation · Spanish vocabulary</p><p class="lead" style="margin-bottom:14px">The 3,000-year-old tuna trap off Tarifa, animated step by step with its vocabulary and a quiz.</p>
+<div class="links"><a class="pr" href="/e-fish-in-sea#ef-alm">Open</a></div>
+<ol class="tl">
+<li><span class="date">12 Dec 2026</span><h3>From a chart to a 3D model</h3><p>The first version was a flat seafloor chart. It was replaced by a 3D scene of the Strait that follows the bluefin tuna along the coast and into the trap, with each part of the net named in Spanish.</p></li>
+<li><span class="date">12 Dec 2026</span><h3>Steps, vocabulary and quiz</h3><p>The lesson plays in steps, from the spring migration to the copo (the final chamber that Copo Studio is named after) and the levantá, with a word list beside it and a short quiz at the end.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/almadraba-3d.jpg" alt="El copo: the final chamber"><figcaption>El copo: the final chamber</figcaption></figure></div></li>
+<li><span class="date">15 Dec 2026</span><h3>Joined with Tarifa</h3><p>The two activities now share one section with a switch between the coast and the almadraba.</p></li>
+</ol>
+</article>
+<article class="log" id="light-island"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Light Island</h1><span class="pill live">Playable now</span><p class="meta">Unity 6 · C# · browser, Mac, Windows, Android, iPhone test builds</p><p class="lead" style="margin-bottom:14px">Keep the lamp lit and guide ships home while an island town grows around the lighthouse.</p>
+<div class="links"><a class="pr" href="/e-fish-in-sea#ef-light">Play</a><a href="https://copostudio.itch.io/light-island" target="_blank" rel="noopener">itch.io page and downloads</a></div>
+<ol class="tl">
+<li><span class="date">6 Dec 2026</span><h3>Lighthouse Keeper</h3><p>Started as &quot;Lighthouse Keeper&quot;: a beam that cuts through fog, ships to guide in, and a toon look with real depth.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/li-concept.jpg" alt="First concept: the beam at night"><figcaption>First concept: the beam at night</figcaption></figure></div></li>
+<li><span class="date">8 Dec 2026</span><h3>Renamed Light Island</h3><p>New name, and the island town began powering the lighthouse, with buildings that unlock abilities.</p></li>
+<li><span class="date">11–12 Dec 2026</span><h3>Tutorial, townsfolk and first release</h3><p>A guided tutorial from the retiring keeper, people who roam the island, a bigger phone interface, the first iPhone test build, and the first release on itch.io.</p></li>
+<li><span class="date">14 Dec 2026</span><h3>Seguin Island</h3><p>Seguin Light in Maine became the home posting, with its dog and groundskeeper. All builds (browser, Mac, Windows, Android) were rebuilt and uploaded.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/light-island-seguin-2.jpg" alt="Seguin at night"><figcaption>Seguin at night</figcaption></figure><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/light-island-seguin.jpg" alt="Seguin, wider view"><figcaption>Seguin, wider view</figcaption></figure></div></li>
+<li><span class="date">15 Dec 2026</span><h3>Progression</h3><p>Buildings are now raised by builders over several nights, can be upgraded or demolished, and the island can grow. A keeper career unlocks lighthouse postings around the world.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> Voice lines for the new lessons, and putting the progression update online.</div>
+</article>
+<article class="log" id="fish-life"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Fish Life</h1><span class="pill dev">In development</span><p class="meta">Unity 6 · C# · planned for itch.io and Steam</p><p class="lead" style="margin-bottom:14px">Eat, grow and spawn your way up the food web, one place at a time.</p>
+<p class="noplay">Not playable yet. This log is where progress gets posted.</p>
+<ol class="tl">
+<li><span class="date">Aug 2023</span><h3>Fish Simulator</h3><p>The original design and a first Unity prototype: play as a fish, find food, avoid predators and fishermen.</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/2dfd2f6f-ee01-4e8a-95bb-3995b7b2bf46/Screenshot+2023-08-20+003219.png?format=1000w" alt="2023 prototype"><figcaption>2023 prototype</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/acf179c5-0dbd-4a0c-948e-7057f3436594/Screenshot+2023-08-20+000203.png?format=1000w" alt="2023 prototype, barracuda"><figcaption>2023 prototype, barracuda</figcaption></figure></div></li>
+<li><span class="date">13 Dec 2026</span><h3>Browser test version</h3><p>A test version covering all 48 aquarium places, each with its own food chain to climb, and three age modes from young explorer to biologist.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/fishlife.jpg" alt="Browser test version"><figcaption>Browser test version</figcaption></figure></div></li>
+<li><span class="date">14 Dec 2026</span><h3>New core design, in Unity</h3><p>The game is being rebuilt in Unity around an eat-and-grow core with generations: grow up, reach your spawning ground, then carry on as one of your offspring. First slice: a striped bass family in Chesapeake Bay.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> Play-testing the first Unity slice, then real fish models and fishing pressure.</div>
+</article>
+<article class="log" id="trawler"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Trawler</h1><span class="pill dev">In development</span><p class="meta">JavaScript · three.js · classroom game</p><p class="lead" style="margin-bottom:14px">A fishing game where the ecosystem reacts in real time to your gear and to water temperature.</p>
+<p class="noplay">Not playable yet. This log is where progress gets posted.</p>
+<ol class="tl">
+<li><span class="date">Aug 2023</span><h3>Bycatch design</h3><p>First designed as a top-down fishing game comparing what you mean to catch with what you catch by accident.</p></li>
+<li><span class="date">14 Dec 2026</span><h3>Browser version</h3><p>A top-down boat with three kinds of gear (trawl, gillnet, trolling), sonar, a season of fishing days and an end-of-season report on catch, bycatch and seabed damage.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/trawler.jpg" alt="Trawling near a seaweed reef"><figcaption>Trawling near a seaweed reef</figcaption></figure></div></li>
+<li><span class="date">15 Dec 2026</span><h3>Classroom version</h3><p>Added a live food web, water temperature effects, teacher settings with class codes, a live graph, a season report with a quiz, and worksheets with a teacher guide.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> Classroom testing before it goes on the site.</div>
+</article>
+<article class="log" id="overfish"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Overfish</h1><span class="pill dev">In development</span><p class="meta">Unity · small third-person game for PC</p><p class="lead" style="margin-bottom:14px">Fish for a living while bringing an overfished sea back to health.</p>
+<p class="noplay">Not playable yet. This log is where progress gets posted.</p>
+<ol class="tl">
+<li><span class="date">Apr 2023</span><h3>First 3D prototype</h3><p>The idea: run a fishing business in the western Mediterranean without wrecking its food web.</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/8fb036c8-1c81-4e64-895c-f3efd57e1273/Screenshot+2023-04-25+171127.png?format=1000w" alt="April 2023"><figcaption>April 2023</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/4cf939a4-b3eb-40e4-855e-2ef103298ee4/Screenshot+2023-04-25+171220.png?format=1000w" alt="April 2023"><figcaption>April 2023</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/58a1b85e-d0a2-4b31-b15b-1f5714e57cd2/Screenshot+2023-04-25+171326.png?format=1000w" alt="April 2023"><figcaption>April 2023</figcaption></figure></div></li>
+<li><span class="date">Aug 2023</span><h3>Unity prototype and EcoHealth</h3><p>A playable prototype built around EcoHealth, a single score for how healthy the sea is. Fish too hard and catches shrink; let stocks recover and they grow.</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/aa765539-b25e-4e29-9d71-fb61e5dcd2bb/Screenshot+2023-08-23+085040.png?format=1000w" alt="August 2023"><figcaption>August 2023</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/d7670d05-ea22-486b-960a-c746ac968d7e/Screenshot+2023-08-23+133425.png?format=1000w" alt="August 2023"><figcaption>August 2023</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/8a955f00-07c7-46a0-9c67-b9b0fc6bac56/Screenshot+2023-08-23+090338.png?format=1000w" alt="August 2023"><figcaption>August 2023</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/25b057f3-8e87-4ef9-b51f-f88440fe8ce8/Screenshot+2023-08-27+071917.png?format=1000w" alt="August 2023"><figcaption>August 2023</figcaption></figure></div></li>
+<li><span class="date">14 Dec 2026</span><h3>New direction</h3><p>Now planned as a small third-person game in the spirit of Dredge, told over three generations: a grandfather who overfished, a father who has to repair the sea, and a son who finishes the story. Later you hire boats and captains, and protected zones and fishing rules become part of play.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> A new prototype of the first chapter.</div>
+</article>
+<article class="log" id="surf-kite"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Surf &amp; kite game</h1><span class="pill concept">Concept</span><p class="meta">Unreal Engine 5.9 (planned)</p><p class="lead" style="margin-bottom:14px">Stylised surfing and kitesurfing in Hawaii and Polynesia, with wave runs that play like skate runs.</p>
+<p class="noplay">Still an idea on paper. Nothing to play yet.</p>
+<ol class="tl">
+<li><span class="date">12 Dec 2026</span><h3>The idea</h3><p>A 3D surfing game with two views, one over the shoulder and one from the beach, where riding a wave feels like a skate run: build speed, link tricks, find hidden spots.</p></li>
+<li><span class="date">15 Dec 2026</span><h3>Design document</h3><p>Surfing and kitesurfing in one game, special maps and maps you can build yourself (wave size, depth, ramps), and Unreal Engine 5.9 chosen to build it.</p></li>
+<li><span class="date">15 Dec 2026</span><h3>Surfers</h3><p>Sixteen starting surfers based on surf-culture types, from the Grom to the Big-Wave Charger, each fully adjustable with sliders and a randomise button.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> Create the Unreal project and get one board riding one wave. No screenshots yet: nothing has been built.</div>
+</article>
+<article class="log" id="swimming"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">E-Fish In Sea · Dev log</span><h1>Swimming game</h1><span class="pill concept">Concept</span><p class="meta">Prototype idea</p><p class="lead" style="margin-bottom:14px">An underwater third-person game with a camera that shows where you are heading.</p>
+<p class="noplay">Still an idea on paper. Nothing to play yet.</p>
+<ol class="tl">
+<li><span class="date">13 Dec 2026</span><h3>The idea</h3><p>A camera that sits behind the swimmer and shows the direction of travel while still letting you look around. The same camera idea is being tried first in Fish Life.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> No screenshots yet: nothing has been built.</div>
+</article>
+<article class="log" id="fish-index"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">Fish Friendly Food · Dev log</span><h1>Fish Index &amp; Seafood Recipes</h1><span class="pill live">Playable now</span><p class="meta">JavaScript · Blender renders</p><p class="lead" style="margin-bottom:14px">128 species with a sustainability rating, how to recognise them, and a recipe for each.</p>
+<div class="links"><a class="pr" href="/index">Open the Fish Index</a><a href="/seafood-recipes">Seafood Recipes</a></div>
+<ol class="tl">
+<li><span class="date">12 Dec 2026</span><h3>Species explorer</h3><p>The Fish Index became a searchable explorer of 128 species, each with a rating (good choice, think first, avoid), facts for recognising it and a recipe. Species to avoid come with a swap.</p></li>
+<li><span class="date">12 Dec 2026</span><h3>151 recipes, all in 3D</h3><p>Every recipe picture was redone as a 3D render of the cooked dish in the same low-poly style as the fish, so the whole site matches.</p></li>
+</ol>
+</article>
+<article class="log" id="seasons-map"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">Fish Friendly Food · Dev log</span><h1>Seafood Seasons map</h1><span class="pill live">Playable now</span><p class="meta">JavaScript</p><p class="lead" style="margin-bottom:14px">What is best to eat near you this month, by taste and by sustainability.</p>
+<div class="links"><a class="pr" href="/index">Open</a></div>
+<ol class="tl">
+<li><span class="date">13 Dec 2026</span><h3>Seasons map</h3><p>A world map of the 128 Fish Index species: when each is at its best, when it spawns, where it migrates, and what is in season near you this month.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/seasons.jpg" alt="December near the Gulf of Maine"><figcaption>December near the Gulf of Maine</figcaption></figure></div></li>
+</ol>
+</article>
+<article class="log" id="demo-demo"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">Bricole &amp; Tradition · Dev log</span><h1>Demo Demo</h1><span class="pill dev">In development</span><p class="meta">Unreal Engine 5.7 · C++ · MetaHuman · Blender</p><p class="lead" style="margin-bottom:14px">A two-man demolition game where every wall falls by real structural physics.</p>
+<div class="links"><a class="pr" href="/#demo-demo">See screenshots</a></div>
+<p class="noplay">Not playable yet. This log is where progress gets posted.</p>
+<ol class="tl">
+<li><span class="date">Late Nov 2026</span><h3>First house</h3><p>A first house and yard modelled in Blender and brought into Unreal to knock down.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/dd-blockout.jpg" alt="The first house, before Unreal"><figcaption>The first house, before Unreal</figcaption></figure></div></li>
+<li><span class="date">Early Dec 2026</span><h3>Crew, tools and build mode</h3><p>The crew got their tools and stances, and a separate build mode arrived with its own top-down camera.</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/dd-stance.jpg" alt="Sledgehammer stance test"><figcaption>Sledgehammer stance test</figcaption></figure><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/devlog/dd-build.jpg" alt="Build mode, top-down camera"><figcaption>Build mode, top-down camera</figcaption></figure></div></li>
+<li><span class="date">Dec 2026</span><h3>Jobs and story</h3><p>The jobs took shape: a farm tutorial, a bar opening and a cabin job, with structures that hold or fall depending on what you take out.</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/5c752ad1-12b0-45e0-bafe-4a44903edfcc/demo-demo-barn-walk.jpg?format=1000w" alt="The farm"><figcaption>The farm</figcaption></figure><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/524032aa-d6b0-472c-9f46-64e0f7bfd9f7/demo-demo-g6-brawl.jpg?format=1000w" alt="The bar"><figcaption>The bar</figcaption></figure></div></li>
+<li><span class="date">13 Dec 2026</span><h3>Bug round and first packaged build</h3><p>Props now fall when their support breaks, dust is lighter, the crewmate behaves, and a first packaged Windows build runs (not released).</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/c39caed2-e3b0-4755-92ce-c50e71fd20e6/demo-demo-hero-after.jpg?format=1000w" alt="After the job"><figcaption>After the job</figcaption></figure></div></li>
+</ol>
+<div class="next"><strong>Next:</strong> Voices and lip sync for the cabin job.</div>
+</article>
+<article class="log" id="farm-guardians"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">Experiments &amp; class projects · Dev log</span><h1>Farm Guardians</h1><span class="pill proto">Prototype · redesign planned</span><p class="meta">Unity · C# · NavMesh AI</p><p class="lead" style="margin-bottom:14px">A game about using antibiotics wisely on the farm.</p>
+<p class="noplay">An early prototype. There is no public version to play.</p>
+<ol class="tl">
+<li><span class="date">Jul 2024</span><h3>Prototype 0.1</h3><p>A Unity prototype where farmer and vet &quot;guardians&quot; look after a farm, teaching antimicrobial resistance (AMR).</p><div class="figs"><figure><img loading="lazy" src="https://loicgp22.github.io/efish-aquarium/img/farm-guardians.jpg" alt="Prototype 0.1"><figcaption>Prototype 0.1</figcaption></figure></div></li>
+<li><span class="date">13 Dec 2026</span><h3>New learning goals</h3><p>Learning goals for a fuller version were drawn from two farmer-awareness films on chicken and fish farming: keep the farm clean, vaccinate on time, isolate sick animals, and use antibiotics only on a vet&#x27;s advice.</p></li>
+</ol>
+<div class="next"><strong>Next:</strong> A new design built around two neighbouring farms, one careful and one not.</div>
+</article>
+<article class="log" id="ar-viking"><a class="back" href="#all">← All dev logs</a><br><span class="eyebrow">Experiments &amp; class projects · Dev log</span><h1>AR Viking</h1><span class="pill proto">Finished class project</span><p class="meta">Unity · AR Foundation · visual scripting</p><p class="lead" style="margin-bottom:14px">A phone AR piece that stands a Viking warrior on your table.</p>
+<p class="noplay">An early prototype. There is no public version to play.</p>
+<ol class="tl">
+<li><span class="date">Apr 2024</span><h3>Class project</h3><p>Built for the Unity Learn Mobile AR pathway: point a phone at a book and a Viking appears, with buttons to switch models and read about them.</p><div class="figs"><figure><img loading="lazy" src="https://images.squarespace-cdn.com/content/v1/64a331cd8e3e8c5dc376c666/76e49f8e-7700-48c6-82e6-682fb87d6429/Screenshot+2024-04-05+at+12.34.49%E2%80%AFPM.png?format=1000w" alt="AR Viking on a phone"><figcaption>AR Viking on a phone</figcaption></figure></div></li>
+</ol>
+</article>
+</div></div>
+<script>(function(){var r=document.getElementById('dl');if(!r)return;var logs=r.querySelectorAll('.log'),idx=r.querySelector('.idx');function go(s){var h=location.hash.slice(1),f=false;for(var i=0;i<logs.length;i++){var on=logs[i].id===h;logs[i].hidden=!on;if(on)f=true}idx.hidden=f;if(s&&(f||h==='all'))r.scrollIntoView()}window.addEventListener('hashchange',function(){go(true)});go(false)})();</script>
