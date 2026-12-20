@@ -534,6 +534,7 @@ function endSeasonSolo() {
     <canvas id="bigGraph" width="1640" height="520"></canvas><div id="legend2" class="small" style="display:flex;flex-wrap:wrap;gap:4px 12px">${legendHTML().replace(/<span>/g, '<span class="mute">')}</div>
     <h3>What changed in the sea</h3><table><tr><th></th><th>Start</th><th>Lowest</th><th>Highest</th><th>End</th></tr>${popRows}</table>
     <h3>What happened</h3><ul class="ev">${evs}</ul>
+    ${predHTML()}
     <h3>Your fishing</h3><p>You landed ${sp}. Score <b>${sc.toLocaleString()}</b> <span class="mute small">(seaweed ${Math.round(eh * 100)}% × (target ${kgFmt(t)} − bycatch ${kgFmt(b)}))</span></p>
     <table><tr><th>Gear</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed lost</th></tr>${rows || '<tr><td colspan="5">No fishing this season.</td></tr>'}</table>
     <p>${lesson}</p>
@@ -613,7 +614,7 @@ const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visib
 for (const r of REEFS) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshLambertMaterial({ color: i % 2 ? '#ffffff' : '#e8403a' })); b.position.set(r.x + Math.cos(a) * (r.r + 1.5), 0.08, r.z + Math.sin(a) * (r.r + 1.5)); closedMarks.add(b); }
 
 // ---------------- setup screen
-function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
+function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
 function setupUI() {
   const opt = (id, get, set) => { const el = $(id); const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', get(b.dataset.v))); el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); sync(); }); sync(); return sync; };
   $('sCode').value = CFG.code;
@@ -628,7 +629,7 @@ function setupUI() {
   const T = $('sT'); T.value = CFG.temp; $('sTv').textContent = CFG.temp; T.oninput = () => { CFG.temp = +T.value; $('sTv').textContent = CFG.temp; };
   const P = { gear: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false }, web: { temp: 19, warm: 0, heat: false, gear: ['trawl'], quota: 0, closed: false },
     warm: { temp: 20, warm: 4, heat: true, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false }, rules: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 600, closed: true } };
-  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { Object.assign(CFG, JSON.parse(JSON.stringify(P[b.dataset.p]))); CFG.preset = b.dataset.p; T.value = CFG.temp; $('sTv').textContent = CFG.temp; syncs.forEach(f => f()); document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); });
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { Object.assign(CFG, JSON.parse(JSON.stringify(P[b.dataset.p]))); CFG.preset = b.dataset.p; predMount($('sPredBox')); T.value = CFG.temp; $('sTv').textContent = CFG.temp; syncs.forEach(f => f()); document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); });
   if (CFG.preset) document.querySelector(`[data-p="${CFG.preset}"]`)?.classList.add('on');
   if (Q.has('temp') || Q.has('gear') || CFG.preset) $('teacher').open = true;
   $('bLink').onclick = () => { CFG.code = $('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || CFG.code; const l = classLink(); navigator.clipboard?.writeText(l).then(() => $('linkMsg').textContent = 'Copied! Share it with the class.', () => $('linkMsg').textContent = l); };
@@ -638,7 +639,7 @@ function setupUI() {
   const modeSync = opt('sMode', v => v === SEL.mode, v => { SEL.mode = v; $('sPlayersRow').hidden = v !== 'shared'; $('sNameRow').hidden = v !== 'join'; $('bStart').textContent = lab[v]; $('sLen').closest && ($('sLen').previousElementSibling.hidden = $('sLen').hidden = $('teacher').hidden = v === 'join'); });
   opt('sPlayers', v => +v === SEL.players, v => SEL.players = +v);
   $('sPlayersRow').hidden = SEL.mode !== 'shared'; $('sNameRow').hidden = SEL.mode !== 'join'; $('bStart').textContent = lab[SEL.mode];
-  $('sName').value = MYNAME;
+  $('sName').value = MYNAME; predMount($('sPredBox'));
   $('bStart').onclick = () => {
     const code = $('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || CFG.code;
     if (SEL.mode === 'join') { if (!$('sName').value.trim()) { $('sName').focus(); $('sName').placeholder = 'Type your name'; return; } const u = new URL(location.href.split('?')[0]); u.searchParams.set('mode', 'join'); u.searchParams.set('code', code); u.searchParams.set('name', $('sName').value.trim()); if (NET === 'bc') u.searchParams.set('net', 'bc'); location.href = u.toString(); return; }
@@ -693,6 +694,41 @@ function frame() {
 }
 
 
+
+// ---------------- "Before you sail": a prediction tied to the experiment, checked in the report (LM-GM: hypothesis → reflect)
+const PQ = {
+  gear: { q: 'Which gear will have the biggest share of bycatch?', o: [['trawl', 'The trawl'], ['gillnet', 'The gillnet'], ['troll', 'Trolling lines']] },
+  web: { q: 'If lots of mackerel are fished out, what will happen to the mahi mahi?', o: [['down', 'They go down'], ['up', 'They go up'], ['same', 'They stay about the same']] },
+  warm: { q: 'As the water warms by 4 °C, what will the mackerel in our area do?', o: [['away', 'Move away to cooler water'], ['more', 'Grow in number'], ['stay', 'Stay the same']] },
+  rules: { q: 'With a quota and closed reefs, will the seaweed stay above 80%?', o: [['yes', 'Yes, it stays healthy'], ['no', 'No, it still gets torn up']] },
+};
+const predKey = () => CFG.preset && PQ[CFG.preset] ? CFG.preset : 'gear';
+const PRED = { v: null };
+const predStore = () => 'trawlerPred-' + CFG.code + '-' + predKey();
+function predLoad() { try { PRED.v = localStorage.getItem(predStore()); } catch (e) { } }
+function predMount(el) {
+  if (!el) return; predLoad(); const P = PQ[predKey()];
+  el.innerHTML = `<label>Before you sail: predict <span class="hint">You'll check it in your season report.</span></label><p style="margin:2px 0 6px">${P.q}</p><div class="opts">${P.o.map(([v, t]) => `<button type="button" data-pv="${v}" class="${PRED.v === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { PRED.v = b.dataset.pv; try { localStorage.setItem(predStore(), PRED.v); } catch (e) { } el.querySelectorAll('[data-pv]').forEach(x => x.classList.toggle('on', x === b)); });
+}
+function predOutcome() {
+  const k = predKey(), P = PQ[k], s0 = E.s0, end = E.hist[E.hist.length - 1]; if (!s0 || !end) return null;
+  let got = null, why = '';
+  if (k === 'gear') {
+    const used = Object.entries(S.byGear).filter(([, v]) => v.target + v.bycatch > 0);
+    if (used.length < 2) { why = used.length ? `You only fished with the ${GEAR[used[0][0]].name.toLowerCase()} this season, so you can't compare yet. Play again with another gear (same class code) to test your prediction.` : 'You didn\'t land any fish, so there is nothing to compare yet.'; }
+    else { const w = used.map(([g, v]) => [g, v.bycatch / (v.target + v.bycatch)]).sort((a, b) => b[1] - a[1])[0]; got = w[0]; why = `${GEAR[got].name} had the biggest bycatch share: ${Math.round(w[1] * 100)}% of what it caught.`; }
+  } else if (k === 'web') { const r = end.mahi / Math.max(1, s0.mahi); got = r < 0.9 ? 'down' : r > 1.1 ? 'up' : 'same'; why = `Mahi mahi went from ${s0.mahi} to ${end.mahi}${end.here < s0.here ? `, while mackerel here went from ${s0.here} to ${end.here}` : ''}.`; }
+  else if (k === 'warm') { const left = end.mackerel - end.here; got = (left >= 5 || end.here < s0.here * 0.7) ? 'away' : end.mackerel > s0.mackerel * 1.1 ? 'more' : 'stay'; why = `The water reached ${E.maxT.toFixed(1)} °C. Mackerel in our area: ${s0.here} → ${end.here}; mackerel in total (including those that moved away): ${s0.mackerel} → ${end.mackerel}.`; }
+  else if (k === 'rules') { got = end.weed >= 0.8 ? 'yes' : 'no'; why = `Seaweed ended at ${Math.round(end.weed * 100)}%.`; }
+  const lab = v => (P.o.find(o => o[0] === v) || [, '—'])[1];
+  return { q: P.q, mine: PRED.v ? lab(PRED.v) : null, real: got ? lab(got) : null, right: !!(PRED.v && got && PRED.v === got), why };
+}
+function predHTML() {
+  const o = predOutcome(); if (!o) return '';
+  const verdict = !o.mine ? '<b>You didn\'t make a prediction this time.</b>' : !o.real ? '' : o.right ? '<b style="color:var(--ok)">Your prediction was right.</b>' : '<b style="color:var(--bad)">The sea did something different from your prediction.</b>';
+  return `<h3>Your prediction</h3><div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><p style="margin:0 0 4px"><b>${o.q}</b></p><p style="margin:0">You predicted: <b>${o.mine || '—'}</b>${o.real ? ` · What happened: <b>${o.real}</b>` : ''}</p><p style="margin:4px 0 0">${verdict} ${o.why}</p><p class="mute small" style="margin:6px 0 0">Explain why, using one number from the graph or the tables. If you were wrong, what did the model do that you didn't expect?</p></div>`;
+}
 // ======================================================================
 // Players, shared-screen pads, class view and the class network
 // ======================================================================
@@ -777,7 +813,11 @@ function endClass() {
     for (const [g, v] of Object.entries(p.st.byGear)) { const a = AGG.st.byGear[g] || (AGG.st.byGear[g] = { target: 0, bycatch: 0, sets: 0, weedLost: 0 }); for (const k in v) a[k] += v[k]; }
   }
   rows.sort((x, y) => y.sc - x.sc);
-  const boats = `<h3>Every boat</h3><table><tr><th>Boat</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed torn up</th><th>Score</th></tr>${rows.map(r => `<tr><td><span class="dot" style="background:${r.p.color}"></span> ${r.p.name}</td><td>${kgFmt(r.t)}</td><td>${kgFmt(r.b)}</td><td>${r.t + r.b ? Math.round(r.b / (r.t + r.b) * 100) : 0}%</td><td>${Math.round(r.weed / WEEDS.length * 100)}%</td><td>${r.sc.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="6">No boats this season.</td></tr>'}</table>
+  const s0 = E.s0, en = E.hist[E.hist.length - 1];
+  const checks = s0 && en ? [[en.weed >= 0.7, 'Seaweed stayed above 70%', Math.round(en.weed * 100) + '%'], [en.mahi >= s0.mahi * 0.7, 'Mahi mahi kept at least 70% of their start', s0.mahi + ' → ' + en.mahi], [en.mackerel >= s0.mackerel * 0.6, 'Mackerel (in total) kept at least 60%', s0.mackerel + ' → ' + en.mackerel], [en.angel >= s0.angel * 0.7, 'Angelfish kept at least 70%', s0.angel + ' → ' + en.angel]] : [];
+  const ok = checks.filter(c => c[0]).length;
+  const goal = checks.length ? `<h3>Did the class keep the sea healthy?</h3><p><b style="color:${ok === checks.length ? 'var(--ok)' : 'var(--bad)'}">${ok === checks.length ? 'Yes: the whole class kept the sea healthy.' : ok + ' of ' + checks.length + ' checks passed.'}</b> Every boat shares one sea, so the class passes or fails together.</p><ul class="ev">${checks.map(c => `<li>${c[0] ? '✔' : '✘'} ${c[1]} <span class="mute">(${c[2]})</span></li>`).join('')}</ul><p class="mute small">Next season, hold a fishing council: agree on rules (a quota, closed reefs, only some gear) and see if they help.</p>` : '';
+  const boats = goal + `<h3>Every boat</h3><table><tr><th>Boat</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed torn up</th><th>Score</th></tr>${rows.map(r => `<tr><td><span class="dot" style="background:${r.p.color}"></span> ${r.p.name}</td><td>${kgFmt(r.t)}</td><td>${kgFmt(r.b)}</td><td>${r.t + r.b ? Math.round(r.b / (r.t + r.b) * 100) : 0}%</td><td>${Math.round(r.weed / WEEDS.length * 100)}%</td><td>${r.sc.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="6">No boats this season.</td></tr>'}</table>
     <p class="mute small">Everyone fished the same sea, so every boat's catch changed it for the others. Who caught the most with the least bycatch? Did anyone strip the reefs for everyone?</p>`;
   use(AGG); ACTOR = null;
   const realMulti = true;
@@ -804,7 +844,7 @@ async function hostLobby() {
   $('lobby').hidden = false; $('lCode').textContent = CFG.code;
   const link = new URL(location.href.split('?')[0]); link.searchParams.set('mode', 'join'); link.searchParams.set('code', CFG.code); if (NET === 'bc') link.searchParams.set('net', 'bc');
   $('lLink').textContent = link.toString().replace(/^https?:\/\//, ''); $('lLink').href = link.toString();
-  $('lSettings').textContent = settingsText();
+  $('lSettings').textContent = settingsText(); predMount($('lPred'));
   $('lStart').onclick = () => { if (!PLAYERS.length && !confirmNoBoats()) return; startSeason(CFG.len); };
   const onConn = c => {
     c.on('data', d => hostData(c, d));
@@ -890,13 +930,14 @@ function joinData(d) {
     Object.assign(CFG, d.cfg); JOIN.idx = d.idx; syncRoster(d.roster); use(PLAYERS[JOIN.idx]); applyMirror(d);
     closedMarks.visible = CFG.closed; document.querySelectorAll('[data-gear]').forEach(b => b.hidden = !CFG.gear.includes(b.dataset.gear));
     for (const id of ['bEvents', 'bSpeed', 'bPause', 'bWait']) $(id).hidden = true;
+    predMount($('jPred'));
     if (d.running) joinStart(d.len); else $('joinMsg').innerHTML = `You're in as <b style="color:${CUR.color}">${CUR.name}</b>. Waiting for your teacher to start the season…`;
   } else if (d.t === 'roster') syncRoster(d.roster);
   else if (d.t === 'start') { if (d.cfg) Object.assign(CFG, d.cfg); closedMarks.visible = CFG.closed; joinStart(d.len); }
   else if (d.t === 'snap') { JOIN.snap = d; applyMirror(d); }
   else if (d.t === 'toast') toast(d.m); else if (d.t === 'feed') feed(d.m, d.c); else if (d.t === 'banner') banner(d.h, d.m);
   else if (d.t === 'pause') { S.paused = d.v; $('pause').hidden = !d.v; $('pause').querySelector('h2').textContent = 'Your teacher paused the game'; $('bResume').hidden = true; }
-  else if (d.t === 'end') { if (CUR) Object.assign(CUR.st, d.st); applyMirror(d); JOIN.classRows = d.classRows; S.running = false; endSeason(); }
+  else if (d.t === 'end') { if (CUR) Object.assign(CUR.st, d.st); applyMirror(d); predLoad(); JOIN.classRows = d.classRows; S.running = false; endSeason(); }
 }
 function joinStart(len) {
   if (JOIN.idx < 0) return;

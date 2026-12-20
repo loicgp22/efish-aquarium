@@ -42,9 +42,9 @@ ol li,ul li{margin:4px 0}
 <body>
 <header><div class="wrap">
   <h1>Trawler lab</h1>
-  <p>Worksheets, a quiz and a teacher guide for <b>Trawler</b>, the E-Fish In Sea fishing game with a live food web and water temperature. Grades about 4–9, with harder questions marked ★ for high school.</p>
+  <p>Worksheets, a quiz and a teacher guide for <b>Trawler</b>, the E-Fish In Sea fishing game with a live food web and water temperature. Ages about 10–14 (grades 5–9), with harder questions marked ★ for high school. Works for one player, 2–4 boats on one screen, or a whole class sharing one sea.</p>
   <nav>
-    <a href="trawler.html">Play Trawler</a><a href="#guide">Teacher guide</a><a href="#lab1">Lab 1 · Gear</a><a href="#lab2">Lab 2 · Food web</a><a href="#lab3">Lab 3 · Warming</a><a href="#lab4">Lab 4 · Rules</a><a href="#graph">Graph practice</a><a href="#quiz">Quiz</a><a href="#key">Answer key</a><a href="#activities">Class activities</a>
+    <a href="trawler.html">Play Trawler</a><a href="#guide">Teacher guide</a><a href="#lab1">Lab 1 · Gear</a><a href="#lab2">Lab 2 · Food web</a><a href="#lab3">Lab 3 · Warming</a><a href="#lab4">Lab 4 · Rules</a><a href="#lab5">Lab 5 · One sea</a><a href="#graph">Graph practice</a><a href="#quiz">Quiz</a><a href="#key">Answer key</a><a href="#activities">Class activities</a>
     <button class="btn" onclick="print()">Print everything</button>
   </nav>
 </div></header>
@@ -64,18 +64,35 @@ ol li,ul li{margin:4px 0}
     <li>Describe three effects of warmer water: species moving, less oxygen, jellyfish blooms.</li>
     <li>Use evidence from graphs and tables to argue for a fishing rule (claim, evidence, reasoning).</li>
   </ul>
+  <ul>
+    <li>Class mode: explain why boats sharing one sea need shared rules, and agree on rules that keep it healthy.</li>
+  </ul>
   <p class="mute">NGSS links: MS-LS2-1, MS-LS2-2, MS-LS2-4, MS-LS2-5, MS-ESS3-3; high school HS-LS2-6, HS-LS2-7.</p>
+
+  <h3>How the game teaches</h3>
+  <p class="mute" style="margin-top:0">Each way students learn is matched to something they do in the game, following the Learning Mechanics–Game Mechanics model (LM-GM, Arnab et al. 2015) and its link to motivation through self-determination theory (Proulx, Romero &amp; Arnab, 2017).</p>
+  <table>
+    <tr><th>Students learn by…</th><th>…doing this in Trawler</th><th>Bloom level</th></tr>
+    <tr><td>Making a hypothesis</td><td>The “Before you sail” prediction, checked in the season report</td><td>Apply</td></tr>
+    <tr><td>Experimenting</td><td>Experiments and teacher settings; the same class code gives the same sea, so one change at a time is a fair test</td><td>Apply / Analyse</td></tr>
+    <tr><td>Observing a model</td><td>Sonar rings (target and bycatch), the live graph, water and oxygen gauges, cause-and-effect pop-ups</td><td>Understand</td></tr>
+    <tr><td>Analysing data</td><td>The season report: graph, tables, catch by gear, CSV download</td><td>Analyse</td></tr>
+    <tr><td>Reflecting and discussing</td><td>The prediction check, the report's lesson, the worksheets and the fishing council</td><td>Evaluate</td></tr>
+    <tr><td>Being assessed</td><td>A 5-question quiz built from each student's own season, and the printable quiz</td><td>Remember → Analyse</td></tr>
+    <tr><td>Collaborating and taking responsibility</td><td>Class mode: one shared sea, the class sea-health check, rules agreed by the council</td><td>Evaluate / Create</td></tr>
+  </table>
 
   <h3>Before class (5 minutes)</h3>
   <ol>
     <li>Open Trawler, type a <b>class code</b> (any word, like <i>ROOM12</i>) and open <b>Teacher settings and experiments</b>.</li>
+    <li>Choose <b>Who's playing</b>: one player per device, <b>2–4 boats on one screen</b> (a smartboard or touch table), or <b>Whole class</b> (your screen shows the sea; students join with the code on their own devices).</li>
     <li>Pick an experiment, change anything you like, then press <b>Copy class link</b> and share it. Everyone who opens the link gets the same sea and the same settings, so results compare fairly.</li>
   </ol>
   <div class="setup"><b>Ready-made links</b> (12-day season; change the code in the address to start a fresh sea):<br>
-    <a href="trawler.html?code=GEAR1&temp=19&warm=0&gear=trawl,gillnet,troll&len=12">Lab 1 · Gear test</a> ·
-    <a href="trawler.html?code=WEB1&temp=19&warm=0&gear=trawl&len=12">Lab 2 · Food web (trawl only)</a> ·
-    <a href="trawler.html?code=WARM1&temp=20&warm=4&heat=1&gear=trawl,gillnet,troll&len=12">Lab 3 · Warming sea</a> ·
-    <a href="trawler.html?code=RULES1&temp=19&warm=0&gear=trawl,gillnet,troll&quota=600&closed=1&len=12">Lab 4 · Quota + closed reefs</a></div>
+    <a href="trawler.html?code=GEAR1&preset=gear&temp=19&warm=0&gear=trawl,gillnet,troll&len=12">Lab 1 · Gear test</a> ·
+    <a href="trawler.html?code=WEB1&preset=web&temp=19&warm=0&gear=trawl&len=12">Lab 2 · Food web (trawl only)</a> ·
+    <a href="trawler.html?code=WARM1&preset=warm&temp=20&warm=4&heat=1&gear=trawl,gillnet,troll&len=12">Lab 3 · Warming sea</a> ·
+    <a href="trawler.html?code=RULES1&preset=rules&temp=19&warm=0&gear=trawl,gillnet,troll&quota=600&closed=1&len=12">Lab 4 · Quota + closed reefs</a></div>
 
   <h3>One class period (about 45 minutes)</h3>
   <table>
@@ -190,6 +207,26 @@ ol li,ul li{margin:4px 0}
   <p>★ Who wins and who loses under your rule? Think about fishers, buyers and the sea.</p><div class="lines"><div></div><div></div></div>
 </section>
 
+<!-- ======================================================= LAB 5 -->
+<section class="page" id="lab5">
+  <div class="kicker">Lab 5 · One sea, many boats (class mode)</div>
+  <h2>Can we share one sea?</h2>
+  <div class="name"><span>Name</span><span>Boat name</span><span>Date</span></div>
+  <div class="setup"><b>Setup:</b> The teacher opens Trawler on the big screen and chooses <b>Whole class: teacher screen</b> (or <b>2–4 boats, one screen</b> on a smartboard). Students join with the class code. Play <b>season 1 with no rules</b>. Then hold the fishing council, set the rules in Teacher settings, and play <b>season 2 with the class's rules</b>, same class code.</div>
+  <h3>1. Predict</h3>
+  <p>Everyone fishes the same sea. If every boat tries to catch as much as it can, what will the sea look like at the end? Will the class pass the sea-health check?</p>
+  <div class="lines"><div></div><div></div></div>
+  <h3>2. Record (from the class report)</h3>
+  <table><tr><th></th><th>My boat: target (kg)</th><th>My boat: bycatch (kg)</th><th>Class: seaweed at end</th><th>Class: mahi at end</th><th>Sea-health checks passed</th></tr>
+    <tr><td>Season 1 (no rules)</td><td class="blank"></td><td></td><td></td><td></td><td>___ of 4</td></tr><tr><td>Season 2 (our rules)</td><td class="blank"></td><td></td><td></td><td></td><td>___ of 4</td></tr></table>
+  <h3>3. Fishing council (between the seasons)</h3>
+  <p>Our class agreed on these rules (circle): quota · closed reefs · only some gear · other: ____________</p>
+  <p>Why we chose them (use one number from season 1):</p><div class="lines"><div></div><div></div></div>
+  <h3>4. Explain</h3>
+  <p>Did the rules make the sea healthier? Did they make your own catch smaller? Use numbers from both seasons.</p><div class="lines"><div></div><div></div><div></div></div>
+  <p>★ When many people share one resource and each takes as much as they can, the resource can collapse even if no single person meant it to. This is called the <i>tragedy of the commons</i>. Where did you see it in season 1? What real fisheries have this problem?</p><div class="lines"><div></div><div></div><div></div></div>
+</section>
+
 <!-- ======================================================= GRAPH PRACTICE -->
 <section class="page" id="graph">
   <div class="kicker">Graph and data practice</div>
@@ -251,6 +288,7 @@ ol li,ul li{margin:4px 0}
     <li><b>Lab 2:</b> arrows: plankton → mackerel; plankton → jellyfish; mackerel → mahi; mackerel → sharks; mahi → sharks; seaweed → angelfish (habitat). After mackerel fall, mahi (and later sharks) fall; plankton rises at first, then jellyfish increase.</li>
     <li><b>Lab 3:</b> as the water warms, oxygen drops; above about 21 °C "mackerel here" falls while "mackerel (all)" holds, because they moved to cooler water; during the heat wave low oxygen kills some fish; jellyfish increase.</li>
     <li><b>Lab 4:</b> closed reefs protect seaweed and angelfish; the quota limits how many target fish are taken, so mackerel and their predators stay higher. Accept any rule backed by data.</li>
+    <li><b>Lab 5:</b> with no rules, many trawling boats usually strip the reefs and fish down the mackerel, so the class fails some sea-health checks even though each boat only took “its share”. Rules agreed by the council (closed reefs, a quota, or fewer trawls) usually pass more checks, often with a smaller catch per boat. Look for students linking their own boat's choices to the whole class's result.</li>
   </ul>
 </section>
 
