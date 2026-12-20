@@ -23,7 +23,7 @@ const CFG = {
   temp: clampN(+(Q.get('temp') ?? 19), 14, 28), warm: clampN(+(Q.get('warm') ?? 0), -2, 6),
   gear: (Q.get('gear') || 'trawl,gillnet,troll').split(',').filter(g => ['trawl', 'gillnet', 'troll'].includes(g)),
   quota: clampN(+(Q.get('quota') || 0), 0, 5000), closed: Q.get('closed') === '1', heat: Q.get('heat') === '1',
-  len: [12, 24].includes(+Q.get('len')) ? +Q.get('len') : 12, preset: Q.get('preset') || '', go: Q.get('go') === '1',
+  len: [12, 24].includes(+Q.get('len')) ? +Q.get('len') : 12, enf: Q.has('enf') ? clampN(+Q.get('enf'), 0, 3) : 2, preset: Q.get('preset') || '', go: Q.get('go') === '1',
 };
 if (!CFG.gear.length) CFG.gear = ['trawl', 'gillnet', 'troll'];
 function clampN(x, a, b) { return isNaN(x) ? a : Math.max(a, Math.min(b, x)); }
@@ -187,7 +187,7 @@ function gillnetMesh(len) {
 let NETID = 1;
 function setGillnet() {
   if (GILLNETS.filter(g => !g.hauled).length >= 2) return toast('You can only have 2 gillnets in the water. Haul one first.');
-  if (inClosed(B.pos.x, B.pos.z)) return toast('Closed area: you can\'t set a net over the reefs.');
+  if (inClosed(B.pos.x, B.pos.z)) { if (!CFG.enf) return toast('Closed area: you can\'t set a net over the reefs.'); toast('This is a closed area. Setting a net here is against the rules: if the patrol sees it, you\'ll be in trouble.'); }
   const len = 10, dir = new THREE.Vector3(Math.cos(B.heading), 0, -Math.sin(B.heading)); // across the boat's path
   const g = gillnetMesh(len);
   g.position.copy(B.pos).addScaledVector(new THREE.Vector3(Math.sin(B.heading), 0, Math.cos(B.heading)), -4); g.position.y = 0;
@@ -220,8 +220,8 @@ function removeFish(f) { f.caught = true; scene.remove(f.holder); scene.remove(f
 // ---------------- game state
 const S = { running: false, day: 1, t: 0, len: SEASONS.short, gear: 'trawl', active: false, hold: [], holdKg: 0, holdCap: 900, trawlKg: 0, totals: {}, byGear: {}, damage: 0, paused: false, speedUp: 1 };
 // fishing state that belongs to each boat; S.gear, S.hold … read and write the current boat (CUR)
-const PKEYS = ['gear', 'active', 'hold', 'holdKg', 'trawlKg', 'totals', 'byGear', 'damage', 'clog', 'quotaHit'];
-const newSt = () => ({ gear: 'trawl', active: false, hold: [], holdKg: 0, trawlKg: 0, totals: {}, byGear: {}, damage: 0, clog: 0, quotaHit: false });
+const PKEYS = ['gear', 'active', 'hold', 'holdKg', 'trawlKg', 'totals', 'byGear', 'damage', 'clog', 'quotaHit', 'offences', 'fines', 'seized', 'rep', 'roleActs', 'banUntil', 'fed', 'overKg'];
+const newSt = () => ({ gear: 'trawl', active: false, hold: [], holdKg: 0, trawlKg: 0, totals: {}, byGear: {}, damage: 0, clog: 0, quotaHit: false, offences: 0, fines: 0, seized: 0, rep: 1, roleActs: 0, banUntil: 0, fed: 0, overKg: 0 });
 const PLAYERS = []; let CUR = null, ACTOR = null;
 for (const k of PKEYS) { delete S[k]; Object.defineProperty(S, k, { get() { return CUR.st[k]; }, set(v) { CUR.st[k] = v; }, enumerable: true }); }
 function use(p) { CUR = p; B = p.B; boat = p.boat; trawlNet = p.trawlNet; trollLines = p.trollLines; GILLNETS = p.GILLNETS; }
@@ -231,12 +231,17 @@ function addPlayer(name, color, opt = {}) {
   const p = { i, name, color, boat: bt, trawlNet: g.trawlNet, trollLines: g.trollLines, GILLNETS: [], B: { pos, heading: Math.PI / 2, speed: 0, target: null }, st: newSt(), ctl: { turn: 0, thr: 0, joy: null }, conn: opt.conn || null, ghost: !!opt.ghost };
   bt.position.copy(pos); bt.rotation.y = Math.PI / 2;
   if (opt.ghost) { bt.visible = false; return p; }
-  PLAYERS.push(p); if (MULTI || MODE === 'join') addLabel(p); return p;
+  p.baseColor = color; PLAYERS.push(p); if (MULTI || MODE === 'join') addLabel(p); return p;
+}
+function setRole(p, role) {
+  role = ROLES[role] ? role : 'fisher'; p.role = role; const col = role === 'fisher' ? p.baseColor || p.color : ROLES[role].col; p.color = col;
+  const hull = p.boat.children[0]; if (hull) hull.material.color.set(col);
+  if (p.label) { p.label.style.borderColor = col; p.label.innerHTML = `<i style="background:${col}"></i>${role === 'fisher' ? '' : (role === 'patrol' ? 'Patrol' : role === 'ngo' ? 'Guardians' : 'Science') + ' · '}${p.name}`; }
 }
 function stats(g) { return S.byGear[g] || (S.byGear[g] = { target: 0, bycatch: 0, sets: 0, weedLost: 0 }); }
 const kgFmt = k => k >= 1000 ? (k / 1000).toFixed(1) + ' t' : k < 10 && k > 0 ? k.toFixed(1) + ' kg' : Math.round(k) + ' kg';
 function totals() { let t = 0, b = 0; for (const [k, v] of Object.entries(S.totals)) (SPECIES[k].target ? (t += v.kg) : (b += v.kg)); return { t, b }; }
-function score() { const { t, b } = totals(); return Math.round(envHealth() * (t - b)); }
+function score() { const { t, b } = totals(); return Math.round(envHealth() * (t - b) * (S.rep || 1) - (S.fines || 0)); }
 
 function quotaLeft() { if (!CFG.quota) return Infinity; let t = 0; for (const c of S.hold) if (SPECIES[c.kind].target) t += c.kg; for (const [k, v] of Object.entries(S.totals)) if (SPECIES[k].target) t += v.kg; return CFG.quota - t; }
 function addCatch(f, gear) {
@@ -247,12 +252,14 @@ function addCatch(f, gear) {
   const g = stats(gear); if (f.sp.target) g.target += f.kg; else g.bycatch += f.kg;
   feed((f.sp.target ? '+ ' : 'Bycatch: ') + f.sp.name + ' ' + kgFmt(f.kg), f.sp.target ? 'ok' : 'bad');
   if (S.holdKg > S.holdCap) { toast('The hold is full! Go back to the dock to unload.'); }
-  if (f.sp.target && quotaLeft() <= 0 && !S.quotaHit) { S.quotaHit = true; S.active = false; renderPanel(); banner('Quota reached', 'You have caught your ' + kgFmt(CFG.quota) + ' of target fish. Fishing is over for this season: head back and unload.'); }
+  if (f.sp.target && quotaLeft() < 0 && S.quotaHit) S.overKg += f.kg;
+  if (f.sp.target && quotaLeft() <= 0 && !S.quotaHit) { S.quotaHit = true; if (!CFG.enf) { S.active = false; renderPanel(); banner('Quota reached', 'You have caught your ' + kgFmt(CFG.quota) + ' of target fish. Fishing is over for this season: head back and unload.'); } else banner('Quota reached', 'You have caught your ' + kgFmt(CFG.quota) + ' of target fish. Any more is over the quota and against the rules. The patrol can inspect your hold.'); }
 }
 
 // ---------------- update
 function updateBoat(dt) {
   let { turn, thr } = ctlInput(CUR);
+  if (S.banUntil && dayF() < S.banUntil) { turn = 0; thr = 0; B.target = null; S.active = false; }
   if (turn || thr) B.target = null;
   if (B.target) { // click / tap to move
     const dx = B.target.x - B.pos.x, dz = B.target.z - B.pos.z, d = Math.hypot(dx, dz);
@@ -294,8 +301,9 @@ function ctlInput(p) {
 }
 const inClosed = (x, z) => CFG.closed && REEFS.some(r => Math.hypot(x - r.x, z - r.z) < r.r + 1.5);
 function updateGear(dt, fw) {
+  if (CUR.role && CUR.role !== 'fisher') { S.active = false; return; }
   if (!S.active) return;
-  if (S.gear === 'trawl' && inClosed(trawlNet.position.x, trawlNet.position.z)) { S.active = false; renderPanel(); toast('Closed area: no fishing over the reefs. The trawl is up.'); return; }
+  if (S.gear === 'trawl' && inClosed(trawlNet.position.x, trawlNet.position.z)) { if (!CFG.enf) { S.active = false; renderPanel(); toast('Closed area: no fishing over the reefs. The trawl is up.'); return; } if (!CUR.warnedClosed || performance.now() - CUR.warnedClosed > 20000) { CUR.warnedClosed = performance.now(); toast('You are trawling in a closed area. That breaks the rules: watch out for the patrol.'); } }
   if (S.gear === 'trawl') {
     const c = trawlNet.position, right = new THREE.Vector3(fw.z, 0, -fw.x);
     for (const f of FISH) { if (f.caught) continue; const d = f.holder.position.clone().sub(c); if (Math.abs(d.dot(fw)) < 3.5 && Math.abs(d.dot(right)) < 3.2) { addCatch(f, 'trawl'); S.trawlKg += f.kg; } }
@@ -303,7 +311,7 @@ function updateGear(dt, fw) {
   } else if (S.gear === 'troll' && Math.abs(B.speed) > 2.5) {
     for (const s of [-1, 1]) {
       const lure = B.pos.clone().addScaledVector(fw, -9).add(new THREE.Vector3(fw.z, 0, -fw.x).multiplyScalar(s * 3));
-      if (inClosed(lure.x, lure.z)) continue;
+      if (inClosed(lure.x, lure.z) && !CFG.enf) continue;
       for (const f of FISH) { if (f.caught) continue; const d = Math.hypot(f.holder.position.x - lure.x, f.holder.position.z - lure.z); if (d < 4) {
         const p = { mahi: 0.9, mackerel: 0.25, shark: 0.05, angel: 0, jelly: 0 }[f.kind] * dt; if (rnd() < p) addCatch(f, 'troll');
       } }
@@ -366,7 +374,7 @@ function newDay() {
   if (E.shiftDays > 0 && --E.shiftDays === 0) { E.shift = 0; banner('Back to normal', 'The water temperature is settling back.'); }
   if (CFG.heat && !E.heatDone && S.day + 1 === Math.ceil(S.len / 2)) heatWave();
   S.day++;
-  ecoDay(); record();
+  ecoDay(); villageDay(); npcDay(); record();
   if (S.day > S.len) return endSeason();
   feed('Day ' + S.day + ' of ' + S.len + ' · ' + temp().toFixed(1) + ' °C', 'info');
 }
@@ -452,8 +460,11 @@ function atDock() { return B.pos.distanceTo(DOCK) < 9; }
 function unload() {
   if (!S.hold.length) return toast('Nothing to unload.');
   for (const c of S.hold) { const t = S.totals[c.kind] || (S.totals[c.kind] = { n: 0, kg: 0 }); t.n++; t.kg += c.kg; }
+  let tk = 0, bk = 0; for (const c of S.hold) (SPECIES[c.kind].target ? (tk += c.kg) : (bk += c.kg));
   const kg = S.holdKg; S.hold = []; S.holdKg = 0; S.trawlKg = 0; S.clog = 0;
-  toast('Unloaded ' + kgFmt(kg) + '.');
+  VIL.landed += tk; S.fed += tk;
+  if (tk > 20 && bk / (tk + bk) < 0.1 && (S.rep || 1) < 1.3) { S.rep = Math.min(1.3, (S.rep || 1) + 0.05); toast('Unloaded ' + kgFmt(kg) + '. Low bycatch: the market buys it with an eco-label, and your reputation goes up.'); }
+  else toast('Unloaded ' + kgFmt(kg) + ' (' + kgFmt(tk) + ' for the village).');
 }
 function switchGear(g) {
   if (!CFG.gear.includes(g)) return toast('Your teacher has not allowed that gear this season.');
@@ -475,7 +486,9 @@ canvas.addEventListener('pointerdown', e => {
 const marker = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 24), new THREE.MeshBasicMaterial({ color: '#ffd866', depthTest: false })); marker.rotation.x = -Math.PI / 2; marker.renderOrder = 11; marker.visible = false; scene.add(marker);
 
 function mainAction() {
-  if (S.quotaHit) return toast('Quota reached: no more fishing this season.');
+  if (CUR.role && CUR.role !== 'fisher') return roleAction(CUR);
+  if (S.banUntil && dayF() < S.banUntil) return toast('You are banned from fishing until tomorrow.');
+  if (S.quotaHit && !CFG.enf) return toast('Quota reached: no more fishing this season.');
   if (S.gear === 'gillnet') return setGillnet();
   S.active = !S.active;
   if (S.active) stats(S.gear).sets++;
@@ -485,6 +498,7 @@ function mainAction() {
 function renderPanel() {
   if (MULTI) return;
   const g = S.gear, dock = atDock();
+  if (CUR.role && CUR.role !== 'fisher') { $('gearName').textContent = ROLES[CUR.role].name; $('bMain').textContent = ROLES[CUR.role].act; $('bHaul').hidden = true; $('dock').hidden = true; return; }
   $('gearName').textContent = GEAR[g].name;
   $('bMain').textContent = g === 'trawl' ? (S.active ? 'Haul up trawl' : 'Lower trawl') : g === 'troll' ? (S.active ? 'Reel in lines' : 'Lines out') : 'Set gillnet';
   $('bHaul').hidden = g !== 'gillnet';
@@ -498,7 +512,7 @@ function hud() {
   $('hDayBar').style.width = Math.round(S.t / DAY * 100) + '%';
   $('hEnv').textContent = Math.round(eh * 100) + '%'; $('hEnvBar').style.width = Math.round(eh * 100) + '%'; $('hEnvBar').className = eh < 0.5 ? 'low' : '';
   $('hHold').textContent = kgFmt(S.holdKg) + ' / ' + kgFmt(S.holdCap); $('hHoldBar').style.width = Math.min(100, S.holdKg / S.holdCap * 100) + '%';
-  $('hScore').textContent = score().toLocaleString();
+  $('hScore').textContent = score().toLocaleString(); $('hVil').textContent = vilText(); if (CUR.role && CUR.role !== 'fisher') $('hScore').textContent = CUR.st.roleActs + (CUR.role === 'patrol' ? ' caught' : CUR.role === 'ngo' ? ' reports' : ' surveys');
   $('hCatch').textContent = kgFmt(t); $('hBy').textContent = kgFmt(b);
   const pl = Object.keys(SPECIES).map(k => `<div><span class="dot" style="background:${SPECIES[k].color}"></span>${SPECIES[k].name}<b>${count(k)}${k === 'mackerel' && E.away ? ' <span class="mute">(+' + E.away + ' moved away)</span>' : ''}</b></div>`).join('');
   $('pops').innerHTML = pl; $('pops2').innerHTML = pl;
@@ -535,7 +549,8 @@ function endSeasonSolo() {
     <h3>What changed in the sea</h3><table><tr><th></th><th>Start</th><th>Lowest</th><th>Highest</th><th>End</th></tr>${popRows}</table>
     <h3>What happened</h3><ul class="ev">${evs}</ul>
     ${predHTML()}
-    <h3>Your fishing</h3><p>You landed ${sp}. Score <b>${sc.toLocaleString()}</b> <span class="mute small">(seaweed ${Math.round(eh * 100)}% × (target ${kgFmt(t)} − bycatch ${kgFmt(b)}))</span></p>
+    ${villageHTML()}
+    <h3>Your fishing</h3>${enfHTML()}<p>You landed ${sp}. Score <b>${sc.toLocaleString()}</b> <span class="mute small">(seaweed ${Math.round(eh * 100)}% × (target ${kgFmt(t)} − bycatch ${kgFmt(b)}))</span></p>
     <table><tr><th>Gear</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed lost</th></tr>${rows || '<tr><td colspan="5">No fishing this season.</td></tr>'}</table>
     <p>${lesson}</p>
     <h3 class="noprint">Quick quiz</h3><div class="qz noprint" id="qz"></div>
@@ -607,14 +622,14 @@ function csv() {
   const blob = new Blob(['# Trawler class ' + CFG.code + ', ' + settingsText() + '\n' + head.join(',') + '\n' + body], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'trawler-' + CFG.code + '-season.csv'; a.click();
 }
-function settingsText() { return `start ${CFG.temp} °C, warming +${CFG.warm} °C, ${CFG.heat ? 'heat wave, ' : ''}gear: ${CFG.gear.map(g => GEAR[g].name).join(' / ')}, quota: ${CFG.quota ? kgFmt(CFG.quota) : 'none'}, ${CFG.closed ? 'reefs closed' : 'no closed areas'}, ${CFG.len} days`; }
+function settingsText() { return `enforcement: ${ENFS[CFG.enf]}, start ${CFG.temp} °C, warming +${CFG.warm} °C, ${CFG.heat ? 'heat wave, ' : ''}gear: ${CFG.gear.map(g => GEAR[g].name).join(' / ')}, quota: ${CFG.quota ? kgFmt(CFG.quota) : 'none'}, ${CFG.closed ? 'reefs closed' : 'no closed areas'}, ${CFG.len} days`; }
 
 // ---------------- closed reefs: red buoys round each reef
 const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visible = false;
 for (const r of REEFS) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshLambertMaterial({ color: i % 2 ? '#ffffff' : '#e8403a' })); b.position.set(r.x + Math.cos(a) * (r.r + 1.5), 0.08, r.z + Math.sin(a) * (r.r + 1.5)); closedMarks.add(b); }
 
 // ---------------- setup screen
-function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
+function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); p.set('enf', CFG.enf); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
 function setupUI() {
   const opt = (id, get, set) => { const el = $(id); const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', get(b.dataset.v))); el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); sync(); }); sync(); return sync; };
   $('sCode').value = CFG.code;
@@ -625,6 +640,7 @@ function setupUI() {
     opt('sGear', v => CFG.gear.includes(v), v => { CFG.gear = CFG.gear.includes(v) ? CFG.gear.filter(g => g !== v) : [...CFG.gear, v]; if (!CFG.gear.length) CFG.gear = [v]; }),
     opt('sQuota', v => +v === CFG.quota, v => CFG.quota = +v),
     opt('sClosed', v => (v === '1') === CFG.closed, v => CFG.closed = v === '1'),
+    opt('sEnf', v => +v === CFG.enf, v => CFG.enf = +v),
   ];
   const T = $('sT'); T.value = CFG.temp; $('sTv').textContent = CFG.temp; T.oninput = () => { CFG.temp = +T.value; $('sTv').textContent = CFG.temp; };
   const P = { gear: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false }, web: { temp: 19, warm: 0, heat: false, gear: ['trawl'], quota: 0, closed: false },
@@ -656,13 +672,14 @@ function startSeason(len) {
   if (MODE === 'join') return joinStart(len);
   if (MODE === 'host') { $('lobby').hidden = true; netAll({ t: 'start', len, cfg: CFG }); netH = 99; netW = 99; }
   S.len = len; S.running = true; $('start').hidden = true; $('hud').hidden = false;
+  spawnNpcs();
   for (const p of PLAYERS) if (!CFG.gear.includes(p.st.gear)) p.st.gear = CFG.gear[0];
   if (!CFG.gear.includes(S.gear)) S.gear = CFG.gear[0];
   closedMarks.visible = CFG.closed;
   document.querySelectorAll('[data-gear]').forEach(b => b.hidden = !CFG.gear.includes(b.dataset.gear));
   E.O = oxygen(temp()); const sn = snapshot(); E.s0 = { ...sn }; E.hist = [sn]; E.prev = [sn]; E.maxT = E.minT = sn.T;
   $('legend').innerHTML = legendHTML();
-  banner('Welcome, captain', 'Bring back mackerel and mahi mahi. Sharks, angelfish and jellyfish are bycatch. Each day the sea answers what you do: watch the graph.' + (CFG.quota ? ' Quota: ' + kgFmt(CFG.quota) + '.' : '') + (CFG.closed ? ' The reefs (red and white buoys) are closed.' : ''));
+  banner('Welcome, captain', 'The village on the island needs your fish, and a healthy sea for its future. Bring back mackerel and mahi mahi. Sharks, angelfish and jellyfish are bycatch. Each day the sea answers what you do: watch the graph.' + (CFG.quota ? ' Quota: ' + kgFmt(CFG.quota) + '.' : '') + (CFG.closed ? ' The reefs (red and white buoys) are closed.' : ''));
   hud();
 }
 const clock = new THREE.Clock(); let hudT = 0;
@@ -671,7 +688,7 @@ function frame() {
   if (MODE === 'join') clientFrame(dt);
   else if (S.running && !S.paused) {
     const sdt = dt * S.speedUp;
-    const me = CUR; for (const p of PLAYERS) { use(p); ACTOR = p; const fw = updateBoat(sdt); updateGear(sdt, fw); updateGillnets(sdt); ACTOR = null; } use(me); updateFish(sdt);
+    const me = CUR; for (const p of PLAYERS) { use(p); ACTOR = p; const fw = updateBoat(sdt); updateGear(sdt, fw); updateGillnets(sdt); ACTOR = null; } use(me); npcUpdate(sdt); updateFish(sdt);
     S.t += sdt; if (S.t >= DAY) { S.t -= DAY; newDay(); }
     S.sampleT = (S.sampleT || 0) + sdt; if (S.sampleT > 3 && S.running) { S.sampleT = 0; record(); }
     hudT += dt; if (hudT > 0.25) { hudT = 0; hud(); }
@@ -729,6 +746,158 @@ function predHTML() {
   const verdict = !o.mine ? '<b>You didn\'t make a prediction this time.</b>' : !o.real ? '' : o.right ? '<b style="color:var(--ok)">Your prediction was right.</b>' : '<b style="color:var(--bad)">The sea did something different from your prediction.</b>';
   return `<h3>Your prediction</h3><div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><p style="margin:0 0 4px"><b>${o.q}</b></p><p style="margin:0">You predicted: <b>${o.mine || '—'}</b>${o.real ? ` · What happened: <b>${o.real}</b>` : ''}</p><p style="margin:4px 0 0">${verdict} ${o.why}</p><p class="mute small" style="margin:6px 0 0">Explain why, using one number from the graph or the tables. If you were wrong, what did the model do that you didn't expect?</p></div>`;
 }
+
+// ======================================================================
+// The fishing village, the patrol, the conservation group and the scientists
+// ======================================================================
+const ROLES = { fisher: { name: 'Fisher', act: '' }, patrol: { name: 'Fisheries patrol', act: 'Inspect the nearest boat', col: '#1d4e89' }, ngo: { name: 'Ocean Guardians (conservation)', act: 'Film & report', col: '#2f8a55' }, sci: { name: 'Marine scientist', act: 'Run a survey', col: '#ff9f43' } };
+const ENF = ['No enforcement (rules can\'t be broken)', 'Light: warnings only', 'Medium: a warning, then fines', 'Strict: fines, catch taken, then a day at the dock'];
+const ENFS = ['None', 'Light', 'Medium', 'Strict'];
+// --- the village: it needs fish to eat and sell, and a healthy sea to have a future
+const VIL = { fam: 12, start: 12, landed: 0, food: 1, sea: 1, log: [], houses: [] };
+{
+  const hm = new THREE.MeshLambertMaterial({ color: '#f3eee2' }), rm = new THREE.MeshLambertMaterial({ color: '#c75b3a' }), cx = DOCK.x - 6;
+  for (let i = 0; i < 30; i++) {
+    const a = Math.PI * 0.42 + (i / 30) * Math.PI * 1.16 * 1.0 + (i % 2) * 0.05, r = 3 + (i % 3) * 1.25, y = 2.35 - 0.389 * r;
+    const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), hm); h.position.y = 0.35; g.add(h);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.5, 4), rm); roof.position.y = 0.95; roof.rotation.y = Math.PI / 4; g.add(roof);
+    g.position.set(cx + Math.cos(a) * r, y - 0.05, Math.sin(a) * r); g.rotation.y = -a; g.visible = i < VIL.fam; scene.add(g); VIL.houses.push(g);
+  }
+}
+function villageShow() { VIL.houses.forEach((h, i) => h.visible = i < VIL.fam); }
+const fishers = () => Math.max(1, PLAYERS.filter(p => !p.role || p.role === 'fisher').length);
+function seaScore() { const h = snapshot(), s0 = E.s0 || h; return (h.weed + Math.min(1, h.mahi / Math.max(1, s0.mahi)) + Math.min(1, h.mackerel / Math.max(1, s0.mackerel))) / 3; }
+function villageDay() {
+  if ((S.day - 1) % 2) return;                         // the village takes stock every two days
+  const need = 2 * 55 * fishers(); VIL.food = Math.min(1, VIL.landed / need); VIL.sea = seaScore(); VIL.landed = 0;
+  let m = '';
+  if (VIL.food >= 0.8 && VIL.sea >= 0.75 && VIL.fam < 30) { VIL.fam++; m = 'A new family has moved to the village: there is food, work and a healthy sea.'; }
+  else if (VIL.food < 0.35) { VIL.fam = Math.max(2, VIL.fam - 1); m = 'Not enough fish reached the village. A family has left to find work somewhere else.'; }
+  else if (VIL.sea < 0.55) { VIL.fam = Math.max(2, VIL.fam - 1); m = 'The sea is getting poorer. A family has given up fishing and left the village.'; }
+  VIL.log.push({ d: S.day, fam: VIL.fam, food: VIL.food, sea: VIL.sea }); villageShow();
+  if (m) { const a = ACTOR; ACTOR = null; banner('The village', m); ACTOR = a; }
+}
+const vilText = () => `${VIL.fam} families · fed ${Math.round(VIL.food * 100)}% · sea ${Math.round(VIL.sea * 100)}%`;
+
+// --- rule-breaking and enforcement (scaled: each offence costs more, up to the level the class chose)
+function violation(p) {
+  if (!CFG.enf || (p.role && p.role !== 'fisher')) return null;
+  const prev = CUR; use(p); let v = null;
+  if (S.active && S.gear === 'trawl' && inClosed(trawlNet.position.x, trawlNet.position.z)) v = 'trawling in a closed area';
+  else if (S.active && S.gear === 'troll' && inClosed(B.pos.x, B.pos.z)) v = 'fishing in a closed area';
+  else if (p.GILLNETS.some(n => !n.hauled && inClosed(n.g.position.x, n.g.position.z))) v = 'a gillnet in a closed area';
+  else if (S.overKg > 0 && S.hold.length) v = 'fish over the quota in the hold';
+  use(prev); return v;
+}
+function punish(p, why, by) {
+  const prev = CUR; use(p); ACTOR = p; S.offences++; const o = S.offences, L = CFG.enf; let what = '', fine = 0;
+  if (L === 1 || (L === 2 && o === 1)) what = 'Warning. Next time there will be consequences.';
+  else if (L === 2) { fine = 150 * (o - 1); what = 'Fine: ' + fine + ' points off your score.'; }
+  else if (o === 1) { fine = 200; what = 'Fine: 200 points off your score.'; }
+  else if (o === 2) { S.seized += S.holdKg; what = 'Your catch (' + kgFmt(S.holdKg) + ') has been taken.'; S.hold = []; S.holdKg = 0; S.trawlKg = 0; }
+  else { fine = 300; S.banUntil = dayF() + 1; what = 'Fine: 300 points, and your boat is sent to the dock for a day.'; B.pos.set(DOCK.x + 6, 0, ((Math.max(0, p.i) % 6) - 2.5) * 3.2); }
+  S.fines += fine; S.active = false; S.overKg = 0;
+  for (const n of p.GILLNETS) if (!n.hauled && inClosed(n.g.position.x, n.g.position.z)) { n.hauled = true; scene.remove(n.g); for (const f of n.catch) removeFish(f); }
+  banner((by ? by + ' (fisheries patrol)' : 'Fisheries patrol') + ' stopped you', 'Reason: ' + why + '. ' + what);
+  ACTOR = null; feed('Patrol stopped ' + p.name + ': ' + why, 'bad'); use(prev);
+}
+const reefUnder = (x, z) => REEFS.some(r => Math.hypot(x - r.x, z - r.z) < r.r);
+function ngoReason(p) {
+  if (p.role && p.role !== 'fisher') return null;
+  const prev = CUR; use(p); let v = null; const { t, b } = totals(); const hb = S.hold.reduce((a, c) => a + (SPECIES[c.kind].target ? 0 : c.kg), 0), ht = S.holdKg - hb;
+  if (S.active && S.gear === 'trawl' && reefUnder(trawlNet.position.x, trawlNet.position.z)) v = 'dragging a trawl over the reef';
+  else if ((b + hb) > 150 && (b + hb) / (t + b + S.holdKg) > 0.35) v = 'catching a lot of bycatch';
+  use(prev); return v;
+}
+function protest(p, why, by) {
+  const prev = CUR; use(p); ACTOR = p; S.rep = Math.max(0.6, (S.rep || 1) - 0.1);
+  banner((by || 'Ocean Guardians') + ' filmed your boat', 'They are telling buyers you were ' + why + '. Your reputation drops to ' + Math.round(S.rep * 100) + '%, so your fish are worth less.');
+  ACTOR = null; feed('Conservationists report ' + p.name + ': ' + why, 'bad'); use(prev);
+}
+function survey(by) {
+  const h = snapshot(), s0 = E.s0 || h, pc = k => Math.round(h[k] / Math.max(1, s0[k]) * 100), adv = [];
+  if (pc('here') < 60) adv.push('mackerel are low here: catch less, or switch to trolling for mahi');
+  if (h.weed < 0.6) adv.push('the reefs are damaged: closing them would help them grow back');
+  if (pc('mahi') < 70) adv.push('mahi mahi are down: leave the weed mats alone for a while');
+  if (h.jelly >= 12) adv.push('a jellyfish bloom is building: it usually follows warm water and too few mackerel');
+  if (h.O < 0.8) adv.push('oxygen is low in the warm water: fish are slower and more spread out');
+  const a = ACTOR; ACTOR = null;
+  banner((by ? by + ' (scientist)' : 'Marine scientists') + ': survey results', `Mackerel ${pc('mackerel')}%, mahi ${pc('mahi')}%, sharks ${pc('shark')}%, angelfish ${pc('angel')}% of the start; seaweed ${Math.round(h.weed * 100)}%. ` + (adv.length ? 'Advice: ' + adv.join('; ') + '.' : 'The sea is in good shape. Keep it that way.'));
+  ACTOR = a;
+}
+function roleAction(p) {
+  const r = p.role, others = PLAYERS.filter(q => q !== p && (!q.role || q.role === 'fisher'));
+  const near = d => others.map(q => [q, q.B.pos.distanceTo(p.B.pos)]).filter(x => x[1] < d).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  if (r === 'patrol') {
+    const q = near(8)[0]; if (!q) return toast('Get closer to a fishing boat to inspect it.');
+    const v = violation(q); if (v) { punish(q, v, p.name); p.st.roleActs++; toast('Caught ' + q.name + ': ' + v + '.'); }
+    else { const a = ACTOR; ACTOR = q; toast('Patrol ' + p.name + ' inspected your boat: everything is legal.'); ACTOR = a; toast(q.name + ' is fishing legally.'); }
+  } else if (r === 'ngo') {
+    const q = near(9).find(x => ngoReason(x)); if (!q) return toast('No boat nearby is doing harm right now. Look for trawlers over the reefs or boats with lots of bycatch.');
+    if (q.lastProtest != null && dayF() - q.lastProtest < 1) return toast('You already reported ' + q.name + ' today.');
+    q.lastProtest = dayF(); protest(q, ngoReason(q), p.name); p.st.roleActs++;
+  } else if (r === 'sci') {
+    if (p.lastSurvey != null && dayF() - p.lastSurvey < 1) return toast('Your next survey is ready tomorrow.');
+    p.lastSurvey = dayF(); survey(p.name); p.st.roleActs++;
+  }
+}
+
+// --- computer-run boats (when no student plays that role)
+const NPCS = [], NTYPES = ['patrol', 'ngo', 'sci'];
+function npcMesh(type) {
+  const b = makeBoat(ROLES[type].col), flag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 1), new THREE.MeshLambertMaterial({ color: type === 'patrol' ? '#ffffff' : type === 'ngo' ? '#7be0a0' : '#ffffff' }));
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2), new THREE.MeshLambertMaterial({ color: '#dddddd' })); mast.position.set(0, 2.6, -0.6); flag.position.set(0, 3.3, -1.1); b.add(mast); b.add(flag);
+  if (type === 'patrol') { const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: '#4fc3f7' })); l.position.set(0, 2.35, 0.9); b.add(l); b.userData.light = l; }
+  return b;
+}
+function addNpc(type) {
+  const n = { type, mesh: npcMesh(type), pos: new THREE.Vector3(rand(-20, 30), 0, rand(-H + 8, H - 8)), heading: rand(0, 6.28), goal: null, t: 0, cd: new Map() };
+  n.mesh.position.copy(n.pos); const d = document.createElement('div'); d.className = 'tag npc'; d.style.borderColor = ROLES[type].col; d.innerHTML = `<i style="background:${ROLES[type].col}"></i>${type === 'patrol' ? 'Patrol' : type === 'ngo' ? 'Ocean Guardians' : 'Research boat'}`; $('labels').appendChild(d); n.label = d;
+  NPCS.push(n); return n;
+}
+function spawnNpcs() {
+  for (const n of NPCS) { scene.remove(n.mesh); n.label.remove(); } NPCS.length = 0;
+  for (const t of NTYPES) { if (t === 'patrol' && !CFG.enf) continue; if (PLAYERS.some(p => p.role === t)) continue; addNpc(t); }
+}
+function npcUpdate(dt) {
+  for (const n of NPCS) {
+    let goal = null, spd = 4;
+    if (n.type === 'patrol') {
+      const v = PLAYERS.map(p => [p, violation(p), p.B.pos.distanceTo(n.pos)]).filter(x => x[1] && x[2] < 24).sort((a, b) => a[2] - b[2])[0];
+      if (v) { goal = v[0].B.pos; spd = 7.5; if (v[2] < 5.5 && !(n.cd.get(v[0]) > performance.now())) { n.cd.set(v[0], performance.now() + 15000 / S.speedUp); punish(v[0], v[1]); } }
+      if (n.mesh.userData.light) n.mesh.userData.light.material.color.set(v && Math.floor(performance.now() / 250) % 2 ? '#ff5f5f' : '#4fc3f7');
+    } else if (n.type === 'ngo') {
+      const v = PLAYERS.map(p => [p, ngoReason(p), p.B.pos.distanceTo(n.pos)]).filter(x => x[1] && x[2] < 30 && !(x[0].lastProtest != null && dayF() - x[0].lastProtest < 1)).sort((a, b) => a[2] - b[2])[0];
+      if (v) { goal = v[0].B.pos; spd = 6; if (v[2] < 7) { v[0].lastProtest = dayF(); protest(v[0], v[1]); } }
+    } else spd = 2.5;
+    if (!goal) { n.t -= dt; if (!n.goal || n.t <= 0 || n.pos.distanceTo(n.goal) < 3) { const r = pick(REEFS); n.goal = new THREE.Vector3(clamp(r.x + rand(-14, 14), -W + 16, W - 4), 0, clamp(r.z + rand(-14, 14), -H + 4, H - 4)); n.t = rand(8, 16); } goal = n.goal; }
+    let dy = Math.atan2(goal.x - n.pos.x, goal.z - n.pos.z) - n.heading; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); n.heading += clamp(dy, -1, 1) * dt * 1.6;
+    n.pos.x = clamp(n.pos.x + Math.sin(n.heading) * spd * dt, -W + 12, W); n.pos.z = clamp(n.pos.z + Math.cos(n.heading) * spd * dt, -H, H);
+    n.mesh.position.set(n.pos.x, Math.sin(performance.now() / 650 + n.pos.x) * 0.06, n.pos.z); n.mesh.rotation.set(0, n.heading, 0);
+  }
+}
+function npcDay() { if (NPCS.some(n => n.type === 'sci') && S.day > 1 && (S.day - 1) % 3 === 0) survey(); }
+
+// --- report pieces
+function villageHTML() {
+  const f0 = VIL.start, f1 = VIL.fam, good = f1 > f0 && VIL.sea >= 0.75, ok = f1 >= f0 - 1;
+  return `<h3>The fishing village</h3><p><b style="color:${good ? 'var(--ok)' : ok ? 'var(--acc)' : 'var(--bad)'}">${good ? 'The village is thriving.' : ok ? 'The village is holding on.' : 'The village is shrinking.'}</b> ${f0} families at the start, ${f1} at the end. The village needs fish landed at the dock to eat and earn, and a healthy sea to have a future: catching more than it needs doesn't help it, but emptying the sea hurts it.</p>`;
+}
+function enfHTML() {
+  const bits = [];
+  if (S.offences) bits.push(`The patrol stopped you ${S.offences} time${S.offences > 1 ? 's' : ''}${S.fines ? `, with ${S.fines} points of fines` : ''}${S.seized ? ` and ${kgFmt(S.seized)} of catch taken` : ''}.`);
+  else if (CFG.enf) bits.push('The patrol never caught you breaking a rule.');
+  if ((S.rep || 1) !== 1) bits.push(`Your reputation ended at ${Math.round(S.rep * 100)}%${S.rep > 1 ? ' thanks to low-bycatch, eco-labelled fish' : ' after conservationists reported your boat'}.`);
+  if (S.fed) bits.push(`You landed ${kgFmt(S.fed)} of fish for the village.`);
+  return bits.length ? `<p>${bits.join(' ')}</p>` : '';
+}
+function awardsHTML() {
+  const f = PLAYERS.filter(p => !p.role || p.role === 'fisher'); if (f.length < 2) return '';
+  const prev = CUR, info = f.map(p => { use(p); const { t, b } = totals(); return { p, fed: p.st.fed, share: t + b > 0 ? b / (t + b) : 1, t, off: p.st.offences }; }); use(prev);
+  const most = info.slice().sort((a, b) => b.fed - a.fed)[0], clean = info.filter(x => x.t > 100).sort((a, b) => a.share - b.share)[0], legal = info.filter(x => !x.off && x.fed > 0);
+  const roles = PLAYERS.filter(p => p.role && p.role !== 'fisher').map(p => `<li>${ROLES[p.role].name} <b>${p.name}</b>: ${p.st.roleActs} ${p.role === 'patrol' ? 'rule-breakers caught' : p.role === 'ngo' ? 'reports filed' : 'surveys run'}</li>`).join('');
+  return `<h3>Awards</h3><ul class="ev">${most && most.fed ? `<li>🐟 <b>Fed the village most:</b> ${most.p.name} (${kgFmt(most.fed)})</li>` : ''}${clean ? `<li>🌿 <b>Cleanest fishing:</b> ${clean.p.name} (${Math.round(clean.share * 100)}% bycatch)</li>` : ''}${CFG.enf && legal.length ? `<li>⚓ <b>Kept every rule:</b> ${legal.map(x => x.p.name).join(', ')}</li>` : ''}${roles}</ul>`;
+}
 // ======================================================================
 // Players, shared-screen pads, class view and the class network
 // ======================================================================
@@ -747,6 +916,7 @@ function doAct(p, a, g) {
 function addLabel(p) { const d = document.createElement('div'); d.className = 'tag'; d.style.borderColor = p.color; d.innerHTML = `<i style="background:${p.color}"></i>${p.name}`; $('labels').appendChild(d); p.label = d; }
 const _v = new THREE.Vector3();
 function placeLabels() {
+  for (const n of NPCS) { _v.copy(n.pos); _v.y = 3.6; _v.project(camera); const on = S.running && _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; n.label.style.display = on ? '' : 'none'; if (on) n.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
   for (const p of PLAYERS) { if (!p.label) continue; _v.copy(p.B.pos); _v.y = 2.8; _v.project(camera);
     const on = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; p.label.style.display = on && (S.running || MULTI) ? '' : 'none';
     if (on) p.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
@@ -796,7 +966,7 @@ function classHud() {
   $('cDay').textContent = 'Day ' + S.day + ' / ' + S.len; $('cDayBar').style.width = Math.round(S.t / DAY * 100) + '%';
   $('cEnv').textContent = Math.round(eh * 100) + '%'; $('cEnvBar').style.width = Math.round(eh * 100) + '%'; $('cEnvBar').className = eh < 0.5 ? 'low' : '';
   $('cT').textContent = T.toFixed(1) + ' °C'; $('cO').textContent = Math.round(O * 100) + '%'; $('cOBar').style.width = Math.round(O * 100) + '%';
-  $('cCatch').textContent = kgFmt(ct); $('cBy').textContent = kgFmt(cb);
+  $('cCatch').textContent = kgFmt(ct); $('cBy').textContent = kgFmt(cb); $('cVil').textContent = vilText();
   $('cBoats').innerHTML = rows.length ? rows.map(r => `<div><i style="background:${r.p.color}"></i>${r.p.name}<span style="color:var(--ok)">${kgFmt(r.t)}</span><span style="color:var(--bad)">${kgFmt(r.b)}</span><b>${r.sc.toLocaleString()}</b></div>`).join('') : '<div class="mute">No boats yet</div>';
   const pl = Object.keys(SPECIES).map(k => `<div><span class="dot" style="background:${SPECIES[k].color}"></span>${SPECIES[k].name}<b>${count(k)}${k === 'mackerel' && E.away ? ' <span class="mute">(+' + E.away + ' moved away)</span>' : ''}</b></div>`).join('');
   $('pops').innerHTML = pl;
@@ -817,7 +987,7 @@ function endClass() {
   const checks = s0 && en ? [[en.weed >= 0.7, 'Seaweed stayed above 70%', Math.round(en.weed * 100) + '%'], [en.mahi >= s0.mahi * 0.7, 'Mahi mahi kept at least 70% of their start', s0.mahi + ' → ' + en.mahi], [en.mackerel >= s0.mackerel * 0.6, 'Mackerel (in total) kept at least 60%', s0.mackerel + ' → ' + en.mackerel], [en.angel >= s0.angel * 0.7, 'Angelfish kept at least 70%', s0.angel + ' → ' + en.angel]] : [];
   const ok = checks.filter(c => c[0]).length;
   const goal = checks.length ? `<h3>Did the class keep the sea healthy?</h3><p><b style="color:${ok === checks.length ? 'var(--ok)' : 'var(--bad)'}">${ok === checks.length ? 'Yes: the whole class kept the sea healthy.' : ok + ' of ' + checks.length + ' checks passed.'}</b> Every boat shares one sea, so the class passes or fails together.</p><ul class="ev">${checks.map(c => `<li>${c[0] ? '✔' : '✘'} ${c[1]} <span class="mute">(${c[2]})</span></li>`).join('')}</ul><p class="mute small">Next season, hold a fishing council: agree on rules (a quota, closed reefs, only some gear) and see if they help.</p>` : '';
-  const boats = goal + `<h3>Every boat</h3><table><tr><th>Boat</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed torn up</th><th>Score</th></tr>${rows.map(r => `<tr><td><span class="dot" style="background:${r.p.color}"></span> ${r.p.name}</td><td>${kgFmt(r.t)}</td><td>${kgFmt(r.b)}</td><td>${r.t + r.b ? Math.round(r.b / (r.t + r.b) * 100) : 0}%</td><td>${Math.round(r.weed / WEEDS.length * 100)}%</td><td>${r.sc.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="6">No boats this season.</td></tr>'}</table>
+  const boats = goal + awardsHTML() + `<h3>Every boat</h3><table><tr><th>Boat</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed torn up</th><th>Fed the village</th><th>Rule breaks</th><th>Score</th></tr>${rows.map(r => `<tr><td><span class="dot" style="background:${r.p.color}"></span> ${r.p.name}</td><td>${kgFmt(r.t)}</td><td>${kgFmt(r.b)}</td><td>${r.t + r.b ? Math.round(r.b / (r.t + r.b) * 100) : 0}%</td><td>${Math.round(r.weed / WEEDS.length * 100)}%</td><td>${kgFmt(r.p.st.fed || 0)}</td><td>${r.p.st.offences || 0}</td><td>${r.sc.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="8">No boats this season.</td></tr>'}</table>
     <p class="mute small">Everyone fished the same sea, so every boat's catch changed it for the others. Who caught the most with the least bycatch? Did anyone strip the reefs for everyone?</p>`;
   use(AGG); ACTOR = null;
   const realMulti = true;
@@ -831,7 +1001,7 @@ function endClass() {
 }
 
 // ---------------- class network (teacher screen = the sea; each student device = one boat)
-const JOIN = { conn: null, idx: -1, fish: new Map(), nets: new Map(), sendT: 0, last: '' };
+const JOIN = { role: (Q.get('role') || 'fisher'), vote: null, conn: null, idx: -1, fish: new Map(), nets: new Map(), sendT: 0, last: '' };
 let PEER = null, BC = null; const CONNS = new Set();
 function netSend(c, m) { try { if (c) c.send(m); } catch (e) { } }
 function netAll(m) { for (const c of CONNS) netSend(c, m); }
@@ -845,7 +1015,9 @@ async function hostLobby() {
   const link = new URL(location.href.split('?')[0]); link.searchParams.set('mode', 'join'); link.searchParams.set('code', CFG.code); if (NET === 'bc') link.searchParams.set('net', 'bc');
   $('lLink').textContent = link.toString().replace(/^https?:\/\//, ''); $('lLink').href = link.toString();
   $('lSettings').textContent = settingsText(); predMount($('lPred'));
-  $('lStart').onclick = () => { if (!PLAYERS.length && !confirmNoBoats()) return; startSeason(CFG.len); };
+  document.querySelectorAll('#lEnf button').forEach(b => b.onclick = () => { if (b.dataset.v === 'vote') useVote = true; else { useVote = false; CFG.enf = +b.dataset.v; } lobbyVotes(); });
+  lobbyVotes();
+  $('lStart').onclick = () => { if (!PLAYERS.length && !confirmNoBoats()) return; const r = voteResult(); if (useVote && r) CFG.enf = r.best; startSeason(CFG.len); const a = ACTOR; ACTOR = null; banner('Enforcement: ' + ENFS[CFG.enf], ENF[CFG.enf] + (useVote && r ? ' (chosen by the class vote).' : '.') + ' The goal: a thriving village and a healthy sea, together.'); ACTOR = a; };
   const onConn = c => {
     c.on('data', d => hostData(c, d));
     c.on('close', () => { CONNS.delete(c); const p = PLAYERS.find(q => q.conn === c); if (p) { p.gone = true; p.conn = null; if (p.label) p.label.classList.add('gone'); lobbyList(); } });
@@ -864,25 +1036,35 @@ async function hostLobby() {
     PEER.on('disconnected', () => { try { PEER.reconnect(); } catch (e) { } });
   } catch (e) { $('lStatus').textContent = e.message; }
 }
+const VOTES = new Map(); let useVote = true;
 const confirmNoBoats = () => confirm('No students have joined yet. Start the season anyway?');
-function lobbyList() { $('lList').innerHTML = PLAYERS.map(p => `<span class="chip${p.gone ? ' gone' : ''}"><i style="background:${p.color}"></i>${p.name}</span>`).join('') || '<span class="mute">Nobody yet. Students open the link above, or the Trawler page, and choose “Join a class”.</span>'; $('lCount').textContent = PLAYERS.filter(p => !p.gone).length; }
+function lobbyList() { lobbyVotes(); $('lList').innerHTML = PLAYERS.map(p => `<span class="chip${p.gone ? ' gone' : ''}"><i style="background:${p.color}"></i>${p.name}${p.role && p.role !== 'fisher' ? ` <span class="mute">· ${p.role === 'patrol' ? 'patrol' : p.role === 'ngo' ? 'conservation' : 'scientist'}</span>` : ''}</span>`).join('') || '<span class="mute">Nobody yet. Students open the link above, or the Trawler page, and choose “Join a class”.</span>'; $('lCount').textContent = PLAYERS.filter(p => !p.gone).length; }
+function voteResult() { const n = [0, 0, 0, 0]; for (const v of VOTES.values()) n[v]++; const tot = n.reduce((a, b) => a + b, 0); if (!tot) return null; let best = 0; n.forEach((x, i) => { if (x > n[best]) best = i; }); return { n, tot, best }; }
+function lobbyVotes() {
+  const r = voteResult(), el = $('lVotes'); if (!el) return;
+  el.innerHTML = r ? ENFS.map((t, i) => `<div class="vrow"><span>${t}</span><i style="width:${Math.round(r.n[i] / r.tot * 100)}%"></i><b>${r.n[i]}</b></div>`).join('') + `<p class="small mute" style="margin:4px 0 0">${r.tot} vote${r.tot > 1 ? 's' : ''}. Most votes: <b>${ENFS[r.best]}</b>.</p>` : '<p class="small mute" style="margin:0">No votes yet: students vote on their screen while they wait.</p>';
+  document.querySelectorAll('#lEnf button').forEach(b => b.classList.toggle('on', useVote ? b.dataset.v === 'vote' : +b.dataset.v === CFG.enf && b.dataset.v !== 'vote'));
+}
 function hostData(c, d) {
   if (!d || typeof d !== 'object') return;
   let p = PLAYERS.find(q => q.conn === c);
   if (d.t === 'hello') {
     CONNS.add(c);
     if (!p) { const back = d.key && PLAYERS.find(q => q.key === d.key); if (back) { p = back; p.conn = c; p.gone = false; p.label && p.label.classList.remove('gone'); } }
-    if (!p) { let nm = String(d.name || '').replace(/[<>&"]/g, '').slice(0, 16).trim() || 'Boat ' + (PLAYERS.length + 1); if (PLAYERS.some(q => q.name === nm)) nm += ' ' + (PLAYERS.length + 1); p = addPlayer(nm, colorFor(PLAYERS.length), { conn: c }); p.key = d.key; if (!CFG.gear.includes(p.st.gear)) p.st.gear = CFG.gear[0]; }
-    netSend(c, { t: 'cfg', cfg: CFG, idx: p.i, running: S.running, len: S.len, roster: roster(), weeds: weedStr(), hist: E.hist, ev: E.events, s0: E.s0 });
+    if (!p) { let nm = String(d.name || '').replace(/[<>&"]/g, '').slice(0, 16).trim() || 'Boat ' + (PLAYERS.length + 1); if (PLAYERS.some(q => q.name === nm)) nm += ' ' + (PLAYERS.length + 1); p = addPlayer(nm, colorFor(PLAYERS.length), { conn: c }); p.key = d.key; setRole(p, String(d.role || 'fisher')); if (!CFG.gear.includes(p.st.gear)) p.st.gear = CFG.gear[0]; }
+    netSend(c, { t: 'cfg', cfg: CFG, role: p.role, idx: p.i, running: S.running, len: S.len, roster: roster(), weeds: weedStr(), hist: E.hist, ev: E.events, s0: E.s0 });
+    if (d.vote != null) VOTES.set(p, clamp(+d.vote, 0, 3));
     lobbyList(); if (S.running) toastLocal(p.name + ' joined the class.'); return;
   }
   if (!p) return;
+  if (d.t === 'role' && !S.running) { setRole(p, String(d.r)); lobbyList(); return; }
+  if (d.t === 'vote') { VOTES.set(p, clamp(+d.v, 0, 3)); lobbyList(); return; }
   if (d.t === 'in') { p.ctl.turn = clamp(+d.turn || 0, -1, 1); p.ctl.thr = clamp(+d.thr || 0, -0.5, 1); if (d.turn || d.thr) p.B.target = null; }
   else if (d.t === 'tgt') { p.B.target = new THREE.Vector3(clamp(+d.x, -W, W), 0, clamp(+d.z, -H, H)); }
   else if (d.t === 'act') doAct(p, String(d.a), String(d.g || ''));
 }
 function toastLocal(m) { const a = ACTOR; ACTOR = null; toast(m); ACTOR = a; }
-const roster = () => PLAYERS.map(p => [p.name, p.color]);
+const roster = () => PLAYERS.map(p => [p.name, p.baseColor || p.color, p.role || 'fisher']);
 const weedStr = () => WEEDS.map(w => w.s < 0.15 ? 0 : Math.max(1, Math.min(9, Math.round(w.s / w.max * 9)))).join('');
 const GCODE = { trawl: 0, gillnet: 1, troll: 2 }, GNAME = ['trawl', 'gillnet', 'troll'], KINDS = Object.keys(SPECIES);
 let netT = 0, netW = 0, netH = 0, lastRoster = '';
@@ -895,7 +1077,7 @@ function netTick(dt) {
     b: PLAYERS.map(p => [r(p.B.pos.x), r(p.B.pos.z), r(p.B.heading), r(p.B.speed), GCODE[p.st.gear], p.st.active ? 1 : 0]),
     f: FISH.filter(f => !f.caught).map(f => [f.id, KINDS.indexOf(f.kind), r(f.holder.position.x), r(f.holder.position.y), r(f.holder.position.z), r(f.holder.rotation.y), f.inNet ? 1 : 0]),
     g: PLAYERS.flatMap(p => p.GILLNETS.filter(n => !n.hauled).map(n => [n.id, r(n.g.position.x), r(n.g.position.z), r(n.g.rotation.y), n.len])),
-    m: MATS.map(m => [r(m.mesh.position.x), r(m.mesh.position.z)]) };
+    m: MATS.map(m => [r(m.mesh.position.x), r(m.mesh.position.z)]), v: [VIL.fam, r(VIL.food), r(VIL.sea)], n: NPCS.map(n => [NTYPES.indexOf(n.type), r(n.pos.x), r(n.pos.z), r(n.heading)]) };
   if (netW > 2) { netW = 0; base.weeds = weedStr(); }
   if (netH > 3) { netH = 0; base.hist = E.hist; base.ev = E.events; base.s0 = E.s0; base.maxT = E.maxT; base.minT = E.minT; }
   for (const p of PLAYERS) if (p.conn) netSend(p.conn, { ...base, me: { ...p.st, hold: [], holdN: p.st.hold.length } });
@@ -906,7 +1088,7 @@ function netTick(dt) {
 async function joinConnect() {
   $('joinScr').hidden = false; $('jCode').textContent = CFG.code;
   const key = (() => { try { let k = sessionStorage.getItem('trawlerKey'); if (!k) { k = Math.random().toString(36).slice(2); sessionStorage.setItem('trawlerKey', k); } return k; } catch (e) { return Math.random().toString(36).slice(2); } })();
-  const hello = () => netSend(JOIN.conn, { t: 'hello', name: MYNAME, key });
+  const hello = () => netSend(JOIN.conn, { t: 'hello', name: MYNAME, key, role: JOIN.role || 'fisher', vote: JOIN.vote });
   if (NET === 'bc') {
     BC = new BroadcastChannel('trawler-' + CFG.code); const me = 'c' + key;
     JOIN.conn = bcConn('host', me); BC.onmessage = e => { const { to, m } = e.data; if (to === me) joinData(m); };
@@ -919,7 +1101,7 @@ async function joinConnect() {
     PEER.on('error', e => { $('joinMsg').textContent = e.type === 'peer-unavailable' ? 'No class found with code ' + CFG.code + '. Check the code, and that your teacher\'s screen is open.' : 'Connection problem: ' + (e.type || e.message) + '. Check the internet connection, then reload.'; });
   } catch (e) { $('joinMsg').textContent = e.message; }
 }
-function syncRoster(ro) { ro.forEach(([n, col], i) => { if (!PLAYERS[i]) addPlayer(n, col); }); }
+function syncRoster(ro) { ro.forEach(([n, col, role], i) => { if (!PLAYERS[i]) addPlayer(n, col); if (PLAYERS[i].role !== role) setRole(PLAYERS[i], role); }); }
 function applyMirror(d) {
   if (d.weeds) for (let i = 0; i < WEEDS.length && i < d.weeds.length; i++) { const v = +d.weeds[i]; WEEDS[i].s = v === 0 ? 0 : WEEDS[i].max * v / 9; }
   if (d.hist) { E.hist = d.hist; E.events = d.ev || E.events; if (d.s0) E.s0 = d.s0; if (d.maxT != null) { E.maxT = d.maxT; E.minT = d.minT; } }
@@ -927,10 +1109,10 @@ function applyMirror(d) {
 function joinData(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'cfg') {
-    Object.assign(CFG, d.cfg); JOIN.idx = d.idx; syncRoster(d.roster); use(PLAYERS[JOIN.idx]); applyMirror(d);
+    Object.assign(CFG, d.cfg); JOIN.idx = d.idx; syncRoster(d.roster); use(PLAYERS[JOIN.idx]); if (d.role) { JOIN.role = d.role; setRole(CUR, d.role); } applyMirror(d);
     closedMarks.visible = CFG.closed; document.querySelectorAll('[data-gear]').forEach(b => b.hidden = !CFG.gear.includes(b.dataset.gear));
     for (const id of ['bEvents', 'bSpeed', 'bPause', 'bWait']) $(id).hidden = true;
-    predMount($('jPred'));
+    predMount($('jPred')); joinPickers();
     if (d.running) joinStart(d.len); else $('joinMsg').innerHTML = `You're in as <b style="color:${CUR.color}">${CUR.name}</b>. Waiting for your teacher to start the season…`;
   } else if (d.t === 'roster') syncRoster(d.roster);
   else if (d.t === 'start') { if (d.cfg) Object.assign(CFG, d.cfg); closedMarks.visible = CFG.closed; joinStart(d.len); }
@@ -939,11 +1121,20 @@ function joinData(d) {
   else if (d.t === 'pause') { S.paused = d.v; $('pause').hidden = !d.v; $('pause').querySelector('h2').textContent = 'Your teacher paused the game'; $('bResume').hidden = true; }
   else if (d.t === 'end') { if (CUR) Object.assign(CUR.st, d.st); applyMirror(d); predLoad(); JOIN.classRows = d.classRows; S.running = false; endSeason(); }
 }
+function joinPickers() {
+  const el = $('jRole'); if (!el) return;
+  el.innerHTML = `<label>Your role</label><div class="opts">${['fisher', 'patrol', 'ngo', 'sci'].map(r => `<button type="button" data-r="${r}" class="${(JOIN.role || 'fisher') === r ? 'on' : ''}">${r === 'fisher' ? 'Fisher' : r === 'patrol' ? 'Fisheries patrol' : r === 'ngo' ? 'Conservation group' : 'Scientist'}</button>`).join('')}</div>
+    <p class="hint small" style="margin:4px 0 8px">Most of the class fish. The patrol checks the rules, the conservation group reports damage, the scientist surveys the fish. Everyone works for the same village.</p>
+    <label>Vote: how strict should the patrol be?</label><div class="opts">${ENFS.map((t, i) => `<button type="button" data-v="${i}" class="${JOIN.vote === i ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { JOIN.role = b.dataset.r; netSend(JOIN.conn, { t: 'role', r: JOIN.role }); el.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b)); });
+  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { JOIN.vote = +b.dataset.v; netSend(JOIN.conn, { t: 'vote', v: JOIN.vote }); el.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); });
+}
 function joinStart(len) {
   if (JOIN.idx < 0) return;
+  if (CUR.role && CUR.role !== 'fisher') document.querySelectorAll('[data-gear]').forEach(b => b.hidden = true);
   S.len = len; S.running = true; $('joinScr').hidden = true; $('end').hidden = true; $('start').hidden = true; $('hud').hidden = false;
   $('legend').innerHTML = legendHTML();
-  banner('Welcome, captain ' + CUR.name, 'You share this sea with your whole class. Bring back mackerel and mahi mahi; sharks, angelfish and jellyfish are bycatch. What every boat takes changes the sea for everyone.');
+  banner(CUR.role && CUR.role !== 'fisher' ? ROLES[CUR.role].name + ' ' + CUR.name : 'Welcome, captain ' + CUR.name, CUR.role === 'patrol' ? 'Sail up to fishing boats and inspect them. Catch anyone fishing in a closed area or over the quota.' : CUR.role === 'ngo' ? 'Find boats doing harm (trawling over the reefs, lots of bycatch), film them and report them.' : CUR.role === 'sci' ? 'Sail the sea and run a survey once a day. Your results and advice go to the whole class.' : 'Bring back mackerel and mahi mahi for the village; sharks, angelfish and jellyfish are bycatch. The whole class shares this sea and this village.');
   hud();
 }
 function clientFrame(dt) {
@@ -974,6 +1165,10 @@ function clientFrame(dt) {
   for (const n of d.g) { nseen.add(n[0]); let g = JOIN.nets.get(n[0]); if (!g) { g = gillnetMesh(n[4]); JOIN.nets.set(n[0], g); } g.position.set(n[1], 0, n[2]); g.rotation.y = n[3]; }
   for (const [id, g] of JOIN.nets) if (!nseen.has(id)) { scene.remove(g); JOIN.nets.delete(id); }
   d.m.forEach((m, i) => { if (MATS[i]) { MATS[i].mesh.position.x = m[0]; MATS[i].mesh.position.z = m[1]; } });
+  if (d.v) { if (VIL.fam !== d.v[0]) { VIL.fam = d.v[0]; villageShow(); } VIL.food = d.v[1]; VIL.sea = d.v[2]; }
+  if (d.n) { d.n.forEach((q, i) => { let n = NPCS[i]; if (!n || n.type !== NTYPES[q[0]]) { if (n) { scene.remove(n.mesh); n.label.remove(); } n = addNpc(NTYPES[q[0]]); NPCS.pop(); NPCS[i] = n; n.pos.set(q[1], 0, q[2]); }
+    n.pos.x += (q[1] - n.pos.x) * k; n.pos.z += (q[2] - n.pos.z) * k; let dh = q[3] - n.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); n.heading += dh * k; n.mesh.position.set(n.pos.x, 0, n.pos.z); n.mesh.rotation.set(0, n.heading, 0); });
+    while (NPCS.length > d.n.length) { const n = NPCS.pop(); scene.remove(n.mesh); n.label.remove(); } }
   // steering: send the keys when they change
   JOIN.sendT += dt; const { turn, thr } = ctlInput(CUR), sig = turn + ',' + thr;
   if (S.running && (sig !== JOIN.last || JOIN.sendT > 1)) { JOIN.last = sig; JOIN.sendT = 0; netSend(JOIN.conn, { t: 'in', turn, thr }); if (turn || thr) marker.visible = false; }
@@ -1012,4 +1207,4 @@ setupUI();
   else if (CFG.go) startSeason(CFG.len); else $('start').hidden = false;
   requestAnimationFrame(frame);
 })();
-window.__tr = { PLAYERS, use, doAct, MODE, JOIN: () => JOIN, E, CFG, ecoDay, temp, snapshot, record, buildQuiz, heatWave, count, keys, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { const fw = updateBoat(dt); updateGear(dt, fw); updateGillnets(dt); updateFish(dt); } }, S, B, FISH, WEEDS, envHealth, score, startSeason, mainAction, setGillnet, haulNearest, unload, newDay, endSeason, switchGear };
+window.__tr = { NPCS, VIL, REEFS, npcUpdate, violation, villageDay, punish, PLAYERS, use, doAct, MODE, JOIN: () => JOIN, E, CFG, ecoDay, temp, snapshot, record, buildQuiz, heatWave, count, keys, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { const fw = updateBoat(dt); updateGear(dt, fw); updateGillnets(dt); updateFish(dt); } }, S, B, FISH, WEEDS, envHealth, score, startSeason, mainAction, setGillnet, haulNearest, unload, newDay, endSeason, switchGear };

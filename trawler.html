@@ -54,7 +54,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 /* multiplayer */
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2}
 .tag{position:absolute;left:0;top:0;font-size:12px;font-weight:650;background:rgba(9,32,44,.8);border:1.5px solid;border-radius:99px;padding:1px 8px 1px 5px;white-space:nowrap;display:flex;align-items:center;gap:4px}
-.tag i,.chip i,#cBoats i,.pad .ph i{width:9px;height:9px;border-radius:50%;display:inline-block}.tag.gone{opacity:.4}
+.tag i,.chip i,#cBoats i,.pad .ph i{width:9px;height:9px;border-radius:50%;display:inline-block}.tag.gone{opacity:.4}.tag.npc{font-style:italic}
+.vrow{display:grid;grid-template-columns:70px 1fr 24px;gap:6px;align-items:center;font-size:13px;margin:2px 0}.vrow i{height:8px;border-radius:4px;background:var(--acc);display:block;min-width:2px}.vrow b{text-align:right}
 #cls{left:10px;top:10px;width:250px}#cls .big{font-size:18px;font-weight:700}
 #cBoats{font-size:12.5px;max-height:34vh;overflow:auto;margin-top:4px}#cBoats div{display:grid;grid-template-columns:12px 1fr auto auto auto;gap:6px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line)}#cBoats b{min-width:44px;text-align:right}
 #cls .row{margin-top:8px}#cls .row button{padding:5px 10px;font-size:13px}
@@ -92,6 +93,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <div class="bar"><i id="hTBar" style="width:50%;background:linear-gradient(90deg,#7fd0ff,#ffd866,#ff7a6b)"></i></div>
     <div class="stat"><span>Oxygen</span><span id="hO">100%</span></div>
     <div class="bar"><i id="hOBar" style="width:100%;background:#7fd0ff"></i></div>
+    <div class="stat"><span>Village</span><span id="hVil"></span></div>
     <div class="stat"><span>Hold</span><span id="hHold"></span></div>
     <div class="bar"><i id="hHoldBar" style="width:0;background:var(--acc)"></i></div>
     <div class="stat"><span style="color:var(--ok)">Catch <b id="hCatch">0 kg</b></span><span style="color:var(--bad)">Bycatch <b id="hBy">0 kg</b></span></div>
@@ -106,7 +108,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <p>Tap or click the water to steer there (or use W A S D / arrows). Fish near your boat show on the sonar: <span style="color:var(--ok)">green</span> rings are your target, <span style="color:var(--bad)">red</span> rings are bycatch.</p>
     <p><b>Trawl:</b> lower it and drive through fish. Catches everything, and tears up seaweed on the shallow reefs.<br><b>Gillnet:</b> set it across where fish swim, come back later and haul it.<br><b>Trolling:</b> put lines out and keep moving fast. Mahi mahi love floating weed mats.</p>
     <p>Change gear and unload at the dock. <b>Every day the sea takes a step:</b> plankton feeds the mackerel, mahi and sharks eat mackerel, angelfish need seaweed. Warm water holds less oxygen, sends mackerel away to cooler water and lets jellyfish bloom. Watch the graph.</p>
-    <p><b>Score</b> = seaweed health × (target catch − bycatch), but the report at the end matters more.</p>
+    <p><b>The village</b> on the island needs fish landed at the dock to eat and earn, and a healthy sea to have a future. It grows when both are good and shrinks when they aren't. Catching more than it needs doesn't help it.</p>
+    <p><b>Other boats:</b> the <b>fisheries patrol</b> (blue) stops boats breaking the rules: fishing in closed areas or over the quota. Each offence costs more. The <b>Ocean Guardians</b> (green) film boats trawling over the reefs or catching lots of bycatch, and buyers pay less for their fish. The <b>research boat</b> (orange) posts survey results and advice. Low-bycatch catches earn an eco-label and a better reputation.</p>
+    <p><b>Score</b> = seaweed health × (target catch − bycatch) × reputation − fines, but the report at the end matters more.</p>
     <div class="mute">Fish in the area</div><div id="pops2"></div>
   </div>
   <div id="feed"></div>
@@ -116,6 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <div class="stat"><span>Seaweed</span><span id="cEnv">100%</span></div><div class="bar"><i id="cEnvBar" style="width:100%"></i></div>
     <div class="stat"><span>Water</span><span id="cT">19 °C</span></div>
     <div class="stat"><span>Oxygen</span><span id="cO">100%</span></div><div class="bar"><i id="cOBar" style="width:100%;background:#7fd0ff"></i></div>
+    <div class="stat"><span>Village</span><span id="cVil"></span></div>
     <div class="stat"><span style="color:var(--ok)">Catch <b id="cCatch">0 kg</b></span><span style="color:var(--bad)">Bycatch <b id="cBy">0 kg</b></span></div>
     <div class="mute small" style="margin-top:6px">Boats <span style="float:right">catch · bycatch · score</span></div><div id="cBoats"></div>
     <div class="row"><button id="cSpeed" title="Speed up time">×1</button><button id="cEvents">Events</button><button id="cPause">Pause</button></div>
@@ -128,7 +133,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 <div class="screen" id="start" hidden><div class="card setup">
   <h1>Trawler</h1>
   <p class="mute">A Copo Studio fishing lab: one season, a living sea, one boat or a whole class</p>
-  <p>Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Sharks, angelfish and jellyfish</b> are bycatch. Every day the sea answers: the food web shifts with what you take, and the water temperature changes who lives here. Watch the live graph, then read your report.</p>
+  <p>Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Sharks, angelfish and jellyfish</b> are bycatch. Every day the sea answers: the food web shifts with what you take, and the water temperature changes who lives here. The fishing village on the island depends on you and on a healthy sea. A fisheries patrol, conservationists and scientists share the water. Watch the live graph, then read your report.</p>
   <label>Who's playing?</label>
   <div class="modes" id="sMode">
     <button data-v="solo"><b>One player</b>This device, one boat.</button>
@@ -161,6 +166,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <label>Gear allowed</label><div class="opts" id="sGear"><button data-v="trawl">Trawl</button><button data-v="gillnet">Gillnet</button><button data-v="troll">Trolling</button></div>
     <label>Quota <span class="hint">Maximum target catch for the season</span></label><div class="opts" id="sQuota"><button data-v="0">No limit</button><button data-v="600">600 kg</button><button data-v="1200">1.2 t</button></div>
     <label>Closed areas</label><div class="opts" id="sClosed"><button data-v="0">None</button><button data-v="1">Close the reefs</button></div>
+    <label>Enforcement <span class="hint">How the patrol treats rule-breakers. Each offence costs more, up to this level. In class mode, students can vote.</span></label><div class="opts" id="sEnf"><button data-v="0">None (rules can't be broken)</button><button data-v="1">Light: warnings</button><button data-v="2">Medium: then fines</button><button data-v="3">Strict: fines, catch taken, dock ban</button></div>
     <div class="row"><button id="bLink">Copy class link</button><span class="mute small" id="linkMsg"></span></div>
   </details>
   <div class="setup" id="sPredBox"></div>
@@ -174,14 +180,15 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
   <p class="mute small" id="lStatus">Opening the class…</p>
   <h3 style="margin:14px 0 4px">In the class: <span id="lCount">0</span></h3><div id="lList"><span class="mute">Nobody yet.</span></div>
   <p class="mute small" id="lSettings"></p>
+  <div class="setup" style="text-align:left;max-width:460px;margin:0 auto 8px"><label>How strict is the patrol?</label><div class="opts" id="lEnf"><button data-v="vote">Use the class vote</button><button data-v="0">None</button><button data-v="1">Light</button><button data-v="2">Medium</button><button data-v="3">Strict</button></div><div id="lVotes" style="margin-top:6px"></div></div>
   <div class="setup" id="lPred" style="text-align:left;max-width:460px;margin:0 auto"></div>
   <div class="row" style="justify-content:center"><button class="primary" id="lStart">Start the season</button><button onclick="location.href=location.pathname">Back</button></div>
   <p class="mute small">Students who join late get a boat at the dock. This screen runs the sea: keep it open.</p>
 </div></div>
-<div class="screen" id="joinScr" hidden><div class="card" style="text-align:center"><h2>Class <span id="jCode" style="color:var(--acc)"></span></h2><p id="joinMsg">Connecting…</p><div class="setup" id="jPred" style="text-align:left"></div><div class="row" style="justify-content:center"><button onclick="location.href=location.pathname">Back</button></div></div></div>
+<div class="screen" id="joinScr" hidden><div class="card" style="text-align:center"><h2>Class <span id="jCode" style="color:var(--acc)"></span></h2><p id="joinMsg">Connecting…</p><div class="setup" id="jRole" style="text-align:left"></div><div class="setup" id="jPred" style="text-align:left"></div><div class="row" style="justify-content:center"><button onclick="location.href=location.pathname">Back</button></div></div></div>
 <div class="screen" id="pause" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="bResume">Resume</button></div></div></div>
 <div class="screen" id="end" hidden><div class="card" id="endBody"></div></div>
 
-<script type="module" src="trawler.js?v=20261220b"></script>
+<script type="module" src="trawler.js?v=20261220c"></script>
 </body>
 </html>
