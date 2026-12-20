@@ -107,9 +107,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <b>How to play</b>
     <p>Tap or click the water to steer there (or use W A S D / arrows). Fish near your boat show on the sonar: <span style="color:var(--ok)">green</span> rings are your target, <span style="color:var(--bad)">red</span> rings are bycatch.</p>
     <p><b>Trawl:</b> lower it and drive through fish. Catches everything, and tears up seaweed on the shallow reefs.<br><b>Gillnet:</b> set it across where fish swim, come back later and haul it.<br><b>Trolling:</b> put lines out and keep moving fast. Mahi mahi love floating weed mats.</p>
-    <p>Change gear and unload at the dock. <b>Every day the sea takes a step:</b> plankton feeds the mackerel, mahi and sharks eat mackerel, angelfish need seaweed. Warm water holds less oxygen, sends mackerel away to cooler water and lets jellyfish bloom. Watch the graph.</p>
+    <p>Change gear and unload at the dock. <b>Every day the sea takes a step:</b> plankton feeds the sardinella, mahi and sharks eat sardinella, angelfish need seaweed. Warm water holds less oxygen, sends sardinella away to cooler water and lets jellyfish bloom. Watch the graph.</p>
     <p><b>The village</b> on the island needs fish landed at the dock to eat and earn, and a healthy sea to have a future. It grows when both are good and shrinks when they aren't. Catching more than it needs doesn't help it.</p>
-    <p><b>Other boats:</b> the <b>fisheries patrol</b> (blue) stops boats breaking the rules: fishing in closed areas or over the quota. Each offence costs more. The <b>Ocean Guardians</b> (green) film boats trawling over the reefs or catching lots of bycatch, and buyers pay less for their fish. The <b>research boat</b> (orange) posts survey results and advice. Low-bycatch catches earn an eco-label and a better reputation.</p>
+    <p><b>Other boats:</b> the <b>fisheries patrol</b> (blue) stops boats breaking the rules: fishing in closed areas or over the quota. Each offence costs more. The <b>Ocean Guardians</b> (green) film boats trawling over the reefs or catching lots of bycatch, and buyers pay less for their fish. The <b>research boat</b> (orange) posts survey results and advice. The <b>industrial trawler</b> (big, dark) is foreign-owned: it takes huge catches that never reach the village. If the reefs are closed and it fishes there, the patrol can send it away; conservationists filming it over the reef shame it out for a day. Low-bycatch catches earn an eco-label and a better reputation.</p>
     <p><b>Score</b> = seaweed health × (target catch − bycatch) × reputation − fines, but the report at the end matters more.</p>
     <div class="mute">Fish in the area</div><div id="pops2"></div>
   </div>
@@ -132,8 +132,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 <div class="screen" id="loading"><div class="card"><h2>Loading the fishing grounds…</h2></div></div>
 <div class="screen" id="start" hidden><div class="card setup">
   <h1>Trawler</h1>
-  <p class="mute">A Copo Studio fishing lab: one season, a living sea, one boat or a whole class</p>
-  <p>Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Sharks, angelfish and jellyfish</b> are bycatch. Every day the sea answers: the food web shifts with what you take, and the water temperature changes who lives here. The fishing village on the island depends on you and on a healthy sea. A fisheries patrol, conservationists and scientists share the water. Watch the live graph, then read your report.</p>
+  <p class="mute">A Copo Studio fishing lab off the coast of Senegal: one season, a living sea, one boat or a whole class</p>
+  <p>Bring back <b style="color:var(--ok)">Round sardinella</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Sharks, angelfish and jellyfish</b> are bycatch. Every day the sea answers: the food web shifts with what you take, and the water temperature changes who lives here. You fish for a village on the coast of Senegal, where wooden pirogues share the sea with big foreign-owned trawlers. The village depends on you and on a healthy sea. A fisheries patrol, conservationists and scientists share the water. Watch the live graph, then read your report.</p>
   <label>Who's playing?</label>
   <div class="modes" id="sMode">
     <button data-v="solo"><b>One player</b>This device, one boat.</button>
@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
   <label>Class code <span class="hint">Everyone with the same code gets the same sea, so results compare fairly.</span></label>
   <input type="text" id="sCode" maxlength="8" autocomplete="off" spellcheck="false">
   <details class="goals"><summary>What you'll learn</summary><ul class="small" style="margin:6px 0 0">
-    <li>How taking fish out changes a whole food web: mackerel, mahi mahi, sharks, plankton, jellyfish and reef fish.</li>
+    <li>How taking fish out changes a whole food web: sardinella, mahi mahi, sharks, plankton, jellyfish and reef fish.</li>
     <li>Which fishing gear catches what you want, and which catches bycatch or tears up the seaweed.</li>
     <li>What warmer water does: fish move away, there is less oxygen, jellyfish bloom.</li>
     <li>How rules like quotas and closed areas can keep a shared sea healthy, using evidence from your own data.</li></ul></details>
@@ -156,16 +156,17 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <label>Experiments <span class="hint">Pick one to set everything below, then change one thing at a time.</span></label>
     <div class="presets">
       <button data-p="gear"><b>1. Gear test</b>Normal sea. Run once with each gear and compare.</button>
-      <button data-p="web"><b>2. Food web</b>Trawl only. Fish out the mackerel and watch who goes hungry.</button>
+      <button data-p="web"><b>2. Food web</b>Trawl only. Fish out the sardinella and watch who goes hungry.</button>
       <button data-p="warm"><b>3. Warming sea</b>+4 °C over the season and a heat wave.</button>
       <button data-p="rules"><b>4. Rules</b>A 600 kg quota and closed reefs.</button>
     </div>
-    <label>Starting water temperature: <span id="sTv">19</span> °C <span class="hint">Mackerel like it below about 21 °C.</span></label><input type="range" id="sT" min="14" max="28" step="0.5">
+    <label>Starting water temperature: <span id="sTv">19</span> °C <span class="hint">Sardinella like it below about 21 °C.</span></label><input type="range" id="sT" min="14" max="28" step="0.5">
     <label>Warming over the season</label><div class="opts" id="sWarm"><button data-v="0">None</button><button data-v="2">+2 °C</button><button data-v="4">+4 °C</button></div>
     <label>Heat wave halfway <span class="hint">+3 °C for 3 days</span></label><div class="opts" id="sHeat"><button data-v="0">No</button><button data-v="1">Yes</button></div>
     <label>Gear allowed</label><div class="opts" id="sGear"><button data-v="trawl">Trawl</button><button data-v="gillnet">Gillnet</button><button data-v="troll">Trolling</button></div>
     <label>Quota <span class="hint">Maximum target catch for the season</span></label><div class="opts" id="sQuota"><button data-v="0">No limit</button><button data-v="600">600 kg</button><button data-v="1200">1.2 t</button></div>
     <label>Closed areas</label><div class="opts" id="sClosed"><button data-v="0">None</button><button data-v="1">Close the reefs</button></div>
+    <label>Industrial trawler <span class="hint">A big foreign-owned trawler fishes the same sea and ships its catch abroad. Turn it off for clean experiments.</span></label><div class="opts" id="sInd"><button data-v="0">Off</button><button data-v="1">On</button></div>
     <label>Enforcement <span class="hint">How the patrol treats rule-breakers. Each offence costs more, up to this level. In class mode, students can vote.</span></label><div class="opts" id="sEnf"><button data-v="0">None (rules can't be broken)</button><button data-v="1">Light: warnings</button><button data-v="2">Medium: then fines</button><button data-v="3">Strict: fines, catch taken, dock ban</button></div>
     <div class="row"><button id="bLink">Copy class link</button><span class="mute small" id="linkMsg"></span></div>
   </details>
@@ -189,6 +190,6 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 <div class="screen" id="pause" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="bResume">Resume</button></div></div></div>
 <div class="screen" id="end" hidden><div class="card" id="endBody"></div></div>
 
-<script type="module" src="trawler.js?v=20261220c"></script>
+<script type="module" src="trawler.js?v=20261220d"></script>
 </body>
 </html>

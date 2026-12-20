@@ -1,8 +1,8 @@
 // Trawler: a short top-down classroom fishing game about bycatch and a living sea, from Loic's NetChase / Bycatch Simulator design.
-// v2 (classroom): the sea runs a small food web every day (plankton → mackerel → mahi and sharks; seaweed → reef angelfish;
-// jellyfish), the water temperature changes it (mackerel move away when warm, warm water holds less oxygen, jellyfish bloom),
+// v2 (classroom): the sea runs a small food web every day (plankton → sardinella → mahi and sharks; seaweed → reef angelfish;
+// jellyfish), the water temperature changes it (sardinella move away when warm, warm water holds less oxygen, jellyfish bloom),
 // and a teacher can set the class code, temperature, warming, gear, quota, closed reefs and a heat wave.
-// Fish with a trawl, gillnets or trolling lines. Bring back mackerel and mahi mahi; sharks and angelfish are bycatch.
+// Fish with a trawl, gillnets or trolling lines. Bring back sardinella and mahi mahi; sharks and angelfish are bycatch.
 // The trawl tears up seaweed; every 6 days fish repopulate and seaweed grows back.
 // Score = environment health × (target catch kg − bycatch kg).
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ const CFG = {
   temp: clampN(+(Q.get('temp') ?? 19), 14, 28), warm: clampN(+(Q.get('warm') ?? 0), -2, 6),
   gear: (Q.get('gear') || 'trawl,gillnet,troll').split(',').filter(g => ['trawl', 'gillnet', 'troll'].includes(g)),
   quota: clampN(+(Q.get('quota') || 0), 0, 5000), closed: Q.get('closed') === '1', heat: Q.get('heat') === '1',
-  len: [12, 24].includes(+Q.get('len')) ? +Q.get('len') : 12, enf: Q.has('enf') ? clampN(+Q.get('enf'), 0, 3) : 2, preset: Q.get('preset') || '', go: Q.get('go') === '1',
+  len: [12, 24].includes(+Q.get('len')) ? +Q.get('len') : 12, enf: Q.has('enf') ? clampN(+Q.get('enf'), 0, 3) : 2, ind: Q.has('ind') ? Q.get('ind') === '1' : true, preset: Q.get('preset') || '', go: Q.get('go') === '1',
 };
 if (!CFG.gear.length) CFG.gear = ['trawl', 'gillnet', 'troll'];
 function clampN(x, a, b) { return isNaN(x) ? a : Math.max(a, Math.min(b, x)); }
@@ -43,16 +43,16 @@ const colorFor = i => i < COLORS.length ? COLORS[i] : `hsl(${(i * 47) % 360} 80%
 
 // ---------------- rules (from the design doc)
 const SPECIES = {
-  mackerel: { name: 'Atlantic mackerel', file: 'AtlanticMackerel', kg: [0.3, 0.9], target: true, len: 1.0, speed: 2.6, depth: [-1.6, -0.8], color: '#7be0a0' },
+  mackerel: { name: 'Round sardinella', file: 'RoundSardinella', kg: [0.2, 0.5], target: true, len: 1.0, speed: 2.6, depth: [-1.6, -0.8], color: '#7be0a0' },
   mahi: { name: 'Mahi mahi', file: 'MahiMahi', kg: [7, 15], target: true, len: 1.9, speed: 3.2, depth: [-0.9, -0.5], color: '#7be0a0' },
-  shark: { name: 'Great white shark', file: 'GreatWhiteShark', kg: [1500, 2400], target: false, len: 4.2, speed: 2.0, depth: [-2.6, -1.4], color: '#ff7a6b' },
-  angel: { name: 'Emperor angelfish', file: 'EmperorAngelfish', kg: [0.45, 1.36], target: false, len: 0.9, speed: 1.4, depth: [-2.8, -2.0], color: '#ff7a6b' },
+  shark: { name: 'Blue shark', file: 'BlueShark', kg: [40, 180], target: false, len: 4.2, speed: 2.0, depth: [-2.6, -1.4], color: '#ff7a6b' },
+  angel: { name: 'Guinean angelfish', file: 'QueenAngelfish', kg: [0.45, 1.36], target: false, len: 0.9, speed: 1.4, depth: [-2.8, -2.0], color: '#ff7a6b' },
   jelly: { name: 'Moon jellyfish', file: null, kg: [0.5, 2], target: false, len: 0.8, speed: 0.35, depth: [-1.3, -0.4], color: '#ff7a6b' },
 };
 const START = { mackerel: 56, mahi: 12, shark: 3, angel: 30, jelly: 2 };
 const CAP = { mackerel: 90, mahi: 18, shark: 5, angel: 38, jelly: 45 };
 const GRAPH = [ // live graph lines: % of the starting number
-  { k: 'here', label: 'Mackerel here', col: '#7be0a0' }, { k: 'mackerel', label: 'Mackerel (all, incl. moved away)', col: '#7be0a0', dash: [6, 4], thin: true }, { k: 'mahi', label: 'Mahi mahi', col: '#ffd866' },
+  { k: 'here', label: 'Sardinella here', col: '#7be0a0' }, { k: 'mackerel', label: 'Sardinella (all, incl. moved away)', col: '#7be0a0', dash: [6, 4], thin: true }, { k: 'mahi', label: 'Mahi mahi', col: '#ffd866' },
   { k: 'shark', label: 'Sharks', col: '#ff7a6b' }, { k: 'angel', label: 'Angelfish', col: '#c59cff' },
   { k: 'weed', label: 'Seaweed', col: '#3fbf6a', dash: [4, 3] }, { k: 'plankton', label: 'Plankton', col: '#7fd0ff', dash: [2, 3] },
   { k: 'jelly', label: 'Jellyfish (100% = bloom)', col: '#f3b6d8' },
@@ -234,7 +234,7 @@ function addPlayer(name, color, opt = {}) {
   p.baseColor = color; PLAYERS.push(p); if (MULTI || MODE === 'join') addLabel(p); return p;
 }
 function setRole(p, role) {
-  role = ROLES[role] ? role : 'fisher'; p.role = role; const col = role === 'fisher' ? p.baseColor || p.color : ROLES[role].col; p.color = col;
+  role = ['fisher', 'patrol', 'ngo', 'sci'].includes(role) ? role : 'fisher'; p.role = role; const col = role === 'fisher' ? p.baseColor || p.color : ROLES[role].col; p.color = col;
   const hull = p.boat.children[0]; if (hull) hull.material.color.set(col);
   if (p.label) { p.label.style.borderColor = col; p.label.innerHTML = `<i style="background:${col}"></i>${role === 'fisher' ? '' : (role === 'patrol' ? 'Patrol' : role === 'ngo' ? 'Guardians' : 'Science') + ' · '}${p.name}`; }
 }
@@ -355,7 +355,7 @@ function updateFish(dt) {
         else f.goal.set(rand(-W + 20, W - 4), rand(f.sp.depth[0], f.sp.depth[1]), rand(-H + 4, H - 4));
       }
       desired = f.goal.clone().sub(p).normalize().multiplyScalar(f.sp.speed * (f.kind === 'angel' ? 0.5 : 0.8) * (0.4 + 0.6 * E.O));
-      // sharks hunt mackerel now and then (they are part of the food web, not just bycatch)
+      // sharks hunt sardinella now and then (they are part of the food web, not just bycatch)
       if (f.kind === 'shark') { const prey = FISH.find(o => !o.caught && o.kind === 'mackerel' && !o.inNet && o.holder.position.distanceTo(p) < 3); if (prey && rnd() < dt * 0.15) removeFish(prey); }
     }
     f.vel.lerp(desired, 1 - Math.exp(-dt * 1.5)); p.addScaledVector(f.vel, dt);
@@ -378,7 +378,7 @@ function newDay() {
   if (S.day > S.len) return endSeason();
   feed('Day ' + S.day + ' of ' + S.len + ' · ' + temp().toFixed(1) + ' °C', 'info');
 }
-function heatWave() { E.heatDone = true; E.shift = 3; E.shiftDays = 3; event('heat', 'Heat wave!', 'The sea is 3 °C warmer for the next 3 days. Watch the oxygen, the mackerel and the jellyfish.', 1); }
+function heatWave() { E.heatDone = true; E.shift = 3; E.shiftDays = 3; event('heat', 'Heat wave!', 'The sea is 3 °C warmer for the next 3 days. Watch the oxygen, the sardinella and the jellyfish.', 1); }
 function coldSnap() { E.shift = -3; E.shiftDays = 3; event('cold', 'Cold snap', 'The sea is 3 °C cooler for the next 3 days.', 1); }
 
 // ---------------- the living sea: food web + temperature (one step per in-game day)
@@ -386,7 +386,7 @@ const E = { plankton: 0.85, away: 0, O: 1, shift: 0, shiftDays: 0, hist: [], eve
 const dayF = () => S.day - 1 + S.t / DAY;
 function temp() { return CFG.temp + CFG.warm * dayF() / Math.max(1, S.len - 1) + E.shift; }
 const oxygen = T => clamp(1 - 0.055 * (T - 20), 0.45, 1);        // warm water holds less oxygen
-const presence = T => clamp(1 - (T - 21) / 4, 0.12, 1);         // mackerel are a cool-water fish: they leave as it warms
+const presence = T => clamp(1 - (T - 21) / 4, 0.12, 1);         // sardinella are a cool-water fish: they leave as it warms
 const totalMack = () => count('mackerel') + E.away;
 function removeSome(kind, n) { const list = FISH.filter(f => f.kind === kind && !f.caught && !f.inNet); for (let i = 0; i < n && list.length; i++) removeFish(list.splice(Math.floor(rnd() * list.length), 1)[0]); }
 function addSome(kind, n) { if (n <= 0) return; if (kind === 'mackerel') { while (n > 0) { const m = Math.min(7, n); spawnSchool(m); n -= m; } } else for (let i = 0; i < n; i++) spawnFish(kind, kind === 'jelly' ? null : FISH.find(f => f.kind === kind && !f.caught)?.holder.position); }
@@ -404,12 +404,12 @@ function ecoDay() {
   const T = temp(), O = oxygen(T), hab = envHealth(); E.O = O;
   let nM = count('mackerel'), nMa = count('mahi'), nS = count('shark'), nA = count('angel'), nJ = count('jelly');
   const M = nM + E.away;
-  // plankton: grows, is eaten by mackerel and jellyfish; very warm water slows it down
+  // plankton: grows, is eaten by sardinella and jellyfish; very warm water slows it down
   E.plankton = clamp(E.plankton + 0.55 * E.plankton * (1 - E.plankton) * (T > 25 ? 0.6 : 1) - 0.0022 * M * E.plankton - 0.007 * nJ * E.plankton, 0.05, 1);
   // mackerel: born from plankton, eaten by mahi and sharks
   const mBirth = Math.max(0, Math.round(0.5 * O * E.plankton * M * (1 - M / CAP.mackerel)));
   const eatMahi = Math.round(nMa * 0.36 * nM / (nM + 25)), eatShark = Math.round(nS * 0.8 * nM / (nM + 25));
-  // mahi need about 3 mackerel each; sharks eat mackerel and mahi
+  // mahi need about 3 sardinella each; sharks eat sardinella and mahi
   const foodMahi = nMa ? clamp(nM / (nMa * 3), 0, 1.5) : 1;
   const maBirth = Math.max(0, Math.round(0.16 * O * Math.min(1, foodMahi) * nMa * (1 - nMa / CAP.mahi)));
   const maStarve = foodMahi < 0.5 ? Math.ceil(nMa * 0.14 * (1 - foodMahi)) : 0;
@@ -429,7 +429,7 @@ function ecoDay() {
   removeSome('shark', sStarve); addSome('shark', sBirth);
   removeSome('angel', aLoss); addSome('angel', aBirth);
   if (jChange > 0) addSome('jelly', jChange); else removeSome('jelly', -jChange);
-  // range shift: move mackerel away to cooler/deeper water (or back) to match the temperature
+  // range shift: move sardinella away to cooler/deeper water (or back) to match the temperature
   const Mt = count('mackerel') + E.away, wantHere = Math.round(Mt * share), here = count('mackerel');
   if (here > wantHere) { removeSome('mackerel', here - wantHere); E.away += here - wantHere; }
   else if (here < wantHere && E.away > 0) { const back = Math.min(E.away, wantHere - here); E.away -= back; addSome('mackerel', back); }
@@ -444,12 +444,12 @@ function explain(T, O) {
   const now = snapshot(); E.prev.push(now); const old = E.prev[Math.max(0, E.prev.length - 4)];
   const pct = (a, b) => b ? Math.round((a - b) / b * 100) : 0;
   const dM = pct(now.mackerel, old.mackerel), dMa = pct(now.mahi, old.mahi), dA = pct(now.angel, old.angel);
-  if (T > 21 && now.here < now.mackerel * 0.85) event('shift', 'Mackerel are moving away', 'The water is ' + T.toFixed(1) + ' °C. Atlantic mackerel like cooler water, so ' + E.away + ' have moved north and deeper. Fewer here for you, the mahi and the sharks.', 4);
+  if (T > 21 && now.here < now.mackerel * 0.85) event('shift', 'Sardinella are moving away', 'The water is ' + T.toFixed(1) + ' °C. Round sardinella like cooler water, so ' + E.away + ' have moved north and deeper. Fewer here for you, the mahi and the sharks.', 4);
   if (O < 0.85) event('oxy', 'Warm water, less oxygen', 'Oxygen is down to ' + Math.round(O * 100) + '%. Fish swim slower and spread out; they are harder to find and grow more slowly.', 4);
-  if (dM <= -30) event('mackDown', 'Mackerel down ' + (-dM) + '%', 'Less food for mahi and sharks: they will go hungry or leave. Plankton has fewer grazers, which helps jellyfish.', 3);
-  if (dM >= 20 && (now.mahi + now.shark) < (E.s0.mahi + E.s0.shark) * 0.7) event('mackUp', 'Mackerel up ' + dM + '%', 'With fewer mahi and sharks eating them, more young mackerel survive.', 3);
-  if (now.mahi && now.mackerel / now.mahi < 1.5) event('mahiHungry', 'Mahi are going hungry', 'There are not enough mackerel for the mahi mahi to eat. Expect their numbers to drop.', 4);
-  if (dMa <= -30) event('mahiDown', 'Mahi down ' + (-dMa) + '%', 'Mahi eat mackerel. Fewer mahi means more mackerel survive, for now.', 4);
+  if (dM <= -30) event('mackDown', 'Sardinella down ' + (-dM) + '%', 'Less food for mahi and sharks: they will go hungry or leave. Plankton has fewer grazers, which helps jellyfish.', 3);
+  if (dM >= 20 && (now.mahi + now.shark) < (E.s0.mahi + E.s0.shark) * 0.7) event('mackUp', 'Sardinella up ' + dM + '%', 'With fewer mahi and sharks eating them, more young sardinella survive.', 3);
+  if (now.mahi && now.mackerel / now.mahi < 1.5) event('mahiHungry', 'Mahi are going hungry', 'There are not enough sardinella for the mahi mahi to eat. Expect their numbers to drop.', 4);
+  if (dMa <= -30) event('mahiDown', 'Mahi down ' + (-dMa) + '%', 'Mahi eat sardinella. Fewer mahi means more sardinella survive, for now.', 4);
   if (now.jelly >= 15) event('bloom', 'Jellyfish bloom!', 'Warm water and fewer fish eating plankton let jellyfish take over. They clog nets and eat fish eggs and larvae.', 5);
   if (now.weed < 0.5) event('weed', 'Seaweed below half', 'The reefs are losing their seaweed. Angelfish lose their homes and will not breed.', 4);
   if (dA <= -25) event('angelDown', 'Angelfish down ' + (-dA) + '%', 'Reef fish depend on healthy seaweed. Trawling the reefs and heat both hurt them.', 4);
@@ -537,11 +537,11 @@ function endSeasonSolo() {
   const rows = Object.entries(S.byGear).filter(([, v]) => v.target + v.bycatch > 0 || v.sets).map(([g, v]) => {
     const tot = v.target + v.bycatch; return `<tr><td>${GEAR[g].name}</td><td>${kgFmt(v.target)}</td><td>${kgFmt(v.bycatch)}</td><td>${tot ? Math.round(v.bycatch / tot * 100) : 0}%</td><td>${g === 'trawl' ? Math.round(v.weedLost / WEEDS.length * 100) + '%' : '0%'}</td></tr>`; }).join('');
   const sp = Object.entries(S.totals).map(([k, v]) => `${v.n} ${SPECIES[k].name} (${kgFmt(v.kg)})`).join(', ') || 'nothing';
-  const keys = [['mackerel', 'Atlantic mackerel (all)'], ['here', 'Mackerel in your area'], ['mahi', 'Mahi mahi'], ['shark', 'Sharks'], ['angel', 'Emperor angelfish'], ['jelly', 'Moon jellyfish'], ['weed', 'Seaweed health'], ['plankton', 'Plankton'], ['T', 'Water °C'], ['O', 'Oxygen']];
+  const keys = [['mackerel', 'Round sardinella (all)'], ['here', 'Sardinella in your area'], ['mahi', 'Mahi mahi'], ['shark', 'Sharks'], ['angel', 'Guinean angelfish'], ['jelly', 'Moon jellyfish'], ['weed', 'Seaweed health'], ['plankton', 'Plankton'], ['T', 'Water °C'], ['O', 'Oxygen']];
   const fmt = (k, v) => k === 'weed' || k === 'plankton' || k === 'O' ? Math.round(v * 100) + '%' : k === 'T' ? v.toFixed(1) : v;
   const popRows = keys.map(([k, n]) => { const vals = E.hist.map(h => h[k]); return `<tr><td>${n}</td><td>${fmt(k, s0[k])}</td><td>${fmt(k, Math.min(...vals))}</td><td>${fmt(k, Math.max(...vals))}</td><td>${fmt(k, end[k])}</td></tr>`; }).join('');
   const evs = E.events.map(e => `<li><b>Day ${e.day}: ${e.title}.</b> ${e.text}</li>`).join('') || '<li>A calm season: no big changes.</li>';
-  const lesson = t + b === 0 ? 'You didn\'t land any fish this season. Try lowering the trawl through a school, setting a gillnet across their path, or trolling past a weed mat.' : b > t ? 'You brought in more bycatch than target fish. A few sharks outweigh a whole hold of mackerel.'
+  const lesson = t + b === 0 ? 'You didn\'t land any fish this season. Try lowering the trawl through a school, setting a gillnet across their path, or trolling past a weed mat.' : b > t ? 'You brought in more bycatch than target fish. A few sharks outweigh a whole hold of sardinella.'
     : eh < 0.5 ? 'You caught plenty, but the trawl stripped the seaweed. With less habitat, angelfish and the reef food web recover slowly.'
     : 'Good balance: a decent catch, little bycatch and a healthy sea floor.';
   $('endBody').innerHTML = `<h2>Season report · class ${CFG.code}</h2><p class="mute small">${settingsText()}</p>
@@ -554,7 +554,7 @@ function endSeasonSolo() {
     <table><tr><th>Gear</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed lost</th></tr>${rows || '<tr><td colspan="5">No fishing this season.</td></tr>'}</table>
     <p>${lesson}</p>
     <h3 class="noprint">Quick quiz</h3><div class="qz noprint" id="qz"></div>
-    <p class="mute small">Real world: bottom trawls often have the highest bycatch of any gear; trolling and pole-and-line among the lowest. As the ocean warms, many cool-water fish such as mackerel are shifting toward the poles and into deeper water, and warm water holds less oxygen.</p>
+    <p class="mute small">Real world: bottom trawls often have the highest bycatch of any gear; trolling and pole-and-line among the lowest. Off West Africa, round sardinella (Senegal\'s most eaten fish) are moving north to cooler water as the sea warms, and fishers say industrial trawlers have taken many of the rest. Warm water also holds less oxygen.</p>
     <div class="row noprint"><button class="primary" id="again">Play another season</button><button id="bPrint">Print / save as PDF</button><button id="bCsv">Download the data (CSV)</button><a href="trawler-lab.html" target="_blank" style="color:inherit;text-decoration:none"><button>Worksheets</button></a></div>`;
   $('end').hidden = false; $('hud').hidden = true; $('toast').classList.remove('on'); $('banner').classList.remove('on'); $('evMenu').hidden = true;
   drawGraph($('bigGraph'), true); showQuiz($('qz'), buildQuiz());
@@ -585,15 +585,15 @@ function legendHTML() { return GRAPH.map(g => `<span><i style="background:${g.co
 function buildQuiz() {
   const s0 = E.s0, end = E.hist[E.hist.length - 1], { t, b } = totals(), qs = [];
   const ch = k => end[k] / Math.max(1, s0[k]) - 1;
-  const fish = ['here', 'mahi', 'shark', 'angel'], names = { here: 'Atlantic mackerel (in your area)', mahi: 'Mahi mahi', shark: 'Sharks', angel: 'Emperor angelfish' };
+  const fish = ['here', 'mahi', 'shark', 'angel'], names = { here: 'Round sardinella (in your area)', mahi: 'Mahi mahi', shark: 'Sharks', angel: 'Guinean angelfish' };
   const worst = fish.slice().sort((a, c) => ch(a) - ch(c))[0];
   qs.push({ q: 'Look at your graph. Which population fell the most (as a share of where it started)?', opts: fish.map(k => names[k]), a: fish.indexOf(worst), why: names[worst] + ' changed by ' + Math.round(ch(worst) * 100) + '% this season.' });
   const share = t + b ? Math.round(b / (t + b) * 100) : 0, bands = ['Under 10%', '10–30%', '30–60%', 'Over 60%'], bi = share < 10 ? 0 : share < 30 ? 1 : share < 60 ? 2 : 3;
   qs.push({ q: 'About how much of everything you caught (by weight) was bycatch?', opts: bands, a: bi, why: 'Your bycatch was ' + share + '% of your catch (' + kgFmt(b) + ' of ' + kgFmt(t + b) + ').' });
-  qs.push({ q: 'In this sea, what do mahi mahi eat?', opts: ['Atlantic mackerel', 'Seaweed', 'Jellyfish', 'Sharks'], a: 0, why: 'Mahi hunt mackerel, so when mackerel are fished out, mahi go hungry.' });
+  qs.push({ q: 'In this sea, what do mahi mahi eat?', opts: ['Round sardinella', 'Seaweed', 'Jellyfish', 'Sharks'], a: 0, why: 'Mahi hunt sardinella, so when sardinella are fished out, mahi go hungry.' });
   const warm = E.maxT > 21.5;
-  qs.push(warm ? { q: 'The water went above 21 °C. What did the mackerel do?', opts: ['Moved away to cooler, deeper water', 'Grew faster', 'Nothing changed', 'Turned into jellyfish food only'], a: 0, why: 'Atlantic mackerel are a cool-water fish. ' + Math.max(0, ...E.hist.map(h => h.mackerel - h.here)) + ' left the area at the warmest point.' }
-    : { q: 'If the sea warmed by 4 °C, what would most likely happen?', opts: ['Mackerel move away, oxygen drops and jellyfish bloom', 'More oxygen and more mackerel', 'Nothing: fish do not notice temperature', 'Seaweed grows twice as fast'], a: 0, why: 'Warm water holds less oxygen, cool-water fish like mackerel move north and deeper, and jellyfish do well.' });
+  qs.push(warm ? { q: 'The water went above 21 °C. What did the sardinella do?', opts: ['Moved away to cooler, deeper water', 'Grew faster', 'Nothing changed', 'Turned into jellyfish food only'], a: 0, why: 'Round sardinella move to cooler water when the sea gets too warm. ' + Math.max(0, ...E.hist.map(h => h.mackerel - h.here)) + ' left the area at the warmest point.' }
+    : { q: 'If the sea warmed by 4 °C, what would most likely happen?', opts: ['Sardinella move away, oxygen drops and jellyfish bloom', 'More oxygen and more mackerel', 'Nothing: fish do not notice temperature', 'Seaweed grows twice as fast'], a: 0, why: 'Warm water holds less oxygen, cool-water fish like sardinella move north and deeper, and jellyfish do well.' });
   const used = Object.entries(S.byGear).filter(([, v]) => v.target + v.bycatch > 0);
   if (used.length > 1) { const best = used.map(([g, v]) => [g, v.bycatch / (v.target + v.bycatch)]).sort((a, c) => a[1] - c[1])[0][0];
     qs.push({ q: 'Which gear had the lowest share of bycatch in your season?', opts: used.map(([g]) => GEAR[g].name), a: used.findIndex(([g]) => g === best), why: GEAR[best].name + ' had the lowest bycatch share in your run.' }); }
@@ -622,14 +622,14 @@ function csv() {
   const blob = new Blob(['# Trawler class ' + CFG.code + ', ' + settingsText() + '\n' + head.join(',') + '\n' + body], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'trawler-' + CFG.code + '-season.csv'; a.click();
 }
-function settingsText() { return `enforcement: ${ENFS[CFG.enf]}, start ${CFG.temp} °C, warming +${CFG.warm} °C, ${CFG.heat ? 'heat wave, ' : ''}gear: ${CFG.gear.map(g => GEAR[g].name).join(' / ')}, quota: ${CFG.quota ? kgFmt(CFG.quota) : 'none'}, ${CFG.closed ? 'reefs closed' : 'no closed areas'}, ${CFG.len} days`; }
+function settingsText() { return `enforcement: ${ENFS[CFG.enf]}, industrial trawler: ${CFG.ind ? 'yes' : 'no'}, start ${CFG.temp} °C, warming +${CFG.warm} °C, ${CFG.heat ? 'heat wave, ' : ''}gear: ${CFG.gear.map(g => GEAR[g].name).join(' / ')}, quota: ${CFG.quota ? kgFmt(CFG.quota) : 'none'}, ${CFG.closed ? 'reefs closed' : 'no closed areas'}, ${CFG.len} days`; }
 
 // ---------------- closed reefs: red buoys round each reef
 const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visible = false;
 for (const r of REEFS) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshLambertMaterial({ color: i % 2 ? '#ffffff' : '#e8403a' })); b.position.set(r.x + Math.cos(a) * (r.r + 1.5), 0.08, r.z + Math.sin(a) * (r.r + 1.5)); closedMarks.add(b); }
 
 // ---------------- setup screen
-function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); p.set('enf', CFG.enf); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
+function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); p.set('enf', CFG.enf); p.set('ind', CFG.ind ? 1 : 0); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
 function setupUI() {
   const opt = (id, get, set) => { const el = $(id); const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', get(b.dataset.v))); el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); sync(); }); sync(); return sync; };
   $('sCode').value = CFG.code;
@@ -641,10 +641,11 @@ function setupUI() {
     opt('sQuota', v => +v === CFG.quota, v => CFG.quota = +v),
     opt('sClosed', v => (v === '1') === CFG.closed, v => CFG.closed = v === '1'),
     opt('sEnf', v => +v === CFG.enf, v => CFG.enf = +v),
+    opt('sInd', v => (v === '1') === CFG.ind, v => CFG.ind = v === '1'),
   ];
   const T = $('sT'); T.value = CFG.temp; $('sTv').textContent = CFG.temp; T.oninput = () => { CFG.temp = +T.value; $('sTv').textContent = CFG.temp; };
-  const P = { gear: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false }, web: { temp: 19, warm: 0, heat: false, gear: ['trawl'], quota: 0, closed: false },
-    warm: { temp: 20, warm: 4, heat: true, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false }, rules: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 600, closed: true } };
+  const P = { gear: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false, ind: false }, web: { temp: 19, warm: 0, heat: false, gear: ['trawl'], quota: 0, closed: false, ind: false },
+    warm: { temp: 20, warm: 4, heat: true, gear: ['trawl', 'gillnet', 'troll'], quota: 0, closed: false, ind: false }, rules: { temp: 19, warm: 0, heat: false, gear: ['trawl', 'gillnet', 'troll'], quota: 600, closed: true, ind: true } };
   document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { Object.assign(CFG, JSON.parse(JSON.stringify(P[b.dataset.p]))); CFG.preset = b.dataset.p; predMount($('sPredBox')); T.value = CFG.temp; $('sTv').textContent = CFG.temp; syncs.forEach(f => f()); document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); });
   if (CFG.preset) document.querySelector(`[data-p="${CFG.preset}"]`)?.classList.add('on');
   if (Q.has('temp') || Q.has('gear') || CFG.preset) $('teacher').open = true;
@@ -679,7 +680,7 @@ function startSeason(len) {
   document.querySelectorAll('[data-gear]').forEach(b => b.hidden = !CFG.gear.includes(b.dataset.gear));
   E.O = oxygen(temp()); const sn = snapshot(); E.s0 = { ...sn }; E.hist = [sn]; E.prev = [sn]; E.maxT = E.minT = sn.T;
   $('legend').innerHTML = legendHTML();
-  banner('Welcome, captain', 'The village on the island needs your fish, and a healthy sea for its future. Bring back mackerel and mahi mahi. Sharks, angelfish and jellyfish are bycatch. Each day the sea answers what you do: watch the graph.' + (CFG.quota ? ' Quota: ' + kgFmt(CFG.quota) + '.' : '') + (CFG.closed ? ' The reefs (red and white buoys) are closed.' : ''));
+  banner('Welcome, captain', 'You fish from a village on the coast of Senegal, where wooden pirogues share the sea with big industrial trawlers. The village needs your fish, and a healthy sea for its future. Bring back sardinella and mahi mahi. Sharks, angelfish and jellyfish are bycatch. Each day the sea answers what you do: watch the graph.' + (CFG.quota ? ' Quota: ' + kgFmt(CFG.quota) + '.' : '') + (CFG.closed ? ' The reefs (red and white buoys) are closed.' : ''));
   hud();
 }
 const clock = new THREE.Clock(); let hudT = 0;
@@ -715,8 +716,8 @@ function frame() {
 // ---------------- "Before you sail": a prediction tied to the experiment, checked in the report (LM-GM: hypothesis → reflect)
 const PQ = {
   gear: { q: 'Which gear will have the biggest share of bycatch?', o: [['trawl', 'The trawl'], ['gillnet', 'The gillnet'], ['troll', 'Trolling lines']] },
-  web: { q: 'If lots of mackerel are fished out, what will happen to the mahi mahi?', o: [['down', 'They go down'], ['up', 'They go up'], ['same', 'They stay about the same']] },
-  warm: { q: 'As the water warms by 4 °C, what will the mackerel in our area do?', o: [['away', 'Move away to cooler water'], ['more', 'Grow in number'], ['stay', 'Stay the same']] },
+  web: { q: 'If lots of sardinella are fished out, what will happen to the mahi mahi?', o: [['down', 'They go down'], ['up', 'They go up'], ['same', 'They stay about the same']] },
+  warm: { q: 'As the water warms by 4 °C, what will the sardinella in our area do?', o: [['away', 'Move away to cooler water'], ['more', 'Grow in number'], ['stay', 'Stay the same']] },
   rules: { q: 'With a quota and closed reefs, will the seaweed stay above 80%?', o: [['yes', 'Yes, it stays healthy'], ['no', 'No, it still gets torn up']] },
 };
 const predKey = () => CFG.preset && PQ[CFG.preset] ? CFG.preset : 'gear';
@@ -735,8 +736,8 @@ function predOutcome() {
     const used = Object.entries(S.byGear).filter(([, v]) => v.target + v.bycatch > 0);
     if (used.length < 2) { why = used.length ? `You only fished with the ${GEAR[used[0][0]].name.toLowerCase()} this season, so you can't compare yet. Play again with another gear (same class code) to test your prediction.` : 'You didn\'t land any fish, so there is nothing to compare yet.'; }
     else { const w = used.map(([g, v]) => [g, v.bycatch / (v.target + v.bycatch)]).sort((a, b) => b[1] - a[1])[0]; got = w[0]; why = `${GEAR[got].name} had the biggest bycatch share: ${Math.round(w[1] * 100)}% of what it caught.`; }
-  } else if (k === 'web') { const r = end.mahi / Math.max(1, s0.mahi); got = r < 0.9 ? 'down' : r > 1.1 ? 'up' : 'same'; why = `Mahi mahi went from ${s0.mahi} to ${end.mahi}${end.here < s0.here ? `, while mackerel here went from ${s0.here} to ${end.here}` : ''}.`; }
-  else if (k === 'warm') { const left = end.mackerel - end.here; got = (left >= 5 || end.here < s0.here * 0.7) ? 'away' : end.mackerel > s0.mackerel * 1.1 ? 'more' : 'stay'; why = `The water reached ${E.maxT.toFixed(1)} °C. Mackerel in our area: ${s0.here} → ${end.here}; mackerel in total (including those that moved away): ${s0.mackerel} → ${end.mackerel}.`; }
+  } else if (k === 'web') { const r = end.mahi / Math.max(1, s0.mahi); got = r < 0.9 ? 'down' : r > 1.1 ? 'up' : 'same'; why = `Mahi mahi went from ${s0.mahi} to ${end.mahi}${end.here < s0.here ? `, while sardinella here went from ${s0.here} to ${end.here}` : ''}.`; }
+  else if (k === 'warm') { const left = end.mackerel - end.here; got = (left >= 5 || end.here < s0.here * 0.7) ? 'away' : end.mackerel > s0.mackerel * 1.1 ? 'more' : 'stay'; why = `The water reached ${E.maxT.toFixed(1)} °C. Sardinella in our area: ${s0.here} → ${end.here}; sardinella in total (including those that moved away): ${s0.mackerel} → ${end.mackerel}.`; }
   else if (k === 'rules') { got = end.weed >= 0.8 ? 'yes' : 'no'; why = `Seaweed ended at ${Math.round(end.weed * 100)}%.`; }
   const lab = v => (P.o.find(o => o[0] === v) || [, '—'])[1];
   return { q: P.q, mine: PRED.v ? lab(PRED.v) : null, real: got ? lab(got) : null, right: !!(PRED.v && got && PRED.v === got), why };
@@ -769,7 +770,8 @@ const fishers = () => Math.max(1, PLAYERS.filter(p => !p.role || p.role === 'fis
 function seaScore() { const h = snapshot(), s0 = E.s0 || h; return (h.weed + Math.min(1, h.mahi / Math.max(1, s0.mahi)) + Math.min(1, h.mackerel / Math.max(1, s0.mackerel))) / 3; }
 function villageDay() {
   if ((S.day - 1) % 2) return;                         // the village takes stock every two days
-  const need = 2 * 55 * fishers(); VIL.food = Math.min(1, VIL.landed / need); VIL.sea = seaScore(); VIL.landed = 0;
+  // kg of target fish the village needs every two days
+  const need = 2 * (8 + 6 * (fishers() - 1)); VIL.food = Math.min(1, VIL.landed / need); VIL.sea = seaScore(); VIL.landed = 0;
   let m = '';
   if (VIL.food >= 0.8 && VIL.sea >= 0.75 && VIL.fam < 30) { VIL.fam++; m = 'A new family has moved to the village: there is food, work and a healthy sea.'; }
   else if (VIL.food < 0.35) { VIL.fam = Math.max(2, VIL.fam - 1); m = 'Not enough fish reached the village. A family has left to find work somewhere else.'; }
@@ -816,18 +818,21 @@ function protest(p, why, by) {
 }
 function survey(by) {
   const h = snapshot(), s0 = E.s0 || h, pc = k => Math.round(h[k] / Math.max(1, s0[k]) * 100), adv = [];
-  if (pc('here') < 60) adv.push('mackerel are low here: catch less, or switch to trolling for mahi');
+  if (pc('here') < 60) adv.push('sardinella are low here: catch less, or switch to trolling for mahi');
   if (h.weed < 0.6) adv.push('the reefs are damaged: closing them would help them grow back');
   if (pc('mahi') < 70) adv.push('mahi mahi are down: leave the weed mats alone for a while');
   if (h.jelly >= 12) adv.push('a jellyfish bloom is building: it usually follows warm water and too few mackerel');
   if (h.O < 0.8) adv.push('oxygen is low in the warm water: fish are slower and more spread out');
   const a = ACTOR; ACTOR = null;
-  banner((by ? by + ' (scientist)' : 'Marine scientists') + ': survey results', `Mackerel ${pc('mackerel')}%, mahi ${pc('mahi')}%, sharks ${pc('shark')}%, angelfish ${pc('angel')}% of the start; seaweed ${Math.round(h.weed * 100)}%. ` + (adv.length ? 'Advice: ' + adv.join('; ') + '.' : 'The sea is in good shape. Keep it that way.'));
+  banner((by ? by + ' (scientist)' : 'Marine scientists') + ': survey results', `Sardinella ${pc('mackerel')}%, mahi ${pc('mahi')}%, sharks ${pc('shark')}%, angelfish ${pc('angel')}% of the start; seaweed ${Math.round(h.weed * 100)}%. ` + (adv.length ? 'Advice: ' + adv.join('; ') + '.' : 'The sea is in good shape. Keep it that way.'));
   ACTOR = a;
 }
 function roleAction(p) {
   const r = p.role, others = PLAYERS.filter(q => q !== p && (!q.role || q.role === 'fisher'));
   const near = d => others.map(q => [q, q.B.pos.distanceTo(p.B.pos)]).filter(x => x[1] < d).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const fac = NPCS.find(x => x.type === 'factory' && !x.hidden && x.mesh.visible && x.pos.distanceTo(p.B.pos) < 12);
+  if (r === 'patrol' && fac) { const v = factoryIllegal(fac); if (v) { factoryAway(fac, 2, 'Patrol ' + p.name + ' caught it ' + v + ' and ordered it out for two days.'); p.st.roleActs++; return; } if (!near(8).length) return toast('The industrial trawler has a licence and is outside the closed areas, so it is fishing legally. Closing more of the sea would change that.'); }
+  if (r === 'ngo' && fac && reefUnder(factNet(fac).x, factNet(fac).z) && !(fac.lastProtest != null && dayF() - fac.lastProtest < 2)) { fac.lastProtest = dayF(); factoryAway(fac, 1, p.name + ' (Ocean Guardians) filmed it dragging its huge net over the reef. The video spread, and the company pulled it out for a day.'); p.st.roleActs++; return; }
   if (r === 'patrol') {
     const q = near(8)[0]; if (!q) return toast('Get closer to a fishing boat to inspect it.');
     const v = violation(q); if (v) { punish(q, v, p.name); p.st.roleActs++; toast('Caught ' + q.name + ': ' + v + '.'); }
@@ -843,8 +848,14 @@ function roleAction(p) {
 }
 
 // --- computer-run boats (when no student plays that role)
-const NPCS = [], NTYPES = ['patrol', 'ngo', 'sci'];
+const NPCS = [], NTYPES = ['patrol', 'ngo', 'sci', 'factory'];
+const FACT = { kg: 0 };
 function npcMesh(type) {
+  if (type === 'factory') {
+    const b = makeBoat('#3a3f44'); b.scale.set(1.8, 1.6, 2.1);
+    const net = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 5), new THREE.MeshBasicMaterial({ map: netTex([9, 10]), transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })); net.rotation.x = -Math.PI / 2; net.position.set(0, -0.9, -6.4); b.add(net);
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 1.2), new THREE.MeshLambertMaterial({ color: '#b33' })); stack.position.set(0, 2.6, 0.4); b.add(stack); return b;
+  }
   const b = makeBoat(ROLES[type].col), flag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 1), new THREE.MeshLambertMaterial({ color: type === 'patrol' ? '#ffffff' : type === 'ngo' ? '#7be0a0' : '#ffffff' }));
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2), new THREE.MeshLambertMaterial({ color: '#dddddd' })); mast.position.set(0, 2.6, -0.6); flag.position.set(0, 3.3, -1.1); b.add(mast); b.add(flag);
   if (type === 'patrol') { const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: '#4fc3f7' })); l.position.set(0, 2.35, 0.9); b.add(l); b.userData.light = l; }
@@ -852,24 +863,45 @@ function npcMesh(type) {
 }
 function addNpc(type) {
   const n = { type, mesh: npcMesh(type), pos: new THREE.Vector3(rand(-20, 30), 0, rand(-H + 8, H - 8)), heading: rand(0, 6.28), goal: null, t: 0, cd: new Map() };
-  n.mesh.position.copy(n.pos); const d = document.createElement('div'); d.className = 'tag npc'; d.style.borderColor = ROLES[type].col; d.innerHTML = `<i style="background:${ROLES[type].col}"></i>${type === 'patrol' ? 'Patrol' : type === 'ngo' ? 'Ocean Guardians' : 'Research boat'}`; $('labels').appendChild(d); n.label = d;
+  n.mesh.position.copy(n.pos); const d = document.createElement('div'); d.className = 'tag npc'; const col = type === 'factory' ? '#3a3f44' : ROLES[type].col; d.style.borderColor = col; d.innerHTML = `<i style="background:${col}"></i>${type === 'patrol' ? 'Patrol' : type === 'ngo' ? 'Ocean Guardians' : type === 'sci' ? 'Research boat' : 'Industrial trawler (foreign-owned)'}`; $('labels').appendChild(d); n.label = d;
   NPCS.push(n); return n;
 }
 function spawnNpcs() {
   for (const n of NPCS) { scene.remove(n.mesh); n.label.remove(); } NPCS.length = 0;
-  for (const t of NTYPES) { if (t === 'patrol' && !CFG.enf) continue; if (PLAYERS.some(p => p.role === t)) continue; addNpc(t); }
+  for (const t of NTYPES) { if (t === 'patrol' && !CFG.enf) continue; if (t === 'factory' && !CFG.ind) continue; if (PLAYERS.some(p => p.role === t)) continue; addNpc(t); }
+  FACT.kg = 0;
+}
+const factNet = n => n.pos.clone().add(new THREE.Vector3(Math.sin(n.heading), 0, Math.cos(n.heading)).multiplyScalar(-13));
+function factoryIllegal(n) { if (!n || n.hidden) return null; const c = factNet(n); return CFG.closed && (inClosed(c.x, c.z) || inClosed(n.pos.x, n.pos.z)) ? 'trawling inside the closed reefs' : null; }
+function factoryAway(n, days, why) {
+  n.hidden = true; n.back = dayF() + days; n.mesh.visible = false; n.label.style.visibility = 'hidden';
+  const a = ACTOR; ACTOR = null; banner('The industrial trawler has left', why); ACTOR = a;
 }
 function npcUpdate(dt) {
   for (const n of NPCS) {
     let goal = null, spd = 4;
-    if (n.type === 'patrol') {
-      const v = PLAYERS.map(p => [p, violation(p), p.B.pos.distanceTo(n.pos)]).filter(x => x[1] && x[2] < 24).sort((a, b) => a[2] - b[2])[0];
-      if (v) { goal = v[0].B.pos; spd = 7.5; if (v[2] < 5.5 && !(n.cd.get(v[0]) > performance.now())) { n.cd.set(v[0], performance.now() + 15000 / S.speedUp); punish(v[0], v[1]); } }
-      if (n.mesh.userData.light) n.mesh.userData.light.material.color.set(v && Math.floor(performance.now() / 250) % 2 ? '#ff5f5f' : '#4fc3f7');
+    if (n.type === 'factory') {
+      if (n.hidden) { if (dayF() >= n.back) { n.hidden = false; n.mesh.visible = true; n.label.style.visibility = ''; n.pos.set(W - 4, 0, rand(-H + 6, H - 6)); const a = ACTOR; ACTOR = null; feed('The industrial trawler is back', 'bad'); ACTOR = a; } else continue; }
+      if (S.day < 3 || (S.day % 4 === 0)) { n.mesh.visible = false; n.label.style.visibility = 'hidden'; continue; } n.mesh.visible = true; n.label.style.visibility = '';   // it arrives on day 3 and goes to port to unload every fourth day
+      // it hunts the biggest school, closed reefs or not, and the catch never reaches the village
+      if (!n.goal || n.t <= 0) { const sc = SCHOOLS.slice().sort((a, b) => FISH.filter(f => f.school === b && !f.caught).length - FISH.filter(f => f.school === a && !f.caught).length)[0]; n.goal = sc ? sc.c.clone() : new THREE.Vector3(rand(-10, W - 8), 0, rand(-H + 6, H - 6)); n.t = 6; }
+      n.t -= dt; goal = n.goal; spd = 3.4;
+      const c = factNet(n);
+      for (const f of FISH) { if (f.caught || f.inNet) continue; if (Math.hypot(f.holder.position.x - c.x, f.holder.position.z - c.z) < 3.6 && rnd() < dt * 0.55) { FACT.kg += f.kg; removeFish(f); } }
+      for (const w of WEEDS) { if (w.s < 0.15) continue; if (Math.hypot(w.x - c.x, w.z - c.z) < 3.6) w.s = Math.max(0, w.s - dt * 0.45); }
+    } else if (n.type === 'patrol') {
+      const fv = NPCS.find(x => x.type === 'factory' && factoryIllegal(x));
+      if (fv && fv.pos.distanceTo(n.pos) < 30) { goal = fv.pos; spd = 7.5; if (fv.pos.distanceTo(n.pos) < 9) factoryAway(fv, 2, 'The patrol caught it trawling inside the closed reefs and ordered it out for two days.'); }
+      let v = null;
+      if (!goal) { v = PLAYERS.map(p => [p, violation(p), p.B.pos.distanceTo(n.pos)]).filter(x => x[1] && x[2] < 24).sort((a, b) => a[2] - b[2])[0];
+        if (v) { goal = v[0].B.pos; spd = 7.5; if (v[2] < 5.5 && !(n.cd.get(v[0]) > performance.now())) { n.cd.set(v[0], performance.now() + 15000 / S.speedUp); punish(v[0], v[1]); } } }
+      if (n.mesh.userData.light) n.mesh.userData.light.material.color.set((v || fv) && Math.floor(performance.now() / 250) % 2 ? '#ff5f5f' : '#4fc3f7');
     } else if (n.type === 'ngo') {
-      const v = PLAYERS.map(p => [p, ngoReason(p), p.B.pos.distanceTo(n.pos)]).filter(x => x[1] && x[2] < 30 && !(x[0].lastProtest != null && dayF() - x[0].lastProtest < 1)).sort((a, b) => a[2] - b[2])[0];
-      if (v) { goal = v[0].B.pos; spd = 6; if (v[2] < 7) { v[0].lastProtest = dayF(); protest(v[0], v[1]); } }
-    } else spd = 2.5;
+      const fv = NPCS.find(x => x.type === 'factory' && !x.hidden && x.mesh.visible && reefUnder(factNet(x).x, factNet(x).z));
+      if (fv && fv.pos.distanceTo(n.pos) < 30 && !(fv.lastProtest != null && dayF() - fv.lastProtest < 2)) { goal = fv.pos; spd = 6; if (fv.pos.distanceTo(n.pos) < 10) { fv.lastProtest = dayF(); factoryAway(fv, 1, 'Ocean Guardians filmed it dragging its huge net over the reef. The video spread, and the company pulled it out for a day.'); } }
+      else { const v = PLAYERS.map(p => [p, ngoReason(p), p.B.pos.distanceTo(n.pos)]).filter(x => x[1] && x[2] < 30 && !(x[0].lastProtest != null && dayF() - x[0].lastProtest < 1)).sort((a, b) => a[2] - b[2])[0];
+        if (v) { goal = v[0].B.pos; spd = 6; if (v[2] < 7) { v[0].lastProtest = dayF(); protest(v[0], v[1]); } } }
+    } else if (n.type === 'sci') spd = 2.5;
     if (!goal) { n.t -= dt; if (!n.goal || n.t <= 0 || n.pos.distanceTo(n.goal) < 3) { const r = pick(REEFS); n.goal = new THREE.Vector3(clamp(r.x + rand(-14, 14), -W + 16, W - 4), 0, clamp(r.z + rand(-14, 14), -H + 4, H - 4)); n.t = rand(8, 16); } goal = n.goal; }
     let dy = Math.atan2(goal.x - n.pos.x, goal.z - n.pos.z) - n.heading; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); n.heading += clamp(dy, -1, 1) * dt * 1.6;
     n.pos.x = clamp(n.pos.x + Math.sin(n.heading) * spd * dt, -W + 12, W); n.pos.z = clamp(n.pos.z + Math.cos(n.heading) * spd * dt, -H, H);
@@ -881,7 +913,7 @@ function npcDay() { if (NPCS.some(n => n.type === 'sci') && S.day > 1 && (S.day 
 // --- report pieces
 function villageHTML() {
   const f0 = VIL.start, f1 = VIL.fam, good = f1 > f0 && VIL.sea >= 0.75, ok = f1 >= f0 - 1;
-  return `<h3>The fishing village</h3><p><b style="color:${good ? 'var(--ok)' : ok ? 'var(--acc)' : 'var(--bad)'}">${good ? 'The village is thriving.' : ok ? 'The village is holding on.' : 'The village is shrinking.'}</b> ${f0} families at the start, ${f1} at the end. The village needs fish landed at the dock to eat and earn, and a healthy sea to have a future: catching more than it needs doesn't help it, but emptying the sea hurts it.</p>`;
+  return `<h3>The fishing village</h3><p><b style="color:${good ? 'var(--ok)' : ok ? 'var(--acc)' : 'var(--bad)'}">${good ? 'The village is thriving.' : ok ? 'The village is holding on.' : 'The village is shrinking.'}</b> ${f0} families at the start, ${f1} at the end. The village needs fish landed at the dock to eat and earn, and a healthy sea to have a future: catching more than it needs doesn't help it, but emptying the sea hurts it.</p>${FACT.kg > 1 ? `<p>The foreign-owned industrial trawler took <b>${kgFmt(FACT.kg)}</b> of fish this season. None of it reached the village: it was shipped abroad.</p>` : ''}`;
 }
 function enfHTML() {
   const bits = [];
@@ -916,7 +948,7 @@ function doAct(p, a, g) {
 function addLabel(p) { const d = document.createElement('div'); d.className = 'tag'; d.style.borderColor = p.color; d.innerHTML = `<i style="background:${p.color}"></i>${p.name}`; $('labels').appendChild(d); p.label = d; }
 const _v = new THREE.Vector3();
 function placeLabels() {
-  for (const n of NPCS) { _v.copy(n.pos); _v.y = 3.6; _v.project(camera); const on = S.running && _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; n.label.style.display = on ? '' : 'none'; if (on) n.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
+  for (const n of NPCS) { _v.copy(n.pos); _v.y = 3.6; _v.project(camera); const on = S.running && n.mesh.visible && _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; n.label.style.display = on ? '' : 'none'; if (on) n.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
   for (const p of PLAYERS) { if (!p.label) continue; _v.copy(p.B.pos); _v.y = 2.8; _v.project(camera);
     const on = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; p.label.style.display = on && (S.running || MULTI) ? '' : 'none';
     if (on) p.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
@@ -984,7 +1016,7 @@ function endClass() {
   }
   rows.sort((x, y) => y.sc - x.sc);
   const s0 = E.s0, en = E.hist[E.hist.length - 1];
-  const checks = s0 && en ? [[en.weed >= 0.7, 'Seaweed stayed above 70%', Math.round(en.weed * 100) + '%'], [en.mahi >= s0.mahi * 0.7, 'Mahi mahi kept at least 70% of their start', s0.mahi + ' → ' + en.mahi], [en.mackerel >= s0.mackerel * 0.6, 'Mackerel (in total) kept at least 60%', s0.mackerel + ' → ' + en.mackerel], [en.angel >= s0.angel * 0.7, 'Angelfish kept at least 70%', s0.angel + ' → ' + en.angel]] : [];
+  const checks = s0 && en ? [[en.weed >= 0.7, 'Seaweed stayed above 70%', Math.round(en.weed * 100) + '%'], [en.mahi >= s0.mahi * 0.7, 'Mahi mahi kept at least 70% of their start', s0.mahi + ' → ' + en.mahi], [en.mackerel >= s0.mackerel * 0.6, 'Sardinella (in total) kept at least 60%', s0.mackerel + ' → ' + en.mackerel], [en.angel >= s0.angel * 0.7, 'Angelfish kept at least 70%', s0.angel + ' → ' + en.angel]] : [];
   const ok = checks.filter(c => c[0]).length;
   const goal = checks.length ? `<h3>Did the class keep the sea healthy?</h3><p><b style="color:${ok === checks.length ? 'var(--ok)' : 'var(--bad)'}">${ok === checks.length ? 'Yes: the whole class kept the sea healthy.' : ok + ' of ' + checks.length + ' checks passed.'}</b> Every boat shares one sea, so the class passes or fails together.</p><ul class="ev">${checks.map(c => `<li>${c[0] ? '✔' : '✘'} ${c[1]} <span class="mute">(${c[2]})</span></li>`).join('')}</ul><p class="mute small">Next season, hold a fishing council: agree on rules (a quota, closed reefs, only some gear) and see if they help.</p>` : '';
   const boats = goal + awardsHTML() + `<h3>Every boat</h3><table><tr><th>Boat</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed torn up</th><th>Fed the village</th><th>Rule breaks</th><th>Score</th></tr>${rows.map(r => `<tr><td><span class="dot" style="background:${r.p.color}"></span> ${r.p.name}</td><td>${kgFmt(r.t)}</td><td>${kgFmt(r.b)}</td><td>${r.t + r.b ? Math.round(r.b / (r.t + r.b) * 100) : 0}%</td><td>${Math.round(r.weed / WEEDS.length * 100)}%</td><td>${kgFmt(r.p.st.fed || 0)}</td><td>${r.p.st.offences || 0}</td><td>${r.sc.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="8">No boats this season.</td></tr>'}</table>
@@ -1077,7 +1109,7 @@ function netTick(dt) {
     b: PLAYERS.map(p => [r(p.B.pos.x), r(p.B.pos.z), r(p.B.heading), r(p.B.speed), GCODE[p.st.gear], p.st.active ? 1 : 0]),
     f: FISH.filter(f => !f.caught).map(f => [f.id, KINDS.indexOf(f.kind), r(f.holder.position.x), r(f.holder.position.y), r(f.holder.position.z), r(f.holder.rotation.y), f.inNet ? 1 : 0]),
     g: PLAYERS.flatMap(p => p.GILLNETS.filter(n => !n.hauled).map(n => [n.id, r(n.g.position.x), r(n.g.position.z), r(n.g.rotation.y), n.len])),
-    m: MATS.map(m => [r(m.mesh.position.x), r(m.mesh.position.z)]), v: [VIL.fam, r(VIL.food), r(VIL.sea)], n: NPCS.map(n => [NTYPES.indexOf(n.type), r(n.pos.x), r(n.pos.z), r(n.heading)]) };
+    m: MATS.map(m => [r(m.mesh.position.x), r(m.mesh.position.z)]), v: [VIL.fam, r(VIL.food), r(VIL.sea)], n: NPCS.map(n => [NTYPES.indexOf(n.type), r(n.pos.x), r(n.pos.z), r(n.heading), n.mesh.visible && !n.hidden ? 1 : 0]), fk: Math.round(FACT.kg) };
   if (netW > 2) { netW = 0; base.weeds = weedStr(); }
   if (netH > 3) { netH = 0; base.hist = E.hist; base.ev = E.events; base.s0 = E.s0; base.maxT = E.maxT; base.minT = E.minT; }
   for (const p of PLAYERS) if (p.conn) netSend(p.conn, { ...base, me: { ...p.st, hold: [], holdN: p.st.hold.length } });
@@ -1134,7 +1166,7 @@ function joinStart(len) {
   if (CUR.role && CUR.role !== 'fisher') document.querySelectorAll('[data-gear]').forEach(b => b.hidden = true);
   S.len = len; S.running = true; $('joinScr').hidden = true; $('end').hidden = true; $('start').hidden = true; $('hud').hidden = false;
   $('legend').innerHTML = legendHTML();
-  banner(CUR.role && CUR.role !== 'fisher' ? ROLES[CUR.role].name + ' ' + CUR.name : 'Welcome, captain ' + CUR.name, CUR.role === 'patrol' ? 'Sail up to fishing boats and inspect them. Catch anyone fishing in a closed area or over the quota.' : CUR.role === 'ngo' ? 'Find boats doing harm (trawling over the reefs, lots of bycatch), film them and report them.' : CUR.role === 'sci' ? 'Sail the sea and run a survey once a day. Your results and advice go to the whole class.' : 'Bring back mackerel and mahi mahi for the village; sharks, angelfish and jellyfish are bycatch. The whole class shares this sea and this village.');
+  banner(CUR.role && CUR.role !== 'fisher' ? ROLES[CUR.role].name + ' ' + CUR.name : 'Welcome, captain ' + CUR.name, CUR.role === 'patrol' ? 'Sail up to fishing boats and inspect them. Catch anyone fishing in a closed area or over the quota.' : CUR.role === 'ngo' ? 'Find boats doing harm (trawling over the reefs, lots of bycatch), film them and report them.' : CUR.role === 'sci' ? 'Sail the sea and run a survey once a day. Your results and advice go to the whole class.' : 'Bring back sardinella and mahi mahi for the village on the coast of Senegal; sharks, angelfish and jellyfish are bycatch. The whole class shares this sea and this village, and so does a foreign-owned industrial trawler.');
   hud();
 }
 function clientFrame(dt) {
@@ -1165,9 +1197,10 @@ function clientFrame(dt) {
   for (const n of d.g) { nseen.add(n[0]); let g = JOIN.nets.get(n[0]); if (!g) { g = gillnetMesh(n[4]); JOIN.nets.set(n[0], g); } g.position.set(n[1], 0, n[2]); g.rotation.y = n[3]; }
   for (const [id, g] of JOIN.nets) if (!nseen.has(id)) { scene.remove(g); JOIN.nets.delete(id); }
   d.m.forEach((m, i) => { if (MATS[i]) { MATS[i].mesh.position.x = m[0]; MATS[i].mesh.position.z = m[1]; } });
+  if (d.fk != null) FACT.kg = d.fk;
   if (d.v) { if (VIL.fam !== d.v[0]) { VIL.fam = d.v[0]; villageShow(); } VIL.food = d.v[1]; VIL.sea = d.v[2]; }
   if (d.n) { d.n.forEach((q, i) => { let n = NPCS[i]; if (!n || n.type !== NTYPES[q[0]]) { if (n) { scene.remove(n.mesh); n.label.remove(); } n = addNpc(NTYPES[q[0]]); NPCS.pop(); NPCS[i] = n; n.pos.set(q[1], 0, q[2]); }
-    n.pos.x += (q[1] - n.pos.x) * k; n.pos.z += (q[2] - n.pos.z) * k; let dh = q[3] - n.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); n.heading += dh * k; n.mesh.position.set(n.pos.x, 0, n.pos.z); n.mesh.rotation.set(0, n.heading, 0); });
+    n.pos.x += (q[1] - n.pos.x) * k; n.pos.z += (q[2] - n.pos.z) * k; let dh = q[3] - n.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); n.heading += dh * k; n.mesh.position.set(n.pos.x, 0, n.pos.z); n.mesh.rotation.set(0, n.heading, 0); n.mesh.visible = q[4] !== 0; n.label.style.visibility = q[4] !== 0 ? '' : 'hidden'; });
     while (NPCS.length > d.n.length) { const n = NPCS.pop(); scene.remove(n.mesh); n.label.remove(); } }
   // steering: send the keys when they change
   JOIN.sendT += dt; const { turn, thr } = ctlInput(CUR), sig = turn + ',' + thr;
