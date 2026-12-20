@@ -1,0 +1,48 @@
+<section id="ef-aq"><style>
+#ef-aq,#ef-trawler{margin:0 calc(50% - 50vw)!important;padding:48px 0 54px!important;font-family:Inter,system-ui,sans-serif}
+#ef-aq{background:#0b2a3a;color:#e6f7ff}#ef-trawler{background:#0f3b4f;color:#eef7fb}
+#ef-aq .in,#ef-trawler .in{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+#ef-aq .ey,#ef-trawler .ey{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#7fd0ff;font-weight:600}
+#ef-aq h2,#ef-trawler h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.6rem,3.2vw,2.3rem);margin:6px 0 10px;line-height:1.1;color:#fff}
+#ef-aq p,#ef-trawler p{line-height:1.6;margin:0 0 12px;color:#cfe6ef}
+#ef-aq ul,#ef-trawler ul{margin:0 0 14px;padding-left:20px;line-height:1.55;color:#cfe6ef}
+#ef-aq .btns,#ef-trawler .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+#ef-aq .b,#ef-trawler .b{display:inline-block;font-weight:650;border-radius:10px;padding:11px 18px;text-decoration:none;border:1.5px solid rgba(255,255,255,.35);color:#fff;cursor:pointer;background:none;font-size:15px}
+#ef-aq .b.p,#ef-trawler .b.p{background:#ffd866;color:#14262e;border-color:#ffd866}
+#ef-aq .stage{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#06202c;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#ef-aq .stage img{width:100%;height:100%;object-fit:cover;display:block}
+#ef-aq .stage .go{position:absolute;inset:auto 0 18px 0;margin:auto;width:max-content}
+#ef-aq .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ef-trawler .shot{border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}#ef-trawler .shot img{width:100%;display:block}
+#ef-trawler .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
+#ef-trawler .modes div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.45;color:#cfe6ef}
+#ef-trawler .modes b{display:block;color:#fff;margin-bottom:2px}
+@media(max-width:860px){#ef-aq .in,#ef-trawler .in{grid-template-columns:1fr}#ef-trawler .modes{grid-template-columns:1fr}}
+</style>
+<div class="in">
+  <div class="stage" id="ef-aq-stage"><img src="https://loicgp22.github.io/efish-aquarium/img/aquarium2-cover.jpg" alt="A Caribbean reef in the Virtual Aquarium 2.0"><button class="b p go" type="button" onclick="var s=document.getElementById('ef-aq-stage');s.innerHTML='<iframe src=&quot;https://loicgp22.github.io/efish-aquarium/unity/&quot; allow=&quot;fullscreen; autoplay&quot; allowfullscreen title=&quot;Virtual Aquarium 2.0&quot;></iframe>';">▶ Start the aquarium</button></div>
+  <div>
+    <span class="ey">Play in your browser</span>
+    <h2>Virtual Aquarium 2.0</h2>
+    <p>Dive into 48 seas, rivers and lakes around the world. Swim among the animals that really live there, tap one to learn about it, then test yourself with the quiz and the Food Web Lab.</p>
+    <ul><li>48 places on a world map, from the Arctic to the Amazon</li><li>241 species to find, each with a species card</li><li>Quizzes and food webs for every place</li></ul>
+    <div class="btns"><a class="b p" href="https://loicgp22.github.io/efish-aquarium/unity/" target="_blank" rel="noopener">Open full screen</a><a class="b" href="#ef-learn">Worksheets &amp; lesson plans ↓</a></div>
+  </div>
+</div>
+</section>
+<section id="ef-trawler">
+<div class="in">
+  <div>
+    <span class="ey">Classroom game · new</span>
+    <h2>Trawler: a living-sea fishing lab</h2>
+    <p>Fish with a trawl, gillnets or trolling lines while a live food web and the water temperature change the sea around you. Bring back mackerel and mahi mahi, and keep the sharks, angelfish and jellyfish out of your net. At the end, a season report shows what your fishing did to the sea.</p>
+    <div class="modes">
+      <div><b>One player</b>On any phone, tablet or computer.</div>
+      <div><b>2–4 boats, one screen</b>A smartboard or touch table: each player gets their own controls.</div>
+      <div><b>The whole class</b>The teacher’s screen shows the sea; students join with a class code on their own devices.</div>
+    </div>
+    <div class="btns"><a class="b p" href="https://loicgp22.github.io/efish-aquarium/trawler.html" target="_blank" rel="noopener">Play Trawler</a><a class="b" href="https://loicgp22.github.io/efish-aquarium/trawler-lab.html" target="_blank" rel="noopener">Worksheets &amp; teacher guide</a></div>
+  </div>
+  <div class="shot"><img src="https://loicgp22.github.io/efish-aquarium/img/trawler-shared.jpg" alt="Four boats fishing the same sea on one screen in Trawler" loading="lazy"></div>
+</div>
+</section>
