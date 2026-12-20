@@ -49,11 +49,36 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 #endBody{max-width:860px}#bigGraph{width:100%;height:260px;display:block;background:rgba(0,0,0,.18);border-radius:10px;margin:8px 0}
 .qz{margin:6px 0 12px}.qz p{margin:6px 0}.qz button{display:block;width:100%;text-align:left;margin:4px 0}.qz button.ok{background:rgba(123,224,160,.25);border-color:var(--ok)}.qz button.no{background:rgba(255,138,122,.22);border-color:var(--bad)}
 .ev{font-size:13px}.ev li{margin:3px 0}
+
+/* multiplayer */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.tag{position:absolute;left:0;top:0;font-size:12px;font-weight:650;background:rgba(9,32,44,.8);border:1.5px solid;border-radius:99px;padding:1px 8px 1px 5px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.tag i,.chip i,#cBoats i,.pad .ph i{width:9px;height:9px;border-radius:50%;display:inline-block}.tag.gone{opacity:.4}
+#cls{left:10px;top:10px;width:250px}#cls .big{font-size:18px;font-weight:700}
+#cBoats{font-size:12.5px;max-height:34vh;overflow:auto;margin-top:4px}#cBoats div{display:grid;grid-template-columns:12px 1fr auto auto auto;gap:6px;align-items:center;padding:2px 0;border-bottom:1px solid var(--line)}#cBoats b{min-width:44px;text-align:right}
+#cls .row{margin-top:8px}#cls .row button{padding:5px 10px;font-size:13px}
+#hud.multi #tr{top:10px}
+#pads{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px;z-index:3;pointer-events:none}
+.pad{flex:1;min-width:0;background:var(--panel);border:2px solid;border-radius:14px;padding:8px 10px;pointer-events:auto}
+.pad .ph{display:flex;align-items:center;gap:6px;font-size:14px}.pad .pg{margin-left:auto;color:var(--mute);font-size:12.5px}
+.pad .pbody{display:flex;gap:10px;align-items:center;margin-top:6px}
+.pad .joy{width:96px;height:96px;flex:none;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid var(--line);position:relative;touch-action:none}
+.pad .knob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;opacity:.9;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pad .pbtns{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}.pad .pbtns button{padding:10px 8px;font-size:14px;width:100%}
+.pad .pdock{display:flex;gap:6px}.pad .pdock button{padding:8px 4px;font-size:13px}
+.pad .pst{display:flex;justify-content:space-between;font-size:12px;margin-top:6px}
+#hud.shared #feed{bottom:auto;top:auto;bottom:200px}#hud.shared #toast{top:14px}
+#hud.shared #evMenu{bottom:200px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px;font-size:14px}.chip.gone{opacity:.45}
+.codebig{font-size:54px;font-weight:800;letter-spacing:.14em;color:var(--acc);line-height:1}
+.setup .modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.setup .modes button{text-align:left;font-size:13px;line-height:1.3;padding:8px 10px}.setup .modes b{display:block;font-size:14px}
+@media (max-width:640px){.pad .joy{width:76px;height:76px}.pad{padding:6px}#cls{width:200px}.setup .modes{grid-template-columns:1fr}}
 @media print{body{background:#fff;color:#000;overflow:visible;height:auto}canvas#gl,#hud,#toast,#banner{display:none!important}.screen{position:static;background:none;padding:0}.card{background:#fff;color:#000;border:0;max-width:none}button,.noprint{display:none!important}.mute{color:#444}#bigGraph{background:#0d3344}table td,table th{border-color:#bbb}}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div id="labels"></div>
 
 <div id="hud" hidden>
   <div class="box" id="tl">
@@ -84,14 +109,35 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <div class="mute">Fish in the area</div><div id="pops2"></div>
   </div>
   <div id="feed"></div>
+  <div class="box" id="cls" hidden>
+    <div class="stat"><span id="cDay" class="big">Day 1</span><span class="mute">The whole class</span></div>
+    <div class="bar"><i id="cDayBar" style="width:0;background:#7fd0ff"></i></div>
+    <div class="stat"><span>Seaweed</span><span id="cEnv">100%</span></div><div class="bar"><i id="cEnvBar" style="width:100%"></i></div>
+    <div class="stat"><span>Water</span><span id="cT">19 °C</span></div>
+    <div class="stat"><span>Oxygen</span><span id="cO">100%</span></div><div class="bar"><i id="cOBar" style="width:100%;background:#7fd0ff"></i></div>
+    <div class="stat"><span style="color:var(--ok)">Catch <b id="cCatch">0 kg</b></span><span style="color:var(--bad)">Bycatch <b id="cBy">0 kg</b></span></div>
+    <div class="mute small" style="margin-top:6px">Boats <span style="float:right">catch · bycatch · score</span></div><div id="cBoats"></div>
+    <div class="row"><button id="cSpeed" title="Speed up time">×1</button><button id="cEvents">Events</button><button id="cPause">Pause</button></div>
+  </div>
 </div>
+<div id="pads" hidden></div>
 <div id="toast"></div><div id="banner"></div>
 
 <div class="screen" id="loading"><div class="card"><h2>Loading the fishing grounds…</h2></div></div>
 <div class="screen" id="start" hidden><div class="card setup">
   <h1>Trawler</h1>
-  <p class="mute">A Copo Studio fishing lab: one boat, one season, a living sea</p>
+  <p class="mute">A Copo Studio fishing lab: one season, a living sea, one boat or a whole class</p>
   <p>Bring back <b style="color:var(--ok)">Atlantic mackerel</b> and <b style="color:var(--ok)">mahi mahi</b>. <b style="color:var(--bad)">Sharks, angelfish and jellyfish</b> are bycatch. Every day the sea answers: the food web shifts with what you take, and the water temperature changes who lives here. Watch the live graph, then read your report.</p>
+  <label>Who's playing?</label>
+  <div class="modes" id="sMode">
+    <button data-v="solo"><b>One player</b>This device, one boat.</button>
+    <button data-v="shared"><b>2–4 boats, one screen</b>A smartboard or touch table: each player gets controls along the bottom.</button>
+    <button data-v="host"><b>Whole class: teacher screen</b>This screen shows the sea; students join on their own devices.</button>
+    <button data-v="join"><b>Join my class</b>Student: type the code on your teacher's screen.</button>
+  </div>
+  <div id="sPlayersRow" hidden><label>Boats on this screen</label><div class="opts" id="sPlayers"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+    <p class="hint small">Keyboard too: boat 1 W A S D + E, boat 2 arrows + Enter, boat 3 I J K L + O, boat 4 T F G H + Y.</p></div>
+  <div id="sNameRow" hidden><label>Your name <span class="hint">Shown on your boat</span></label><input type="text" id="sName" maxlength="16" autocomplete="off" spellcheck="false" style="letter-spacing:0;text-transform:none;width:12em"></div>
   <label>Class code <span class="hint">Everyone with the same code gets the same sea, so results compare fairly.</span></label>
   <input type="text" id="sCode" maxlength="8" autocomplete="off" spellcheck="false">
   <label>Season</label><div class="opts" id="sLen"><button data-v="12">12 days (about 6 min)</button><button data-v="24">24 days (about 12 min)</button></div>
@@ -114,9 +160,20 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
   <p class="mute small">Controls: tap or click the water to steer (or W A S D / arrows). Space uses your gear. Switch gear and unload at the dock. <a href="trawler-lab.html" style="color:var(--acc)">Worksheets &amp; teacher guide</a></p>
   <div class="row"><button class="primary" id="bStart">Start the season</button></div>
 </div></div>
+<div class="screen" id="lobby" hidden><div class="card" style="text-align:center">
+  <p class="mute" style="margin:0">Students: open Trawler, choose <b>Join my class</b> and type</p>
+  <div class="codebig" id="lCode">SEA1</div>
+  <p class="small">or open <a id="lLink" target="_blank" style="color:var(--acc)"></a></p>
+  <p class="mute small" id="lStatus">Opening the class…</p>
+  <h3 style="margin:14px 0 4px">In the class: <span id="lCount">0</span></h3><div id="lList"><span class="mute">Nobody yet.</span></div>
+  <p class="mute small" id="lSettings"></p>
+  <div class="row" style="justify-content:center"><button class="primary" id="lStart">Start the season</button><button onclick="location.href=location.pathname">Back</button></div>
+  <p class="mute small">Students who join late get a boat at the dock. This screen runs the sea: keep it open.</p>
+</div></div>
+<div class="screen" id="joinScr" hidden><div class="card" style="text-align:center"><h2>Class <span id="jCode" style="color:var(--acc)"></span></h2><p id="joinMsg">Connecting…</p><div class="row" style="justify-content:center"><button onclick="location.href=location.pathname">Back</button></div></div></div>
 <div class="screen" id="pause" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="bResume">Resume</button></div></div></div>
 <div class="screen" id="end" hidden><div class="card" id="endBody"></div></div>
 
-<script type="module" src="trawler.js"></script>
+<script type="module" src="trawler.js?v=20261220"></script>
 </body>
 </html>

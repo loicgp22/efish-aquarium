@@ -32,6 +32,14 @@ const rand = (a, b) => a + rnd() * (b - a);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const pick = a => a[Math.floor(rnd() * a.length)];
 const TOUCH = matchMedia('(pointer: coarse)').matches;
+// ---------------- players: solo, several boats on one screen, or a whole class over the network
+const MODE = ['shared', 'host', 'join'].includes(Q.get('mode')) ? Q.get('mode') : 'solo';
+const MULTI = MODE === 'shared' || MODE === 'host';       // one big screen shows the whole sea and every boat
+const NPLAY = clampN(+(Q.get('players') || 2), 2, 4);
+const NET = Q.get('net') === 'bc' ? 'bc' : 'peer';        // bc = BroadcastChannel (same browser, for testing)
+const MYNAME = (Q.get('name') || '').replace(/[<>&"]/g, '').slice(0, 16).trim();
+const COLORS = ['#e8403a', '#ffd866', '#4fc3f7', '#c98bff', '#7be0a0', '#ff9f43', '#f78fb3', '#a3e635', '#38bdf8', '#fb7185', '#facc15', '#34d399'];
+const colorFor = i => i < COLORS.length ? COLORS[i] : `hsl(${(i * 47) % 360} 80% 62%)`;
 
 // ---------------- rules (from the design doc)
 const SPECIES = {
@@ -145,41 +153,51 @@ function makeFish(kind) {
 }
 
 // ---------------- the boat
-const boat = new THREE.Group();
-{
-  const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 5), new THREE.MeshLambertMaterial({ color: '#2f5f8a' })); hull.position.y = 0.2; boat.add(hull);
+function makeBoat(color) {
+  const boat = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 5), new THREE.MeshLambertMaterial({ color })); hull.position.y = 0.2; boat.add(hull);
   const bow = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.8, 4).rotateX(Math.PI / 2).rotateZ(Math.PI / 4), hull.material); bow.scale.set(1, 0.55, 1); bow.position.set(0, 0.2, 3.3); boat.add(bow);
   const deck = new THREE.Mesh(new THREE.BoxGeometry(2, 0.1, 4.8), new THREE.MeshLambertMaterial({ color: '#d9c9a3' })); deck.position.y = 0.72; boat.add(deck);
   const cab = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.3, 1.6), new THREE.MeshLambertMaterial({ color: '#f2f0e8' })); cab.position.set(0, 1.4, 0.9); boat.add(cab);
   const roof = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.15, 1.8), new THREE.MeshLambertMaterial({ color: '#c75b3a' })); roof.position.set(0, 2.1, 0.9); boat.add(roof);
   const frame = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.08, 6, 12, Math.PI), new THREE.MeshLambertMaterial({ color: '#e0a030' })); frame.position.set(0, 0.8, -2.3); boat.add(frame);
+  scene.add(boat); return boat;
 }
-scene.add(boat);
-const B = { pos: new THREE.Vector3(DOCK.x + 6, 0, 0), heading: Math.PI / 2, speed: 0, target: null };
+let boat, B;
+
 
 // gear visuals
 function netTex(rep) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.strokeStyle = 'rgba(240,240,230,.85)'; x.lineWidth = 2; for (let i = 0; i <= 32; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 32); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(32, i); x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; }
-const trawlNet = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshBasicMaterial({ map: netTex([9, 10]), transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
-trawlNet.rotation.x = -Math.PI / 2; trawlNet.renderOrder = 8; trawlNet.visible = false; scene.add(trawlNet);
 const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
-const trollLines = new THREE.Group(); scene.add(trollLines); trollLines.visible = false;
+function makeGearVis() {
+  const trawlNet = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshBasicMaterial({ map: netTex([9, 10]), transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+trawlNet.rotation.x = -Math.PI / 2; trawlNet.renderOrder = 8; trawlNet.visible = false; scene.add(trawlNet);
+  const trollLines = new THREE.Group(); scene.add(trollLines); trollLines.visible = false;
 for (const s of [-1, 1]) { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s * 1, 0.5, -1), new THREE.Vector3(s * 3, 0, -9)]); trollLines.add(new THREE.Line(g, lineMat)); const lure = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff5fa0' })); lure.position.set(s * 3, -0.1, -9); trollLines.add(lure); }
-const GILLNETS = [];
+  return { trawlNet, trollLines };
+}
+let trawlNet, trollLines, GILLNETS = [];
+
+function gillnetMesh(len) {
+  const g = new THREE.Group(); const net = new THREE.Mesh(new THREE.PlaneGeometry(len, 2.4), new THREE.MeshBasicMaterial({ map: netTex([10, 3]), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+  net.position.y = -1.3; g.add(net);
+  for (let i = 0; i <= 6; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshLambertMaterial({ color: '#ff8a2e' })); f.position.set(-len / 2 + len * i / 6, 0.05, 0); g.add(f); }
+  scene.add(g); return g;
+}
+let NETID = 1;
 function setGillnet() {
   if (GILLNETS.filter(g => !g.hauled).length >= 2) return toast('You can only have 2 gillnets in the water. Haul one first.');
   if (inClosed(B.pos.x, B.pos.z)) return toast('Closed area: you can\'t set a net over the reefs.');
   const len = 10, dir = new THREE.Vector3(Math.cos(B.heading), 0, -Math.sin(B.heading)); // across the boat's path
-  const g = new THREE.Group(); const net = new THREE.Mesh(new THREE.PlaneGeometry(len, 2.4), new THREE.MeshBasicMaterial({ map: netTex([10, 3]), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
-  net.position.y = -1.3; g.add(net);
-  for (let i = 0; i <= 6; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshLambertMaterial({ color: '#ff8a2e' })); f.position.set(-len / 2 + len * i / 6, 0.05, 0); g.add(f); }
+  const g = gillnetMesh(len);
   g.position.copy(B.pos).addScaledVector(new THREE.Vector3(Math.sin(B.heading), 0, Math.cos(B.heading)), -4); g.position.y = 0;
-  g.rotation.y = B.heading; scene.add(g);
-  GILLNETS.push({ g, dir, len, catch: [], hauled: false, set: S.day });
+  g.rotation.y = B.heading;
+  GILLNETS.push({ g, dir, len, catch: [], hauled: false, set: S.day, id: NETID++ });
   stats('gillnet').sets++; toast('Gillnet set. Come back later and haul it.');
 }
 
 // ---------------- fish populations
-const FISH = [];
+const FISH = []; let FISHID = 1;
 function spawnFish(kind, near) {
   const sp = SPECIES[kind], f = makeFish(kind);
   let p;
@@ -189,7 +207,7 @@ function spawnFish(kind, near) {
   else p = new THREE.Vector3(rand(-W + 20, W - 4), 0, rand(-H + 4, H - 4));
   p.y = rand(sp.depth[0], sp.depth[1]);
   f.holder.position.copy(p);
-  const a = { kind, sp, ...f, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize().multiplyScalar(sp.speed * 0.5), goal: p.clone(), t: rand(0, 4), school: null, home: null, kg: rand(sp.kg[0], sp.kg[1]), caught: false };
+  const a = { id: FISHID++, kind, sp, ...f, vel: new THREE.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize().multiplyScalar(sp.speed * 0.5), goal: p.clone(), t: rand(0, 4), school: null, home: null, kg: rand(sp.kg[0], sp.kg[1]), caught: false };
   if (kind === 'angel') a.home = REEFS.reduce((b, r) => Math.hypot(r.x - p.x, r.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? r : b, REEFS[0]);
   if (kind === 'mahi') a.home = MATS.reduce((b, m) => m.mesh.position.distanceTo(p) < b.mesh.position.distanceTo(p) ? m : b, MATS[0]);
   FISH.push(a); return a;
@@ -201,6 +219,20 @@ function removeFish(f) { f.caught = true; scene.remove(f.holder); scene.remove(f
 
 // ---------------- game state
 const S = { running: false, day: 1, t: 0, len: SEASONS.short, gear: 'trawl', active: false, hold: [], holdKg: 0, holdCap: 900, trawlKg: 0, totals: {}, byGear: {}, damage: 0, paused: false, speedUp: 1 };
+// fishing state that belongs to each boat; S.gear, S.hold … read and write the current boat (CUR)
+const PKEYS = ['gear', 'active', 'hold', 'holdKg', 'trawlKg', 'totals', 'byGear', 'damage', 'clog', 'quotaHit'];
+const newSt = () => ({ gear: 'trawl', active: false, hold: [], holdKg: 0, trawlKg: 0, totals: {}, byGear: {}, damage: 0, clog: 0, quotaHit: false });
+const PLAYERS = []; let CUR = null, ACTOR = null;
+for (const k of PKEYS) { delete S[k]; Object.defineProperty(S, k, { get() { return CUR.st[k]; }, set(v) { CUR.st[k] = v; }, enumerable: true }); }
+function use(p) { CUR = p; B = p.B; boat = p.boat; trawlNet = p.trawlNet; trollLines = p.trollLines; GILLNETS = p.GILLNETS; }
+function addPlayer(name, color, opt = {}) {
+  const i = opt.ghost ? -1 : PLAYERS.length, g = makeGearVis(), bt = makeBoat(color);
+  const pos = new THREE.Vector3(DOCK.x + 6 + Math.floor(Math.max(0, i) / 6) * 4, 0, ((Math.max(0, i) % 6) - 2.5) * 3.2 * (i < 0 ? 0 : 1));
+  const p = { i, name, color, boat: bt, trawlNet: g.trawlNet, trollLines: g.trollLines, GILLNETS: [], B: { pos, heading: Math.PI / 2, speed: 0, target: null }, st: newSt(), ctl: { turn: 0, thr: 0, joy: null }, conn: opt.conn || null, ghost: !!opt.ghost };
+  bt.position.copy(pos); bt.rotation.y = Math.PI / 2;
+  if (opt.ghost) { bt.visible = false; return p; }
+  PLAYERS.push(p); if (MULTI || MODE === 'join') addLabel(p); return p;
+}
 function stats(g) { return S.byGear[g] || (S.byGear[g] = { target: 0, bycatch: 0, sets: 0, weedLost: 0 }); }
 const kgFmt = k => k >= 1000 ? (k / 1000).toFixed(1) + ' t' : k < 10 && k > 0 ? k.toFixed(1) + ' kg' : Math.round(k) + ' kg';
 function totals() { let t = 0, b = 0; for (const [k, v] of Object.entries(S.totals)) (SPECIES[k].target ? (t += v.kg) : (b += v.kg)); return { t, b }; }
@@ -220,9 +252,7 @@ function addCatch(f, gear) {
 
 // ---------------- update
 function updateBoat(dt) {
-  const K = keys; let turn = 0, thr = 0;
-  if (K.has('a') || K.has('arrowleft')) turn += 1; if (K.has('d') || K.has('arrowright')) turn -= 1;
-  if (K.has('w') || K.has('arrowup')) thr += 1; if (K.has('s') || K.has('arrowdown')) thr -= 0.5;
+  let { turn, thr } = ctlInput(CUR);
   if (turn || thr) B.target = null;
   if (B.target) { // click / tap to move
     const dx = B.target.x - B.pos.x, dz = B.target.z - B.pos.z, d = Math.hypot(dx, dz);
@@ -236,11 +266,31 @@ function updateBoat(dt) {
   B.pos.x = clamp(B.pos.x, -W + 2, W); B.pos.z = clamp(B.pos.z, -H, H);
   if (depthAt(B.pos.x, B.pos.z) > -0.6) { B.pos.addScaledVector(fw, -B.speed * dt * 1.5); B.speed *= -0.3; } // ran aground
   boat.position.copy(B.pos); boat.position.y = Math.sin(performance.now() / 600) * 0.06; boat.rotation.set(0, B.heading, -turn * 0.06 * Math.abs(B.speed) / 4);
+  gearVisual(fw);
+  return fw;
+}
+function gearVisual(fw) {
   // gear follows the boat
   trawlNet.visible = S.active && S.gear === 'trawl';
   if (trawlNet.visible) { trawlNet.position.copy(B.pos).addScaledVector(fw, -7); trawlNet.position.y = Math.max(depthAt(trawlNet.position.x, trawlNet.position.z) + 0.15, -3.9); trawlNet.rotation.z = B.heading; }
   trollLines.visible = S.active && S.gear === 'troll'; trollLines.position.copy(B.pos); trollLines.rotation.y = B.heading;
-  return fw;
+}
+const KEYMAP = [['w', 'a', 's', 'd', 'e'], ['arrowup', 'arrowleft', 'arrowdown', 'arrowright', 'enter'], ['i', 'j', 'k', 'l', 'o'], ['t', 'f', 'g', 'h', 'y']];
+function ctlInput(p) {
+  let turn = 0, thr = 0; const K = keys;
+  if (MODE === 'solo' || MODE === 'join') {
+    if (K.has('a') || K.has('arrowleft')) turn += 1; if (K.has('d') || K.has('arrowright')) turn -= 1;
+    if (K.has('w') || K.has('arrowup')) thr += 1; if (K.has('s') || K.has('arrowdown')) thr -= 0.5;
+    return { turn, thr };
+  }
+  if (MODE === 'shared') {
+    const m = KEYMAP[p.i];
+    if (m) { if (K.has(m[1])) turn += 1; if (K.has(m[3])) turn -= 1; if (K.has(m[0])) thr += 1; if (K.has(m[2])) thr -= 0.5; }
+    const j = p.ctl.joy;   // on-screen stick: push it the way you want the boat to go (north is up)
+    if (j && Math.hypot(j.x, j.y) > 0.15) { let dy = Math.atan2(j.x, j.y) - p.B.heading; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); turn = clamp(dy * 2, -1, 1); thr = Math.min(1, Math.hypot(j.x, j.y)) * (Math.cos(dy) > -0.2 ? 1 : 0.35); }
+    return { turn, thr };
+  }
+  return { turn: p.ctl.turn || 0, thr: p.ctl.thr || 0 };   // host: what the student's device sent
 }
 const inClosed = (x, z) => CFG.closed && REEFS.some(r => Math.hypot(x - r.x, z - r.z) < r.r + 1.5);
 function updateGear(dt, fw) {
@@ -278,7 +328,7 @@ function updateFish(dt) {
   for (const sc of SCHOOLS) {
     sc.t -= dt; if (sc.t <= 0 || sc.c.distanceTo(sc.goal) < 2) { sc.goal.set(rand(-W + 24, W - 6), rand(-1.6, -0.9), rand(-H + 6, H - 6)); sc.t = rand(10, 20); }
     // schools turn away from a fast boat
-    const away = sc.c.clone().sub(B.pos); away.y = 0; const flee = away.length() < 5 && Math.abs(B.speed) > 4.5;
+    let away = null, flee = false; for (const q of PLAYERS) { const d = sc.c.clone().sub(q.B.pos); d.y = 0; if (d.length() < 5 && Math.abs(q.B.speed) > 4.5) { away = d; flee = true; break; } }
     const dir = flee ? away.normalize() : sc.goal.clone().sub(sc.c).normalize();
     sc.vel.lerp(dir.multiplyScalar((flee ? 3.2 : 1.8) * (0.4 + 0.6 * E.O)), 1 - Math.exp(-dt)); sc.c.addScaledVector(sc.vel, dt);
   }
@@ -306,7 +356,7 @@ function updateFish(dt) {
     if (f.holder.userData.mixer) f.holder.userData.mixer.update(dt);
     if (f.holder.userData.bell) { const k = 1 + 0.12 * Math.sin(performance.now() / 400 + f.kg * 9); f.holder.userData.bell.scale.set(k, 2 - k, k); }
     // sonar: highlight fish near the boat
-    const near = Math.hypot(p.x - B.pos.x, p.z - B.pos.z) < 12; f.ring.visible = near; if (near) f.ring.position.set(p.x, 0.05, p.z);
+    const near = PLAYERS.some(q => Math.hypot(p.x - q.B.pos.x, p.z - q.B.pos.z) < 12); f.ring.visible = near; if (near) f.ring.position.set(p.x, 0.05, p.z);
   }
   for (const m of MATS) { m.mesh.position.x += m.vel.x * dt; m.mesh.position.z += m.vel.y * dt; if (Math.abs(m.mesh.position.x) > W - 6) m.vel.x *= -1; if (Math.abs(m.mesh.position.z) > H - 6) m.vel.y *= -1; if (m.mesh.position.x < -10) m.vel.x = Math.abs(m.vel.x); }
 }
@@ -414,13 +464,13 @@ function switchGear(g) {
 
 // ---------------- UI
 const keys = new Set();
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.add(k); if (S.running && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (k === ' ' && S.running) mainAction(); if (k === 'escape' && S.running) togglePause(); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.add(k); if (S.running && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (k === ' ' && S.running && !MULTI) act('main'); if (MODE === 'shared' && S.running) { const pi = KEYMAP.findIndex(m => m[4] === k); if (pi >= 0 && PLAYERS[pi]) { e.preventDefault(); doAct(PLAYERS[pi], 'main'); } } if (k === 'escape' && S.running) togglePause(); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 canvas.addEventListener('pointerdown', e => {
-  if (!S.running || S.paused) return;
+  if (!S.running || S.paused || MULTI) return;
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-  const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { B.target = p; marker.position.set(p.x, 0.06, p.z); marker.visible = true; }
+  const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { B.target = p; marker.position.set(p.x, 0.06, p.z); marker.visible = true; if (MODE === 'join') netSend(JOIN.conn, { t: 'tgt', x: +p.x.toFixed(2), z: +p.z.toFixed(2) }); }
 });
 const marker = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 24), new THREE.MeshBasicMaterial({ color: '#ffd866', depthTest: false })); marker.rotation.x = -Math.PI / 2; marker.renderOrder = 11; marker.visible = false; scene.add(marker);
 
@@ -433,6 +483,7 @@ function mainAction() {
   renderPanel();
 }
 function renderPanel() {
+  if (MULTI) return;
   const g = S.gear, dock = atDock();
   $('gearName').textContent = GEAR[g].name;
   $('bMain').textContent = g === 'trawl' ? (S.active ? 'Haul up trawl' : 'Lower trawl') : g === 'troll' ? (S.active ? 'Reel in lines' : 'Lines out') : 'Set gillnet';
@@ -441,6 +492,7 @@ function renderPanel() {
   document.querySelectorAll('[data-gear]').forEach(b => b.classList.toggle('on', b.dataset.gear === g));
 }
 function hud() {
+  if (MULTI) return classHud();
   const { t, b } = totals(), eh = envHealth();
   $('hDay').textContent = 'Day ' + S.day + ' / ' + S.len;
   $('hDayBar').style.width = Math.round(S.t / DAY * 100) + '%';
@@ -456,13 +508,17 @@ function hud() {
   drawGraph($('graph'), false);
   renderPanel();
 }
-let toastT; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3500); }
-let banT; function banner(h, m) { const b = $('banner'); b.innerHTML = `<b>${h}</b><span>${m}</span>`; b.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => b.classList.remove('on'), 7000); }
-function feed(m, cls) { const f = $('feed'); const d = document.createElement('div'); d.className = cls; d.textContent = m; f.prepend(d); while (f.children.length > 6) f.lastChild.remove(); setTimeout(() => d.classList.add('old'), 4000); }
-function togglePause() { S.paused = !S.paused; $('pause').hidden = !S.paused; }
+let toastT; function toast(m) { if (ACTOR && ACTOR.conn) return netSend(ACTOR.conn, { t: 'toast', m }); if (MULTI && ACTOR) m = ACTOR.name + ': ' + m; const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3500); }
+let banT; function banner(h, m) { if (ACTOR && ACTOR.conn) return netSend(ACTOR.conn, { t: 'banner', h, m }); if (MODE === 'host' && !ACTOR) netAll({ t: 'banner', h, m }); if (MULTI && ACTOR) h = ACTOR.name + ': ' + h; const b = $('banner'); b.innerHTML = `<b>${h}</b><span>${m}</span>`; b.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => b.classList.remove('on'), 7000); }
+function feed(m, cls) { if (ACTOR && ACTOR.conn) return netSend(ACTOR.conn, { t: 'feed', m, c: cls }); if (MULTI && ACTOR) m = ACTOR.name + ' · ' + m; const f = $('feed'); const d = document.createElement('div'); d.className = cls; d.textContent = m; f.prepend(d); while (f.children.length > 6) f.lastChild.remove(); setTimeout(() => d.classList.add('old'), 4000); }
+function togglePause() { if (MODE === 'join') return; S.paused = !S.paused; $('pause').hidden = !S.paused; if (MODE === 'host') netAll({ t: 'pause', v: S.paused }); }
 
 function endSeason() {
-  S.running = false; if (S.hold.length) unload(); record();
+  if (MULTI) return endClass();
+  return endSeasonSolo();
+}
+function endSeasonSolo() {
+  S.running = false; if (MODE !== 'join' && !MULTI) { if (S.hold.length) unload(); record(); }
   const { t, b } = totals(), eh = envHealth(), sc = score(), s0 = E.s0, end = E.hist[E.hist.length - 1];
   const rows = Object.entries(S.byGear).filter(([, v]) => v.target + v.bycatch > 0 || v.sets).map(([g, v]) => {
     const tot = v.target + v.bycatch; return `<tr><td>${GEAR[g].name}</td><td>${kgFmt(v.target)}</td><td>${kgFmt(v.bycatch)}</td><td>${tot ? Math.round(v.bycatch / tot * 100) : 0}%</td><td>${g === 'trawl' ? Math.round(v.weedLost / WEEDS.length * 100) + '%' : '0%'}</td></tr>`; }).join('');
@@ -486,11 +542,12 @@ function endSeason() {
     <div class="row noprint"><button class="primary" id="again">Play another season</button><button id="bPrint">Print / save as PDF</button><button id="bCsv">Download the data (CSV)</button><a href="trawler-lab.html" target="_blank" style="color:inherit;text-decoration:none"><button>Worksheets</button></a></div>`;
   $('end').hidden = false; $('hud').hidden = true; $('toast').classList.remove('on'); $('banner').classList.remove('on'); $('evMenu').hidden = true;
   drawGraph($('bigGraph'), true); showQuiz($('qz'), buildQuiz());
-  $('again').onclick = () => { location.href = classLink(); }; $('bPrint').onclick = () => print(); $('bCsv').onclick = csv;
+  $('again').onclick = () => { location.href = classLink(); }; if (MODE === 'join') { $('again').textContent = 'Wait for the next season'; $('again').onclick = () => { $('end').hidden = true; $('joinScr').hidden = false; $('joinMsg').textContent = 'Waiting for your teacher to start the next season…'; }; if (JOIN.classRows) $('endBody').insertAdjacentHTML('beforeend', JOIN.classRows); } $('bPrint').onclick = () => print(); $('bCsv').onclick = csv;
 }
 
 // ---------------- graphs
 function drawGraph(cv, big) {
+  if (!E.s0 || !E.hist.length) return;
   const x = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, L = big ? 70 : 30, R = big ? 60 : 30, T0 = 14, B0 = big ? 44 : 20;
   x.clearRect(0, 0, W2, H2); x.font = (big ? 24 : 16) + 'px system-ui,sans-serif';
   const gw = W2 - L - R, gh = H2 - T0 - B0, maxD = S.len, yMax = 200;
@@ -556,7 +613,7 @@ const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visib
 for (const r of REEFS) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshLambertMaterial({ color: i % 2 ? '#ffffff' : '#e8403a' })); b.position.set(r.x + Math.cos(a) * (r.r + 1.5), 0.08, r.z + Math.sin(a) * (r.r + 1.5)); closedMarks.add(b); }
 
 // ---------------- setup screen
-function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); return u.toString(); }
+function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
 function setupUI() {
   const opt = (id, get, set) => { const el = $(id); const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', get(b.dataset.v))); el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); sync(); }); sync(); return sync; };
   $('sCode').value = CFG.code;
@@ -575,16 +632,30 @@ function setupUI() {
   if (CFG.preset) document.querySelector(`[data-p="${CFG.preset}"]`)?.classList.add('on');
   if (Q.has('temp') || Q.has('gear') || CFG.preset) $('teacher').open = true;
   $('bLink').onclick = () => { CFG.code = $('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || CFG.code; const l = classLink(); navigator.clipboard?.writeText(l).then(() => $('linkMsg').textContent = 'Copied! Share it with the class.', () => $('linkMsg').textContent = l); };
+  // who's playing
+  const SEL = { mode: MODE, players: NPLAY };
+  const lab = { solo: 'Start the season', shared: 'Start: boats on this screen', host: 'Open the class', join: 'Join the class' };
+  const modeSync = opt('sMode', v => v === SEL.mode, v => { SEL.mode = v; $('sPlayersRow').hidden = v !== 'shared'; $('sNameRow').hidden = v !== 'join'; $('bStart').textContent = lab[v]; $('sLen').closest && ($('sLen').previousElementSibling.hidden = $('sLen').hidden = $('teacher').hidden = v === 'join'); });
+  opt('sPlayers', v => +v === SEL.players, v => SEL.players = +v);
+  $('sPlayersRow').hidden = SEL.mode !== 'shared'; $('sNameRow').hidden = SEL.mode !== 'join'; $('bStart').textContent = lab[SEL.mode];
+  $('sName').value = MYNAME;
   $('bStart').onclick = () => {
     const code = $('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || CFG.code;
-    if (code !== CFG.code) { CFG.code = code; location.href = classLink() + '&go=1'; return; }   // a new code builds a new sea
+    if (SEL.mode === 'join') { if (!$('sName').value.trim()) { $('sName').focus(); $('sName').placeholder = 'Type your name'; return; } const u = new URL(location.href.split('?')[0]); u.searchParams.set('mode', 'join'); u.searchParams.set('code', code); u.searchParams.set('name', $('sName').value.trim()); if (NET === 'bc') u.searchParams.set('net', 'bc'); location.href = u.toString(); return; }
+    if (SEL.mode !== MODE || (SEL.mode === 'shared' && SEL.players !== NPLAY) || code !== CFG.code || MODE === 'host') {
+      CFG.code = code; const u = new URL(classLink()); u.searchParams.set('mode', SEL.mode); if (SEL.mode === 'shared') u.searchParams.set('players', SEL.players); else u.searchParams.delete('players');
+      if (SEL.mode === 'solo') u.searchParams.delete('mode'); if (SEL.mode !== 'host') u.searchParams.set('go', '1'); location.href = u.toString(); return;   // a new code builds a new sea
+    }
     startSeason(CFG.len);
   };
 }
 
 // ---------------- start
 function startSeason(len) {
+  if (MODE === 'join') return joinStart(len);
+  if (MODE === 'host') { $('lobby').hidden = true; netAll({ t: 'start', len, cfg: CFG }); netH = 99; netW = 99; }
   S.len = len; S.running = true; $('start').hidden = true; $('hud').hidden = false;
+  for (const p of PLAYERS) if (!CFG.gear.includes(p.st.gear)) p.st.gear = CFG.gear[0];
   if (!CFG.gear.includes(S.gear)) S.gear = CFG.gear[0];
   closedMarks.visible = CFG.closed;
   document.querySelectorAll('[data-gear]').forEach(b => b.hidden = !CFG.gear.includes(b.dataset.gear));
@@ -596,15 +667,23 @@ function startSeason(len) {
 const clock = new THREE.Clock(); let hudT = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime;
-  if (S.running && !S.paused) {
+  if (MODE === 'join') clientFrame(dt);
+  else if (S.running && !S.paused) {
     const sdt = dt * S.speedUp;
-    const fw = updateBoat(sdt); updateGear(sdt, fw); updateGillnets(sdt); updateFish(sdt);
+    const me = CUR; for (const p of PLAYERS) { use(p); ACTOR = p; const fw = updateBoat(sdt); updateGear(sdt, fw); updateGillnets(sdt); ACTOR = null; } use(me); updateFish(sdt);
     S.t += sdt; if (S.t >= DAY) { S.t -= DAY; newDay(); }
     S.sampleT = (S.sampleT || 0) + sdt; if (S.sampleT > 3 && S.running) { S.sampleT = 0; record(); }
     hudT += dt; if (hudT > 0.25) { hudT = 0; hud(); }
     if (marker.visible && !B.target) marker.visible = false;
-  } else if (!S.running) { B.heading += dt * 0.1; }
+  } else if (!S.running && !MULTI) { B.heading += dt * 0.1; }
+  if (MODE === 'host') netTick(dt);
+  if (MULTI) padHud(); placeLabels();
   drawWeeds(now);
+  if (MULTI) {   // the whole sea from above, for a big shared screen
+    const a = camera.aspect, dd = Math.max(118 / 0.83, 176 / (0.83 * a)) * (MODE === 'shared' ? 1.08 : 1);
+    camera.position.lerp(new THREE.Vector3(0, dd * 0.94, dd * 0.34), 1 - Math.exp(-dt * 2)); camera.lookAt(0, -1, MODE === 'shared' ? 9 : 3);
+    renderer.render(scene, camera); requestAnimationFrame(frame); return;
+  }
   // camera follows the boat from above and behind
   const back = new THREE.Vector3(Math.sin(B.heading), 0, Math.cos(B.heading)).multiplyScalar(-10);
   const zoomOut = camera.aspect < 1 ? 1.7 : 1;
@@ -613,9 +692,267 @@ function frame() {
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 
-$('bMain').onclick = mainAction; $('bHaul').onclick = haulNearest; $('bUnload').onclick = unload; $('bPause').onclick = togglePause; $('bResume').onclick = togglePause;
-document.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => switchGear(b.dataset.gear));
-$('bWait').onclick = () => { if (!atDock()) return toast('You can only rest at the dock.'); S.t = DAY; toast('You rest at the dock for the night.'); };
+
+// ======================================================================
+// Players, shared-screen pads, class view and the class network
+// ======================================================================
+function act(a, g) { if (MODE === 'join') return netSend(JOIN.conn, { t: 'act', a, g }); doAct(CUR, a, g); }
+function doAct(p, a, g) {
+  if (!p || !S.running) return; const prev = CUR; use(p); ACTOR = (MULTI || p.conn) ? p : null;
+  try {
+    if (a === 'main') mainAction(); else if (a === 'haul') haulNearest(); else if (a === 'unload') unload();
+    else if (a === 'gear') switchGear(g);
+    else if (a === 'cycle') { const i = CFG.gear.indexOf(S.gear); switchGear(CFG.gear[(i + 1) % CFG.gear.length]); }
+    else if (a === 'rest' && MODE === 'solo') { if (!atDock()) toast('You can only rest at the dock.'); else { S.t = DAY; toast('You rest at the dock for the night.'); } }
+  } finally { ACTOR = null; use(prev); }
+}
+
+// name tags over the boats
+function addLabel(p) { const d = document.createElement('div'); d.className = 'tag'; d.style.borderColor = p.color; d.innerHTML = `<i style="background:${p.color}"></i>${p.name}`; $('labels').appendChild(d); p.label = d; }
+const _v = new THREE.Vector3();
+function placeLabels() {
+  for (const p of PLAYERS) { if (!p.label) continue; _v.copy(p.B.pos); _v.y = 2.8; _v.project(camera);
+    const on = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; p.label.style.display = on && (S.running || MULTI) ? '' : 'none';
+    if (on) p.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
+}
+
+// shared screen: one pad per boat along the bottom (works with several fingers at once)
+function buildPads() {
+  const wrap = $('pads'); wrap.hidden = false;
+  for (const p of PLAYERS) {
+    const el = document.createElement('div'); el.className = 'pad'; el.style.borderColor = p.color;
+    el.innerHTML = `<div class="ph"><i style="background:${p.color}"></i><b>${p.name}</b><span class="pg"></span></div>
+      <div class="pbody"><div class="joy"><div class="knob" style="background:${p.color}"></div></div>
+      <div class="pbtns"><button class="primary pmain">Lower trawl</button><button class="phaul" hidden>Haul gillnet</button>
+      <div class="pdock" hidden><button class="pun">Unload</button><button class="pcy">Change gear</button></div></div></div>
+      <div class="pst"><span class="phold"></span><span class="pc"></span></div><div class="bar"><i class="phb" style="width:0;background:${p.color}"></i></div>`;
+    wrap.appendChild(el); p.pad = el;
+    el.querySelector('.pmain').onclick = () => doAct(p, 'main'); el.querySelector('.phaul').onclick = () => doAct(p, 'haul');
+    el.querySelector('.pun').onclick = () => doAct(p, 'unload'); el.querySelector('.pcy').onclick = () => doAct(p, 'cycle');
+    const joy = el.querySelector('.joy'), knob = el.querySelector('.knob'); let pid = null;
+    const move = e => { const r = joy.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } p.ctl.joy = { x, y }; knob.style.transform = `translate(${x * R * 0.62}px,${y * R * 0.62}px)`; };
+    joy.addEventListener('pointerdown', e => { pid = e.pointerId; joy.setPointerCapture(pid); move(e); e.preventDefault(); });
+    joy.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+    const up = e => { if (e.pointerId !== pid) return; pid = null; p.ctl.joy = null; knob.style.transform = ''; };
+    joy.addEventListener('pointerup', up); joy.addEventListener('pointercancel', up);
+  }
+}
+function padHud() {
+  if (MODE !== 'shared' || !S.running) return;
+  const prev = CUR;
+  for (const p of PLAYERS) {
+    if (!p.pad) continue; use(p); const g = S.gear, el = p.pad, { t, b } = totals();
+    el.querySelector('.pg').textContent = GEAR[g].name;
+    el.querySelector('.pmain').textContent = S.quotaHit ? 'Quota reached' : g === 'trawl' ? (S.active ? 'Haul up trawl' : 'Lower trawl') : g === 'troll' ? (S.active ? 'Reel in lines' : 'Lines out') : 'Set gillnet';
+    el.querySelector('.phaul').hidden = g !== 'gillnet'; el.querySelector('.pdock').hidden = !atDock();
+    el.querySelector('.phold').textContent = 'Hold ' + kgFmt(S.holdKg); el.querySelector('.pc').innerHTML = `<span style="color:var(--ok)">${kgFmt(t)}</span> · <span style="color:var(--bad)">${kgFmt(b)}</span>`;
+    el.querySelector('.phb').style.width = Math.min(100, S.holdKg / S.holdCap * 100) + '%';
+  }
+  use(prev);
+}
+
+// class panel (shared screen and teacher screen)
+function classHud() {
+  const eh = envHealth(), T = temp(), O = oxygen(T); E.O = O;
+  const prev = CUR, rows = PLAYERS.map(p => { use(p); const { t, b } = totals(); return { p, t, b, sc: score(), hold: S.holdKg }; }); use(prev);
+  rows.sort((x, y) => y.sc - x.sc);
+  const ct = rows.reduce((a, r) => a + r.t, 0), cb = rows.reduce((a, r) => a + r.b, 0);
+  $('cDay').textContent = 'Day ' + S.day + ' / ' + S.len; $('cDayBar').style.width = Math.round(S.t / DAY * 100) + '%';
+  $('cEnv').textContent = Math.round(eh * 100) + '%'; $('cEnvBar').style.width = Math.round(eh * 100) + '%'; $('cEnvBar').className = eh < 0.5 ? 'low' : '';
+  $('cT').textContent = T.toFixed(1) + ' °C'; $('cO').textContent = Math.round(O * 100) + '%'; $('cOBar').style.width = Math.round(O * 100) + '%';
+  $('cCatch').textContent = kgFmt(ct); $('cBy').textContent = kgFmt(cb);
+  $('cBoats').innerHTML = rows.length ? rows.map(r => `<div><i style="background:${r.p.color}"></i>${r.p.name}<span style="color:var(--ok)">${kgFmt(r.t)}</span><span style="color:var(--bad)">${kgFmt(r.b)}</span><b>${r.sc.toLocaleString()}</b></div>`).join('') : '<div class="mute">No boats yet</div>';
+  const pl = Object.keys(SPECIES).map(k => `<div><span class="dot" style="background:${SPECIES[k].color}"></span>${SPECIES[k].name}<b>${count(k)}${k === 'mackerel' && E.away ? ' <span class="mute">(+' + E.away + ' moved away)</span>' : ''}</b></div>`).join('');
+  $('pops').innerHTML = pl;
+  drawGraph($('graph'), false);
+}
+
+// end of season for the whole class: one report with every boat
+function endClass() {
+  S.running = false; for (const p of PLAYERS) { use(p); if (S.hold.length) unload(); } record();
+  const AGG = { i: -1, name: 'Class', st: newSt(), ghost: true }, rows = [];
+  for (const p of PLAYERS) {
+    use(p); const { t, b } = totals(), weed = (p.st.byGear.trawl || {}).weedLost || 0; rows.push({ p, t, b, sc: score(), weed });
+    for (const [k, v] of Object.entries(p.st.totals)) { const a = AGG.st.totals[k] || (AGG.st.totals[k] = { n: 0, kg: 0 }); a.n += v.n; a.kg += v.kg; }
+    for (const [g, v] of Object.entries(p.st.byGear)) { const a = AGG.st.byGear[g] || (AGG.st.byGear[g] = { target: 0, bycatch: 0, sets: 0, weedLost: 0 }); for (const k in v) a[k] += v[k]; }
+  }
+  rows.sort((x, y) => y.sc - x.sc);
+  const boats = `<h3>Every boat</h3><table><tr><th>Boat</th><th>Target</th><th>Bycatch</th><th>Bycatch share</th><th>Seaweed torn up</th><th>Score</th></tr>${rows.map(r => `<tr><td><span class="dot" style="background:${r.p.color}"></span> ${r.p.name}</td><td>${kgFmt(r.t)}</td><td>${kgFmt(r.b)}</td><td>${r.t + r.b ? Math.round(r.b / (r.t + r.b) * 100) : 0}%</td><td>${Math.round(r.weed / WEEDS.length * 100)}%</td><td>${r.sc.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="6">No boats this season.</td></tr>'}</table>
+    <p class="mute small">Everyone fished the same sea, so every boat's catch changed it for the others. Who caught the most with the least bycatch? Did anyone strip the reefs for everyone?</p>`;
+  use(AGG); ACTOR = null;
+  const realMulti = true;
+  // reuse the single-boat report with the class's combined catch
+  const keep = endSeasonSolo; keep();
+  $('endBody').querySelector('h2').textContent = 'Class season report · ' + CFG.code;
+  const yf = [...$('endBody').querySelectorAll('h3')].find(h => h.textContent === 'Your fishing'); if (yf) { yf.textContent = 'The class\'s fishing (all boats together)'; yf.insertAdjacentHTML('beforebegin', boats); }
+  if (MODE === 'host') { $('again').textContent = 'Next season (same class)'; $('again').onclick = () => { location.href = classLink(); }; }
+  if (MODE === 'host') for (const p of PLAYERS) if (p.conn) { const st = { ...p.st, hold: [] }; netSend(p.conn, { t: 'end', st, hist: E.hist, ev: E.events, s0: E.s0, maxT: E.maxT, minT: E.minT, weeds: weedStr(), classRows: boats }); }
+  return realMulti;
+}
+
+// ---------------- class network (teacher screen = the sea; each student device = one boat)
+const JOIN = { conn: null, idx: -1, fish: new Map(), nets: new Map(), sendT: 0, last: '' };
+let PEER = null, BC = null; const CONNS = new Set();
+function netSend(c, m) { try { if (c) c.send(m); } catch (e) { } }
+function netAll(m) { for (const c of CONNS) netSend(c, m); }
+function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not load the connection library. Check the internet connection.')); document.head.appendChild(sc); }); }
+const hostId = () => 'copo-trawler-' + CFG.code.toLowerCase();
+// BroadcastChannel stand-in for PeerJS (same browser): lets the class mode be tested on one computer
+function bcConn(peerId, myId) { return { peer: peerId, send: m => BC.postMessage({ to: peerId, from: myId, m }), handlers: {}, on(ev, f) { this.handlers[ev] = f; } }; }
+
+async function hostLobby() {
+  $('lobby').hidden = false; $('lCode').textContent = CFG.code;
+  const link = new URL(location.href.split('?')[0]); link.searchParams.set('mode', 'join'); link.searchParams.set('code', CFG.code); if (NET === 'bc') link.searchParams.set('net', 'bc');
+  $('lLink').textContent = link.toString().replace(/^https?:\/\//, ''); $('lLink').href = link.toString();
+  $('lSettings').textContent = settingsText();
+  $('lStart').onclick = () => { if (!PLAYERS.length && !confirmNoBoats()) return; startSeason(CFG.len); };
+  const onConn = c => {
+    c.on('data', d => hostData(c, d));
+    c.on('close', () => { CONNS.delete(c); const p = PLAYERS.find(q => q.conn === c); if (p) { p.gone = true; p.conn = null; if (p.label) p.label.classList.add('gone'); lobbyList(); } });
+  };
+  if (NET === 'bc') {
+    BC = new BroadcastChannel('trawler-' + CFG.code); const conns = new Map();
+    BC.onmessage = e => { const { to, from, m } = e.data; if (to !== 'host') return; let c = conns.get(from); if (!c) { c = bcConn(from, 'host'); conns.set(from, c); onConn(c); } c.handlers.data && c.handlers.data(m); };
+    $('lStatus').textContent = 'Ready (test mode): students can join.'; return;
+  }
+  try {
+    $('lStatus').textContent = 'Opening the class…'; await loadPeer();
+    PEER = new Peer(hostId());
+    PEER.on('open', () => $('lStatus').textContent = 'Ready: students can join now.');
+    PEER.on('connection', c => { onConn(c); });
+    PEER.on('error', e => { $('lStatus').textContent = e.type === 'unavailable-id' ? 'That class code is already in use by another class. Pick a different code on the start screen.' : 'Connection problem: ' + (e.type || e.message) + '. Check the internet connection, then reload.'; });
+    PEER.on('disconnected', () => { try { PEER.reconnect(); } catch (e) { } });
+  } catch (e) { $('lStatus').textContent = e.message; }
+}
+const confirmNoBoats = () => confirm('No students have joined yet. Start the season anyway?');
+function lobbyList() { $('lList').innerHTML = PLAYERS.map(p => `<span class="chip${p.gone ? ' gone' : ''}"><i style="background:${p.color}"></i>${p.name}</span>`).join('') || '<span class="mute">Nobody yet. Students open the link above, or the Trawler page, and choose “Join a class”.</span>'; $('lCount').textContent = PLAYERS.filter(p => !p.gone).length; }
+function hostData(c, d) {
+  if (!d || typeof d !== 'object') return;
+  let p = PLAYERS.find(q => q.conn === c);
+  if (d.t === 'hello') {
+    CONNS.add(c);
+    if (!p) { const back = d.key && PLAYERS.find(q => q.key === d.key); if (back) { p = back; p.conn = c; p.gone = false; p.label && p.label.classList.remove('gone'); } }
+    if (!p) { let nm = String(d.name || '').replace(/[<>&"]/g, '').slice(0, 16).trim() || 'Boat ' + (PLAYERS.length + 1); if (PLAYERS.some(q => q.name === nm)) nm += ' ' + (PLAYERS.length + 1); p = addPlayer(nm, colorFor(PLAYERS.length), { conn: c }); p.key = d.key; if (!CFG.gear.includes(p.st.gear)) p.st.gear = CFG.gear[0]; }
+    netSend(c, { t: 'cfg', cfg: CFG, idx: p.i, running: S.running, len: S.len, roster: roster(), weeds: weedStr(), hist: E.hist, ev: E.events, s0: E.s0 });
+    lobbyList(); if (S.running) toastLocal(p.name + ' joined the class.'); return;
+  }
+  if (!p) return;
+  if (d.t === 'in') { p.ctl.turn = clamp(+d.turn || 0, -1, 1); p.ctl.thr = clamp(+d.thr || 0, -0.5, 1); if (d.turn || d.thr) p.B.target = null; }
+  else if (d.t === 'tgt') { p.B.target = new THREE.Vector3(clamp(+d.x, -W, W), 0, clamp(+d.z, -H, H)); }
+  else if (d.t === 'act') doAct(p, String(d.a), String(d.g || ''));
+}
+function toastLocal(m) { const a = ACTOR; ACTOR = null; toast(m); ACTOR = a; }
+const roster = () => PLAYERS.map(p => [p.name, p.color]);
+const weedStr = () => WEEDS.map(w => w.s < 0.15 ? 0 : Math.max(1, Math.min(9, Math.round(w.s / w.max * 9)))).join('');
+const GCODE = { trawl: 0, gillnet: 1, troll: 2 }, GNAME = ['trawl', 'gillnet', 'troll'], KINDS = Object.keys(SPECIES);
+let netT = 0, netW = 0, netH = 0, lastRoster = '';
+function netTick(dt) {
+  if (!CONNS.size) return;
+  netT += dt; netW += dt; netH += dt; if (netT < 0.1) return; netT = 0;
+  const r2 = JSON.stringify(roster()); if (r2 !== lastRoster) { lastRoster = r2; netAll({ t: 'roster', roster: roster() }); }
+  const r = v => Math.round(v * 100) / 100;
+  const base = { t: 'snap', day: S.day, tt: r(S.t), len: S.len, shift: E.shift, away: E.away, O: r(E.O), run: S.running,
+    b: PLAYERS.map(p => [r(p.B.pos.x), r(p.B.pos.z), r(p.B.heading), r(p.B.speed), GCODE[p.st.gear], p.st.active ? 1 : 0]),
+    f: FISH.filter(f => !f.caught).map(f => [f.id, KINDS.indexOf(f.kind), r(f.holder.position.x), r(f.holder.position.y), r(f.holder.position.z), r(f.holder.rotation.y), f.inNet ? 1 : 0]),
+    g: PLAYERS.flatMap(p => p.GILLNETS.filter(n => !n.hauled).map(n => [n.id, r(n.g.position.x), r(n.g.position.z), r(n.g.rotation.y), n.len])),
+    m: MATS.map(m => [r(m.mesh.position.x), r(m.mesh.position.z)]) };
+  if (netW > 2) { netW = 0; base.weeds = weedStr(); }
+  if (netH > 3) { netH = 0; base.hist = E.hist; base.ev = E.events; base.s0 = E.s0; base.maxT = E.maxT; base.minT = E.minT; }
+  for (const p of PLAYERS) if (p.conn) netSend(p.conn, { ...base, me: { ...p.st, hold: [], holdN: p.st.hold.length } });
+  for (const c of CONNS) if (!PLAYERS.some(p => p.conn === c)) netSend(c, base);
+}
+
+// ---------------- student device
+async function joinConnect() {
+  $('joinScr').hidden = false; $('jCode').textContent = CFG.code;
+  const key = (() => { try { let k = sessionStorage.getItem('trawlerKey'); if (!k) { k = Math.random().toString(36).slice(2); sessionStorage.setItem('trawlerKey', k); } return k; } catch (e) { return Math.random().toString(36).slice(2); } })();
+  const hello = () => netSend(JOIN.conn, { t: 'hello', name: MYNAME, key });
+  if (NET === 'bc') {
+    BC = new BroadcastChannel('trawler-' + CFG.code); const me = 'c' + key;
+    JOIN.conn = bcConn('host', me); BC.onmessage = e => { const { to, m } = e.data; if (to === me) joinData(m); };
+    hello(); setTimeout(() => { if (JOIN.idx < 0) $('joinMsg').textContent = 'No class found with code ' + CFG.code + '. Check the code, and that your teacher\'s screen is open.'; }, 4000); return;
+  }
+  try {
+    $('joinMsg').textContent = 'Connecting to class ' + CFG.code + '…'; await loadPeer();
+    PEER = new Peer();
+    PEER.on('open', () => { const c = PEER.connect(hostId(), { reliable: true }); JOIN.conn = c; c.on('open', hello); c.on('data', joinData); c.on('close', () => { $('joinScr').hidden = false; $('joinMsg').textContent = 'Lost the connection to your teacher\'s screen. Reload to join again: your boat will be waiting.'; }); });
+    PEER.on('error', e => { $('joinMsg').textContent = e.type === 'peer-unavailable' ? 'No class found with code ' + CFG.code + '. Check the code, and that your teacher\'s screen is open.' : 'Connection problem: ' + (e.type || e.message) + '. Check the internet connection, then reload.'; });
+  } catch (e) { $('joinMsg').textContent = e.message; }
+}
+function syncRoster(ro) { ro.forEach(([n, col], i) => { if (!PLAYERS[i]) addPlayer(n, col); }); }
+function applyMirror(d) {
+  if (d.weeds) for (let i = 0; i < WEEDS.length && i < d.weeds.length; i++) { const v = +d.weeds[i]; WEEDS[i].s = v === 0 ? 0 : WEEDS[i].max * v / 9; }
+  if (d.hist) { E.hist = d.hist; E.events = d.ev || E.events; if (d.s0) E.s0 = d.s0; if (d.maxT != null) { E.maxT = d.maxT; E.minT = d.minT; } }
+}
+function joinData(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'cfg') {
+    Object.assign(CFG, d.cfg); JOIN.idx = d.idx; syncRoster(d.roster); use(PLAYERS[JOIN.idx]); applyMirror(d);
+    closedMarks.visible = CFG.closed; document.querySelectorAll('[data-gear]').forEach(b => b.hidden = !CFG.gear.includes(b.dataset.gear));
+    for (const id of ['bEvents', 'bSpeed', 'bPause', 'bWait']) $(id).hidden = true;
+    if (d.running) joinStart(d.len); else $('joinMsg').innerHTML = `You're in as <b style="color:${CUR.color}">${CUR.name}</b>. Waiting for your teacher to start the season…`;
+  } else if (d.t === 'roster') syncRoster(d.roster);
+  else if (d.t === 'start') { if (d.cfg) Object.assign(CFG, d.cfg); closedMarks.visible = CFG.closed; joinStart(d.len); }
+  else if (d.t === 'snap') { JOIN.snap = d; applyMirror(d); }
+  else if (d.t === 'toast') toast(d.m); else if (d.t === 'feed') feed(d.m, d.c); else if (d.t === 'banner') banner(d.h, d.m);
+  else if (d.t === 'pause') { S.paused = d.v; $('pause').hidden = !d.v; $('pause').querySelector('h2').textContent = 'Your teacher paused the game'; $('bResume').hidden = true; }
+  else if (d.t === 'end') { if (CUR) Object.assign(CUR.st, d.st); applyMirror(d); JOIN.classRows = d.classRows; S.running = false; endSeason(); }
+}
+function joinStart(len) {
+  if (JOIN.idx < 0) return;
+  S.len = len; S.running = true; $('joinScr').hidden = true; $('end').hidden = true; $('start').hidden = true; $('hud').hidden = false;
+  $('legend').innerHTML = legendHTML();
+  banner('Welcome, captain ' + CUR.name, 'You share this sea with your whole class. Bring back mackerel and mahi mahi; sharks, angelfish and jellyfish are bycatch. What every boat takes changes the sea for everyone.');
+  hud();
+}
+function clientFrame(dt) {
+  const d = JOIN.snap; if (!d || JOIN.idx < 0) return;
+  S.day = d.day; S.t = d.tt; S.len = d.len; E.shift = d.shift; E.away = d.away;
+  if (d.me && CUR) { for (const k of PKEYS) if (k in d.me) CUR.st[k] = d.me[k]; }
+  const k = 1 - Math.exp(-dt * 10), prev = CUR;
+  d.b.forEach((bb, i) => { const p = PLAYERS[i]; if (!p) return; use(p);
+    B.pos.x += (bb[0] - B.pos.x) * k; B.pos.z += (bb[1] - B.pos.z) * k; let dh = bb[2] - B.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); B.heading += dh * k; B.speed = bb[3];
+    p.st.gear = GNAME[bb[4]]; p.st.active = !!bb[5];
+    boat.position.copy(B.pos); boat.position.y = Math.sin(performance.now() / 600) * 0.06; boat.rotation.set(0, B.heading, 0);
+    gearVisual(new THREE.Vector3(Math.sin(B.heading), 0, Math.cos(B.heading))); });
+  use(prev);
+  // fish
+  const seen = new Set();
+  for (const f of d.f) {
+    seen.add(f[0]); let o = JOIN.fish.get(f[0]);
+    if (!o) { const kind = KINDS[f[1]]; o = { kind, sp: SPECIES[kind], ...makeFish(kind) }; o.holder.position.set(f[2], f[3], f[4]); o.holder.rotation.y = f[5]; JOIN.fish.set(f[0], o); FISH.push(o); }
+    const h = o.holder; h.position.x += (f[2] - h.position.x) * k; h.position.y += (f[3] - h.position.y) * k; h.position.z += (f[4] - h.position.z) * k;
+    let dr = f[5] - h.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.rotation.y += dr * k;
+    if (h.userData.mixer) h.userData.mixer.update(dt);
+    if (h.userData.bell) { const s2 = 1 + 0.12 * Math.sin(performance.now() / 400 + f[0]); h.userData.bell.scale.set(s2, 2 - s2, s2); }
+    const near = CUR && Math.hypot(h.position.x - CUR.B.pos.x, h.position.z - CUR.B.pos.z) < 12; o.ring.visible = near; if (near) o.ring.position.set(h.position.x, 0.05, h.position.z);
+  }
+  for (const [id, o] of JOIN.fish) if (!seen.has(id)) { removeFish(o); JOIN.fish.delete(id); const i = FISH.indexOf(o); if (i >= 0) FISH.splice(i, 1); }
+  // nets and weed mats
+  const nseen = new Set();
+  for (const n of d.g) { nseen.add(n[0]); let g = JOIN.nets.get(n[0]); if (!g) { g = gillnetMesh(n[4]); JOIN.nets.set(n[0], g); } g.position.set(n[1], 0, n[2]); g.rotation.y = n[3]; }
+  for (const [id, g] of JOIN.nets) if (!nseen.has(id)) { scene.remove(g); JOIN.nets.delete(id); }
+  d.m.forEach((m, i) => { if (MATS[i]) { MATS[i].mesh.position.x = m[0]; MATS[i].mesh.position.z = m[1]; } });
+  // steering: send the keys when they change
+  JOIN.sendT += dt; const { turn, thr } = ctlInput(CUR), sig = turn + ',' + thr;
+  if (S.running && (sig !== JOIN.last || JOIN.sendT > 1)) { JOIN.last = sig; JOIN.sendT = 0; netSend(JOIN.conn, { t: 'in', turn, thr }); if (turn || thr) marker.visible = false; }
+  hudT += dt; if (hudT > 0.25 && S.running) { hudT = 0; hud(); }
+}
+
+// ---------------- create the boats for this mode
+if (MODE === 'solo') use(addPlayer('You', '#2f5f8a'));
+else if (MODE === 'shared') { for (let i = 0; i < NPLAY; i++) addPlayer('Boat ' + (i + 1), COLORS[i]); use(PLAYERS[0]); }
+else use(addPlayer('Teacher', '#2f5f8a', { ghost: true }));   // host and join: a placeholder until the class connects
+if (MULTI) {
+  $('tl').hidden = true; $('ctl').hidden = true; $('info').hidden = true; $('cls').hidden = false; $('hud').classList.add('multi');
+  if (MODE === 'shared') { buildPads(); $('hud').classList.add('shared'); }
+  $('cSpeed').onclick = () => { S.speedUp = S.speedUp === 1 ? 2 : S.speedUp === 2 ? 4 : 1; $('cSpeed').textContent = '×' + S.speedUp; };
+  $('cEvents').onclick = () => $('evMenu').hidden = !$('evMenu').hidden; $('cPause').onclick = togglePause;
+}
+
+$('bMain').onclick = () => act('main'); $('bHaul').onclick = () => act('haul'); $('bUnload').onclick = () => act('unload'); $('bPause').onclick = togglePause; $('bResume').onclick = togglePause;
+document.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => act('gear', b.dataset.gear));
+$('bWait').onclick = () => act('rest');
 $('bInfo').onclick = () => $('info').classList.toggle('open');
 $('bSpeed').onclick = () => { S.speedUp = S.speedUp === 1 ? 2 : S.speedUp === 2 ? 4 : 1; $('bSpeed').textContent = '×' + S.speedUp; };
 $('bEvents').onclick = () => $('evMenu').hidden = !$('evMenu').hidden; $('bEvClose').onclick = () => $('evMenu').hidden = true;
@@ -624,10 +961,14 @@ setupUI();
 
 (async function boot() {
   for (const k of Object.keys(SPECIES)) MODELS[k] = SPECIES[k].file ? await loadModel(SPECIES[k].file).catch(() => null) : null;
-  for (let i = 0; i < START.mackerel / 7; i++) spawnSchool(7);
-  for (const k of ['mahi', 'shark', 'angel', 'jelly']) for (let i = 0; i < START[k]; i++) spawnFish(k);
+  if (MODE !== 'join') {
+    for (let i = 0; i < START.mackerel / 7; i++) spawnSchool(7);
+    for (const k of ['mahi', 'shark', 'angel', 'jelly']) for (let i = 0; i < START[k]; i++) spawnFish(k);
+  }
   $('loading').hidden = true;
-  if (CFG.go) startSeason(CFG.len); else $('start').hidden = false;
+  if (MODE === 'host') hostLobby();
+  else if (MODE === 'join') joinConnect();
+  else if (CFG.go) startSeason(CFG.len); else $('start').hidden = false;
   requestAnimationFrame(frame);
 })();
-window.__tr = { E, CFG, ecoDay, temp, snapshot, record, buildQuiz, heatWave, count, keys, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { const fw = updateBoat(dt); updateGear(dt, fw); updateGillnets(dt); updateFish(dt); } }, S, B, FISH, WEEDS, envHealth, score, startSeason, mainAction, setGillnet, haulNearest, unload, newDay, endSeason, switchGear };
+window.__tr = { PLAYERS, use, doAct, MODE, JOIN: () => JOIN, E, CFG, ecoDay, temp, snapshot, record, buildQuiz, heatWave, count, keys, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { const fw = updateBoat(dt); updateGear(dt, fw); updateGillnets(dt); updateFish(dt); } }, S, B, FISH, WEEDS, envHealth, score, startSeason, mainAction, setGillnet, haulNearest, unload, newDay, endSeason, switchGear };
