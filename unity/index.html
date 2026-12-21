@@ -46,7 +46,7 @@
     productVersion: "1.0",
     showBanner: function (t, type) { if (type === "error") showMsg(t); },
   };
-  if (isMobile) config.devicePixelRatio = 1;
+  if (isMobile) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);   // sharper on phones, still light enough to run smoothly
   var script = document.createElement("script");
   script.src = "Build/WebGLBuild.loader.js";
   script.onload = function () {
