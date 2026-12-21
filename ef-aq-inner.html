@@ -1,0 +1,45 @@
+<style>
+#ef-aq .intro{max-width:1180px;margin:0 auto;padding:0 24px}
+#ef-aq .intro h2{max-width:820px}
+#ef-aq .intro p.lead2{max-width:780px;font-size:1.06rem}
+#ef-aq .steps{list-style:none;padding:0;margin:18px 0 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;color:#e6f7ff}
+#ef-aq .steps li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;line-height:1.45}
+#ef-aq .steps b{display:block;color:#ffd866;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+#ef-aq .hub{background:#f6f1e8;border-radius:18px;margin:26px auto 0;max-width:1212px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#ef-aq .hub iframe{display:block;width:100%;border:0;height:1150px;background:#f6f1e8}
+#ef-aq .dive{margin-top:40px}
+#ef-aq .dive h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.3rem,2.4vw,1.8rem);margin:4px 0 8px;color:#fff}
+@media (max-width:760px){#ef-aq .steps{grid-template-columns:1fr}#ef-aq .hub{border-radius:0;margin-left:-24px;margin-right:-24px}}
+</style>
+<div class="intro">
+  <span class="ey">Lesson hub + Virtual Aquarium 2.0</span>
+  <h2>Pick a place, get a ready-made lesson, then dive into it</h2>
+  <p class="lead2">The Virtual Aquarium and its lesson hub work as one. Choose any of 48 seas, rivers and lakes and an age group, and you get a lesson plan, the animals that live there, printable worksheets, a food web and a quiz. Then the class dives into that same place in 3D to find the animals they just learned about.</p>
+  <ol class="steps">
+    <li><b>1 · Choose a place</b>From the Arctic to the Amazon, on a world map.</li>
+    <li><b>2 · Choose an age group</b>Ages 6–9, 10–13 or 14+, each with its own plan and worksheets.</li>
+    <li><b>3 · Teach it, then dive in</b>Print what you need, then explore the place in the aquarium.</li>
+  </ol>
+  <div class="hub"><iframe id="efAqHub" title="E-Fish In Sea lesson hub: pick a place and an age group" loading="lazy" allow="fullscreen; autoplay" allowfullscreen src="https://loicgp22.github.io/efish-aquarium/learn.html#place=indian-ocean&amp;age=young&amp;tab=plan"></iframe></div>
+</div>
+<div class="in dive">
+  <div class="stage" id="ef-aq-stage"><img src="https://loicgp22.github.io/efish-aquarium/img/aquarium2-cover.jpg" alt="A Caribbean reef in the Virtual Aquarium 2.0"><button class="b p go" type="button" onclick="var s=document.getElementById('ef-aq-stage');s.innerHTML='<iframe src=&quot;https://loicgp22.github.io/efish-aquarium/unity/&quot; allow=&quot;fullscreen; autoplay&quot; allowfullscreen title=&quot;Virtual Aquarium 2.0&quot;></iframe>';">▶ Start the aquarium</button></div>
+  <div>
+    <span class="ey">Or just dive in</span>
+    <h3>Virtual Aquarium 2.0</h3>
+    <p>Swim among the animals that really live in each place, tap one to scan it and read its card, then test yourself with the quiz and the Food Web Lab.</p>
+    <ul><li>48 places on a world map, from the Arctic to the Amazon</li><li>241 species to find, each with a species card</li><li>Quizzes and food webs for every place</li></ul>
+    <div class="btns"><a class="b p" href="https://loicgp22.github.io/efish-aquarium/unity/" target="_blank" rel="noopener">Open full screen</a><a class="b" href="https://loicgp22.github.io/efish-aquarium/learn.html" target="_blank" rel="noopener">Lesson hub full screen ↗</a></div>
+  </div>
+</div>
+<script>(function(){
+  // the hub sizes itself; a page link like /e-fish-in-sea#ef-aq&place=caribbean&age=mid&tab=ws opens that lesson, and picking a place updates the page link
+  var f=document.getElementById('efAqHub');if(!f)return;
+  var m=(location.hash||'').match(/place=[a-z-]+(&age=[a-z]+)?(&tab=[a-z]+)?/);
+  if(m)f.src='https://loicgp22.github.io/efish-aquarium/learn.html#'+m[0];
+  window.addEventListener('message',function(e){
+    if(e.origin!=='https://loicgp22.github.io'||e.source!==f.contentWindow)return;var d=e.data||{};
+    if(d.efHubH)f.style.height=Math.max(600,d.efHubH)+'px';
+    if(d.efHub&&d.efHub.place){var q='place='+d.efHub.place+(d.efHub.age?'&age='+d.efHub.age:'')+(d.efHub.age&&d.efHub.tab?'&tab='+d.efHub.tab:'');var sec=document.getElementById('ef-aq');if(sec&&getComputedStyle(sec).display!=='none'){try{history.replaceState(null,'','#ef-aq&'+q);}catch(_){}}}
+  });
+})();</script>
