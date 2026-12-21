@@ -535,8 +535,69 @@ const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 
 canvas.addEventListener('pointerdown', e => {
   if (!S.running || S.paused || MULTI) return;
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-  const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { B.target = p; marker.position.set(p.x, 0.06, p.z); marker.visible = true; if (MODE === 'join') netSend(JOIN.conn, { t: 'tgt', x: +p.x.toFixed(2), z: +p.z.toFixed(2) }); }
+  const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) steerTo(p);
 });
+function steerTo(p) { p.x = clamp(p.x, -W, W); p.z = clamp(p.z, -H, H); B.target = p; marker.position.set(p.x, 0.06, p.z); marker.visible = true; if (MODE === 'join') netSend(JOIN.conn, { t: 'tgt', x: +p.x.toFixed(2), z: +p.z.toFixed(2) }); }
+
+// ---------------- mini map: the whole fishing ground, north up; fish only within sonar range
+const MINI = { pad: 3 };
+function miniXY(x, z, cw, ch) { return [(x + W + MINI.pad) / (2 * (W + MINI.pad)) * cw, (z + H + MINI.pad) / (2 * (H + MINI.pad)) * ch]; }
+function drawMini() {
+  const cv = $('miniMap'); if (!cv || MULTI || $('hud').hidden) return;
+  const cx = cv.getContext('2d'), cw = cv.width, ch = cv.height, sc = cw / (2 * (W + MINI.pad));
+  const P = (x, z) => miniXY(x, z, cw, ch);
+  cx.clearRect(0, 0, cw, ch);
+  cx.fillStyle = '#0e3a4d'; cx.fillRect(0, 0, cw, ch);
+  // reefs and closed areas
+  for (const r of REEFS) {
+    const [x, y] = P(r.x, r.z);
+    cx.fillStyle = 'rgba(110,170,100,.42)'; cx.beginPath(); cx.arc(x, y, r.r * sc, 0, 7); cx.fill();
+    if (CFG.closed) { cx.fillStyle = 'rgba(255,80,80,.13)'; cx.beginPath(); cx.arc(x, y, (r.r + 1.5) * sc, 0, 7); cx.fill(); cx.setLineDash([5, 4]); cx.strokeStyle = '#ff6b6b'; cx.lineWidth = 2; cx.stroke(); cx.setLineDash([]); }
+  }
+  // weed mats (mahi hang around them)
+  cx.fillStyle = '#c9a24a';
+  for (const m of MATS) { const [x, y] = P(m.mesh.position.x, m.mesh.position.z); cx.fillRect(x - 4, y - 4, 8, 8); }
+  // island, dock and village
+  { const [x, y] = P(DOCK.x - 6, 0); cx.fillStyle = '#5f9e4a'; cx.beginPath(); cx.arc(x, y, 9 * sc, 0, 7); cx.fill(); cx.fillStyle = '#c75b3a'; cx.fillRect(x - 5, y - 5, 10, 10); }
+  { const [x, y] = P(DOCK.x - 1, 0); cx.fillStyle = '#8a6a45'; cx.fillRect(x - 3.5 * sc, y - 3, 7 * sc, 6); }
+  // gillnets
+  cx.strokeStyle = '#ffb347'; cx.lineWidth = 3;
+  const nets = MODE === 'join' ? [...JOIN.nets.values()].map(g => g.position) : PLAYERS.flatMap(q => q.GILLNETS.filter(n => !n.hauled).map(n => n.g.position));
+  for (const g of nets) { const [x, y] = P(g.x, g.z); cx.beginPath(); cx.moveTo(x - 6, y); cx.lineTo(x + 6, y); cx.stroke(); }
+  // fish inside sonar range
+  if (CUR) {
+    const [bx, by] = P(CUR.B.pos.x, CUR.B.pos.z);
+    cx.strokeStyle = 'rgba(127,208,255,.45)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(bx, by, 12 * sc, 0, 7); cx.stroke();
+    for (const f of FISH) {
+      if (f.caught || !f.holder) continue; const fp = f.holder.position;
+      if (Math.hypot(fp.x - CUR.B.pos.x, fp.z - CUR.B.pos.z) > 12) continue;
+      const [x, y] = P(fp.x, fp.z); cx.fillStyle = f.sp.target ? '#7be0a0' : '#ff7a6b'; cx.beginPath(); cx.arc(x, y, f.kind === 'shark' ? 4 : 2.6, 0, 7); cx.fill();
+    }
+  }
+  // other boats: computer boats and classmates
+  const tri = (x, y, h, s, col, edge) => { const dx = Math.sin(h), dy = Math.cos(h); cx.fillStyle = col; cx.beginPath(); cx.moveTo(x + dx * s, y + dy * s); cx.lineTo(x - dx * s * 0.7 + dy * s * 0.6, y - dy * s * 0.7 - dx * s * 0.6); cx.lineTo(x - dx * s * 0.7 - dy * s * 0.6, y - dy * s * 0.7 + dx * s * 0.6); cx.closePath(); cx.fill(); if (edge) { cx.strokeStyle = edge; cx.lineWidth = 1.5; cx.stroke(); } };
+  for (const n of NPCS) {
+    if (!n.mesh.visible || n.hidden) continue; const [x, y] = P(n.pos.x, n.pos.z);
+    if (n.type === 'factory') tri(x, y, n.heading, 11, '#2b2f33', '#ffffff');
+    else tri(x, y, n.heading, 7, ROLES[n.type].col, '#ffffff');
+  }
+  for (const q of PLAYERS) { if (q === CUR || q.ghost) continue; const [x, y] = P(q.B.pos.x, q.B.pos.z); tri(x, y, q.B.heading, 7, q.color, '#0b1f2a'); }
+  // you
+  if (CUR) {
+    const [x, y] = P(CUR.B.pos.x, CUR.B.pos.z);
+    if (B.target) { const [tx, ty] = P(B.target.x, B.target.z); cx.strokeStyle = '#ffd866'; cx.lineWidth = 2; cx.setLineDash([3, 4]); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(tx, ty); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.arc(tx, ty, 5, 0, 7); cx.stroke(); }
+    tri(x, y, CUR.B.heading, 10, '#ffd866', '#0b1f2a');
+  }
+  cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.lineWidth = 2; cx.strokeRect(1, 1, cw - 2, ch - 2);
+}
+$('miniMap').addEventListener('pointerdown', e => {
+  e.stopPropagation(); if (!S.running || S.paused || MULTI || !CUR) return;
+  const r = e.currentTarget.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+  steerTo(new THREE.Vector3(u * 2 * (W + MINI.pad) - W - MINI.pad, 0, v * 2 * (H + MINI.pad) - H - MINI.pad));
+});
+function miniToggle() { $('mini').classList.toggle('big'); }
+$('miniBig').addEventListener('click', miniToggle);
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && MODE !== 'shared' && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) miniToggle(); });
 const marker = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 24), new THREE.MeshBasicMaterial({ color: '#ffd866', depthTest: false })); marker.rotation.x = -Math.PI / 2; marker.renderOrder = 11; marker.visible = false; scene.add(marker);
 
 function mainAction() {
@@ -784,6 +845,7 @@ function frame() {
   if (MODE === 'host') netTick(dt);
   if (MULTI) padHud(); placeLabels();
   drawWeeds(now);
+  if (!MULTI) { MINI.t = (MINI.t || 0) + dt; if (MINI.t > 0.1) { MINI.t = 0; drawMini(); } }
   if (MULTI) {   // the whole sea from above, for a big shared screen
     const a = camera.aspect, dd = Math.max(118 / 0.83, 176 / (0.83 * a)) * (MODE === 'shared' ? 1.08 : 1);
     camera.position.lerp(new THREE.Vector3(0, dd * 0.94, dd * 0.34), 1 - Math.exp(-dt * 2)); camera.lookAt(0, -1, MODE === 'shared' ? 9 : 3);

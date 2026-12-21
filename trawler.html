@@ -37,7 +37,12 @@ ul{padding-left:20px}li{margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
 #info{right:10px;top:auto;bottom:70px;width:min(340px,92vw);display:none;font-size:13px}#info.open{display:block}#pops2>div{display:flex;align-items:center;gap:6px;margin:2px 0}#pops2 b{margin-left:auto}
-@media (max-width:640px){#tl{width:190px;padding:7px 9px}#tl .stat{font-size:12px}#tr{display:block;left:192px;right:6px;top:8px;width:auto!important;max-width:none;padding:6px 7px}#tr>.mute{font-size:11px}#graph{height:84px}#legend{font-size:9px;gap:0 6px;line-height:1.25}#pops{display:none}#tl{left:6px;top:8px;width:180px}#tl .bar{margin:2px 0 4px}#tl .big{font-size:16px}#ctl,#dock{left:8px;right:8px;transform:none;max-width:none}#ctl button{padding:8px 10px}#dock{bottom:118px}#evMenu{left:8px;right:8px;transform:none;bottom:118px}#feed{display:none}#banner{top:auto;bottom:150px}#info{bottom:70px}h1{font-size:30px}}
+#mini{right:10px;bottom:12px;width:250px;padding:6px 6px 4px}#mini.big{width:min(560px,62vw)}#miniMap{width:100%;display:block;border-radius:8px;cursor:crosshair;touch-action:none}
+#miniKey{display:flex;flex-wrap:wrap;gap:2px 9px;align-items:center;font-size:11px;margin-top:4px}#miniKey .mk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:-1px}#miniKey .mk.you{border-radius:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #ffd866;background:none}
+#miniBig{margin-left:auto;background:none;border:1px solid var(--line);color:inherit;border-radius:6px;padding:0 6px;font-size:13px;cursor:pointer}
+@media (max-height:520px) and (min-width:641px){#mini{width:150px;right:6px;bottom:6px;padding:3px}#mini.big{width:min(320px,42vw)}#miniKey{display:none}#tr{width:200px;padding:6px 8px}#graph{height:62px}#legend,#pops{display:none!important}#tr>.mute{font-size:11px}}
+#hud.multi #mini{display:none}
+@media (max-width:640px){#tl{width:190px;padding:7px 9px}#tl .stat{font-size:12px}#tr{display:block;left:192px;right:6px;top:8px;width:auto!important;max-width:none;padding:6px 7px}#tr>.mute{font-size:11px}#graph{height:84px}#legend{font-size:9px;gap:0 6px;line-height:1.25}#pops{display:none}#tl{left:6px;top:8px;width:180px}#tl .bar{margin:2px 0 4px}#tl .big{font-size:16px}#ctl,#dock{left:8px;right:8px;transform:none;max-width:none}#mini{right:6px;bottom:126px;width:150px;padding:4px}#mini.big{width:min(330px,70vw)}#miniKey span{display:none}#miniKey span:first-child{display:inline}#ctl button{padding:8px 10px}#dock{bottom:118px}#evMenu{left:8px;right:8px;transform:none;bottom:118px}#feed{display:none}#banner{top:auto;bottom:150px}#info{bottom:70px}h1{font-size:30px}}
 #tr{width:270px}#graph{width:100%;height:118px;display:block;margin:4px 0 2px}
 #legend{display:flex;flex-wrap:wrap;gap:2px 9px;font-size:11px;color:var(--mute)}#legend2 i,#legend i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:3px}
 #evMenu{position:fixed;left:50%;bottom:70px;transform:translateX(-50%)}#evMenu .row{margin-top:6px}
@@ -113,6 +118,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
     <p><b>Score</b> = seaweed health × (target catch − bycatch) × reputation − fines, but the report at the end matters more.</p>
     <div class="mute">Fish in the area</div><div id="pops2"></div>
   </div>
+  <div class="box" id="mini"><canvas id="miniMap" width="472" height="300" aria-label="Map of the fishing grounds: tap to steer there"></canvas><div id="miniKey"><span><i class="mk you"></i>You</span><span><i class="mk dot" style="background:#7be0a0"></i>Catch</span><span><i class="mk dot" style="background:#ff7a6b"></i>Bycatch</span><span class="mute">sonar range · tap to steer</span><button id="miniBig" type="button" title="Bigger map (M)">⤢</button></div></div>
   <div id="feed"></div>
   <div class="box" id="cls" hidden>
     <div class="stat"><span id="cDay" class="big">Day 1</span><span class="mute">The whole class</span></div>
@@ -190,6 +196,6 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}td,th{t
 <div class="screen" id="pause" hidden><div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="bResume">Resume</button></div></div></div>
 <div class="screen" id="end" hidden><div class="card" id="endBody"></div></div>
 
-<script type="module" src="trawler.js?v=20261221a"></script>
+<script type="module" src="trawler.js?v=20261221m"></script>
 </body>
 </html>
