@@ -696,7 +696,7 @@ const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visib
   const dashes = [], buoys = [];
   for (const r of REEFS) {
     const R = ZR(r), n = Math.max(12, Math.round(6.2832 * R / 1.3)), nb = Math.max(5, Math.round(6.2832 * R / 5.5));
-    for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = r.x + Math.cos(a) * R, z = r.z + Math.sin(a) * R; if (!insideOther(x, z, r)) dashes.push({ x, z, a, red: i % 2 === 0, len: 6.2832 * R / n }); }
+    for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = r.x + Math.cos(a) * R, z = r.z + Math.sin(a) * R; const h = 3.1416 / n; if (!insideOther(x, z, r) && !insideOther(r.x + Math.cos(a - h) * R, r.z + Math.sin(a - h) * R, r) && !insideOther(r.x + Math.cos(a + h) * R, r.z + Math.sin(a + h) * R, r)) dashes.push({ x, z, a, red: i % 2 === 0, len: 6.2832 * R / n }); }
     for (let i = 0; i < nb; i++) { const a = (i + 0.5) / nb * 6.2832, x = r.x + Math.cos(a) * R, z = r.z + Math.sin(a) * R; if (!insideOther(x, z, r) && !buoys.some(q => Math.hypot(q.x - x, q.z - z) < 2.6)) buoys.push({ x, z }); }
   }
   const dm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.3), new THREE.MeshBasicMaterial({ depthWrite: false, transparent: true, opacity: 0.95 }), dashes.length), o = new THREE.Object3D(), col = new THREE.Color();
