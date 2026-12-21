@@ -169,9 +169,63 @@ let boat, B;
 // gear visuals
 function netTex(rep) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.strokeStyle = 'rgba(240,240,230,.85)'; x.lineWidth = 2; for (let i = 0; i <= 32; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 32); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(32, i); x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; }
 const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
+// An otter trawl you can read from above: two warps run from the stern to the otter boards (doors),
+// which hold the mouth open; floats lift the headline, bobbins roll the footrope along the seabed,
+// and the net funnels back to the cod-end, which swells as the hold fills. The group's position stays
+// the centre of the catch area on the seabed, so the fishing rules are unchanged.
+function makeTrawl() {
+  const g = new THREE.Group(), pivot = new THREE.Group(), sink = new THREE.Group();
+  g.add(pivot); pivot.position.set(0, 0, 4.6); pivot.add(sink); sink.position.set(0, 0, -4.6);
+  const N = 12, M = 18, pos = [], uv = [], idx = [];
+  for (let i = 0; i < N; i++) { const t = i / (N - 1), k = Math.pow(t, 0.8), a = 2.7 + (0.42 - 2.7) * k, b = 0.8 + (0.42 - 0.8) * k, z = 2.2 - 5.6 * t;
+    for (let j = 0; j <= M; j++) { const th = j / M * Math.PI * 2; pos.push(Math.cos(th) * a, b + Math.sin(th) * b, z); uv.push(j / M * 9, t * 11); } }
+  for (let i = 0; i < N - 1; i++) for (let j = 0; j < M; j++) { const p = i * (M + 1) + j, q = p + M + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(idx);
+  const body = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: netTex([1, 1]), color: '#fff6d8', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })); body.renderOrder = 8; sink.add(body);
+  const cod = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ map: netTex([5, 4]), color: '#ff9a3c', transparent: true, opacity: 0.95, depthWrite: false })); cod.position.set(0, 0.45, -3.75); cod.scale.set(1, 0.9, 1.5); cod.renderOrder = 9; sink.add(cod);
+  const fMat = new THREE.MeshBasicMaterial({ color: '#ffd23f' }), bMat = new THREE.MeshBasicMaterial({ color: '#2a2f33' }), floats = [];
+  for (let j = 0; j < 7; j++) { const th = (20 + j * 140 / 6) * Math.PI / 180;
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), fMat); f.position.set(Math.cos(th) * 2.7, 0.8 + Math.sin(th) * 0.8, 2.2); sink.add(f); floats.push(f);
+    const r = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), bMat); r.position.set(Math.cos(th) * 2.7, 0.8 - Math.sin(th) * 0.8, 2.25); sink.add(r); }
+  const dMat = new THREE.MeshLambertMaterial({ color: '#e2622c' }), doors = [], rope = new THREE.LineBasicMaterial({ color: 0xf2ead2, transparent: true, opacity: 0.95 }), warps = [];
+  for (const sd of [-1, 1]) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.0, 1.3), dMat); d.position.set(sd * 3.5, 0.5, 3.3); d.rotation.y = -sd * 0.42; sink.add(d); doors.push(d);
+    const br = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(sd * 3.5, 0.85, 3.3), new THREE.Vector3(sd * 2.6, 1.25, 2.2), new THREE.Vector3(sd * 3.5, 0.15, 3.3), new THREE.Vector3(sd * 2.6, 0.2, 2.2)]);
+    sink.add(new THREE.LineSegments(br, rope));
+    const w = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), rope); w.frustumCulled = false; pivot.add(w); warps.push(w);
+  }
+  const puffs = [];
+  for (let i = 0; i < 10; i++) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.7, 12), new THREE.MeshBasicMaterial({ color: '#cdb98c', transparent: true, opacity: 0, depthWrite: false })); p.rotation.x = -Math.PI / 2; p.visible = false; p.renderOrder = 7; scene.add(p); puffs.push({ m: p, t: 9 }); }
+  g.userData = { pivot, sink, body, cod, floats, doors, warps, puffs, k: 0, h: null, last: performance.now(), puffT: 0 };
+  g.visible = false; scene.add(g); return g;
+}
+function trawlVisual(net, fw, on) {
+  const u = net.userData, now = performance.now(), dt = Math.min(0.1, Math.max(0.001, (now - u.last) / 1000)); u.last = now;
+  u.k += ((on ? 1 : 0) - u.k) * (1 - Math.exp(-dt * (on ? 2.4 : 3.2))); if (!on && u.k < 0.03) u.k = 0;
+  net.visible = u.k > 0;
+  for (const p of u.puffs) { if (!p.m.visible) continue; p.t += dt; const a = p.t / 2.4; if (a >= 1) { p.m.visible = false; continue; } p.m.scale.setScalar(1 + a * 2.2); p.m.material.opacity = 0.34 * (1 - a); }
+  if (!net.visible) { u.h = null; return; }
+  net.position.copy(B.pos).addScaledVector(fw, -7); net.position.y = Math.max(depthAt(net.position.x, net.position.z) + 0.15, -3.9); net.rotation.y = B.heading;
+  // the net trails: on a turn it swings wide, then follows the boat round
+  if (u.h === null) u.h = B.heading; let dh = B.heading - u.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); u.h += dh * (1 - Math.exp(-dt * 1.5));
+  let lag = u.h - B.heading; lag = clamp(Math.atan2(Math.sin(lag), Math.cos(lag)), -0.7, 0.7); u.pivot.rotation.y = lag;
+  // shooting and hauling: the net sinks from the surface to the seabed and comes back up
+  const e = u.k * u.k * (3 - 2 * u.k), top = -0.25 - net.position.y; u.sink.position.y = (1 - e) * top;
+  const sp = clamp(Math.abs(B.speed) / 4, 0, 1), tt = now / 1000;
+  u.body.scale.set(0.55 + 0.45 * e, 1, 0.82 + 0.22 * sp); u.sink.rotation.y = Math.sin(tt * 1.3) * 0.05 * sp;
+  for (const d of u.doors) d.position.x = Math.sign(d.position.x) * (1.9 + 1.6 * e);
+  u.floats.forEach((f, i) => { f.position.y = 0.8 + Math.sin((20 + i * 140 / 6) * Math.PI / 180) * 0.8 + Math.sin(tt * 2 + i) * 0.05; });
+  const full = clamp(S.holdKg / (S.holdCap || 900), 0, 1); u.cod.scale.set(1 + 1.1 * full, 0.9 + 0.7 * full, 1.5 + 0.9 * full);
+  const sy = 0.95 - net.position.y;   // the stern gallows, seen from the seabed
+  u.warps.forEach((w, i) => { const sd = i ? 1 : -1, d = u.doors[i], a = w.geometry.attributes.position; a.setXYZ(0, sd * 0.75, sy, 0.1); a.setXYZ(1, d.position.x, d.position.y + 0.45 + u.sink.position.y, d.position.z - 4.6); a.needsUpdate = true; });
+  // on the bottom and moving: the doors and footrope kick up sediment
+  u.puffT -= dt;
+  if (on && e > 0.9 && sp > 0.15 && u.puffT <= 0) { u.puffT = 0.22; const p = u.puffs.find(q => !q.m.visible);
+    if (p) { const s = Math.random() < 0.5 ? -1 : 1, c = Math.cos(B.heading + lag), sn = Math.sin(B.heading + lag), lx = s * (1.5 + Math.random() * 2), lz = 2.6 - 4.6;
+      const px = B.pos.x - fw.x * 2.4, pz = B.pos.z - fw.z * 2.4; p.m.position.set(px + lx * c + lz * sn, net.position.y + 0.12, pz - lx * sn + lz * c); p.t = 0; p.m.visible = true; p.m.scale.setScalar(1); } }
+}
 function makeGearVis() {
-  const trawlNet = new THREE.Mesh(new THREE.PlaneGeometry(6, 7), new THREE.MeshBasicMaterial({ map: netTex([9, 10]), transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
-trawlNet.rotation.x = -Math.PI / 2; trawlNet.renderOrder = 8; trawlNet.visible = false; scene.add(trawlNet);
+  const trawlNet = makeTrawl();
   const trollLines = new THREE.Group(); scene.add(trollLines); trollLines.visible = false;
 for (const s of [-1, 1]) { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s * 1, 0.5, -1), new THREE.Vector3(s * 3, 0, -9)]); trollLines.add(new THREE.Line(g, lineMat)); const lure = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff5fa0' })); lure.position.set(s * 3, -0.1, -9); trollLines.add(lure); }
   return { trawlNet, trollLines };
@@ -278,8 +332,7 @@ function updateBoat(dt) {
 }
 function gearVisual(fw) {
   // gear follows the boat
-  trawlNet.visible = S.active && S.gear === 'trawl';
-  if (trawlNet.visible) { trawlNet.position.copy(B.pos).addScaledVector(fw, -7); trawlNet.position.y = Math.max(depthAt(trawlNet.position.x, trawlNet.position.z) + 0.15, -3.9); trawlNet.rotation.z = B.heading; }
+  trawlVisual(trawlNet, fw, S.active && S.gear === 'trawl');
   trollLines.visible = S.active && S.gear === 'troll'; trollLines.position.copy(B.pos); trollLines.rotation.y = B.heading;
 }
 const KEYMAP = [['w', 'a', 's', 'd', 'e'], ['arrowup', 'arrowleft', 'arrowdown', 'arrowright', 'enter'], ['i', 'j', 'k', 'l', 'o'], ['t', 'f', 'g', 'h', 'y']];
