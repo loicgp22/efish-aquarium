@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+<meta name="theme-color" content="#0f1c1e">
+<title>Farm Guardians</title>
+<meta name="claude:search" content="Farm Guardians is a cartoon farming game about keeping a village's chickens or shrimp healthy and its antibiotics working. Players switch between a farmer, a vet and a biosecurity guardian, clean, vaccinate, treat and guard the gate across an eight-day season. It plays in the browser with tap or keyboard controls, like a small farm-management sim.">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0f1c1e; overflow: hidden; touch-action: none; }
+  #unity-canvas { width: 100vw; height: 100vh; height: 100dvh; display: block; background: #9fd3ef; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffe14d; font: 700 28px system-ui, sans-serif; background: #0f1c1e; }
+  #load small { color: #cfe; font-weight: 400; font-size: 15px; margin-top: 10px; }
+  #bar { width: min(320px, 70vw); height: 10px; background: #233; border-radius: 6px; margin-top: 18px; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: #3a9a5c; }
+  #rotate { display: none; position: fixed; inset: 0; background: #0f1c1e; color: #fff; font: 600 18px system-ui, sans-serif; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  @media (orientation: portrait) and (max-width: 820px) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load">Farm Guardians<small>Copo Studio · loading the village…</small><div id="bar"><div id="fill"></div></div></div>
+<div id="rotate">Turn your phone sideways to play Farm Guardians.</div>
+<script>
+  var canvas = document.querySelector("#unity-canvas");
+  var buildUrl = "Build";
+  var config = {
+    dataUrl: buildUrl + "/WebGL.data.unityweb",
+    frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+    codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Copo Studio",
+    productName: "Farm Guardians",
+    productVersion: "0.2.0",
+    matchWebGLToCanvasSize: true,
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+  };
+  // The game code is stored in three parts (each small enough to upload) and joined here before starting.
+  var parts = ["Build/WebGL.wasm.part0", "Build/WebGL.wasm.part1", "Build/WebGL.wasm.part2"];
+  var s = document.createElement("script");
+  s.src = buildUrl + "/WebGL.loader.js";
+  s.onload = function () {
+    Promise.all(parts.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }); }))
+      .then(function (blobs) {
+        config.codeUrl = URL.createObjectURL(new Blob(blobs, { type: "application/octet-stream" }));
+        return createUnityInstance(canvas, config, function (p) { document.querySelector("#fill").style.width = (100 * p) + "%"; });
+      })
+      .then(function () { document.querySelector("#load").style.display = "none"; })
+      .catch(function (m) { document.querySelector("#load").innerHTML = "Sorry, this device couldn't start the game.<small>" + m + "</small>"; });
+  };
+  document.body.appendChild(s);
+</script>
+</body>
+</html>
