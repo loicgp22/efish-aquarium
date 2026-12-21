@@ -22,25 +22,29 @@
 #ef-tabs button{flex:0 0 auto;font:inherit;font-size:14px;font-weight:600;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 #ef-tabs button:hover{background:rgba(255,255,255,.12)}
 #ef-tabs button.on{background:#ffd98a;border-color:#ffd98a;color:#14324a}
-.jump a.on{background:#ffd98a;color:#14324a;border-color:#ffd98a}
+.jump a.on{background:#ffd98a!important;color:#14324a!important;border-color:#ffd98a!important}
 </style>
 <script id="ef-tabs-js">(function(){
   // One activity at a time: the pills under the title and a bar that stays at the top switch between them, instead of one long page.
   var order=[['ef-ta','Tarifa & almadraba'],['ef-aq','Virtual Aquarium'],['ef-trawler','Trawler'],['ef-light','Light Island'],['ef-farm','Farm Guardians'],['ef-more','More games'],['ef-make','Hands-on'],['ef-devlogs','Dev logs']];
   var alias={'ef-learn':'ef-aq','ef-aquarium':'ef-aq'};
+  var group={'ef-ta':['ef-ta','ef-tarifa','ef-alm']};   // sections that belong to one tab
   function init(){
     var secs=order.map(function(o){return document.getElementById(o[0])}).filter(Boolean);
+    var members=function(s){return (group[s.id]||[s.id]).map(function(i){return document.getElementById(i)}).filter(Boolean);};
     if(secs.length<2||document.getElementById('ef-tabs'))return;
     var bar=document.createElement('nav');bar.id='ef-tabs';bar.setAttribute('aria-label','E-Fish In Sea activities');
     var row=document.createElement('div');row.className='row';bar.appendChild(row);
     order.forEach(function(o){if(!document.getElementById(o[0]))return;var b=document.createElement('button');b.type='button';b.textContent=o[1];b.dataset.t=o[0];row.appendChild(b);});
     secs[0].parentNode.insertBefore(bar,secs[0]);
+    // Squarespace's layout grid keeps this block as tall as the whole page was; let it shrink to the activity on show
+    var fe=bar.closest('.fluid-engine');if(fe&&fe.children.length===1){fe.style.gridTemplateRows='none';fe.style.gridAutoRows='auto';fe.style.rowGap='0px';}
     // keep the bar below the site header if that header stays on screen
     function topOff(){var h=document.querySelector('header#header,.header');var t=0;if(h){var cs=getComputedStyle(h);if(cs.position==='fixed'||cs.position==='sticky')t=h.getBoundingClientRect().height;}document.documentElement.style.setProperty('--ef-top',t+'px');return t;}
     topOff();window.addEventListener('resize',topOff);
-    function owner(id){id=alias[id]||id;var el=id&&document.getElementById(id);if(!el)return null;for(var i=0;i<secs.length;i++)if(secs[i]===el||secs[i].contains(el))return {sec:secs[i],el:el};return null;}
+    function owner(id){id=alias[id]||id;var el=id&&document.getElementById(id);if(!el)return null;for(var i=0;i<secs.length;i++){var m=members(secs[i]);for(var j=0;j<m.length;j++)if(m[j]===el||m[j].contains(el))return {sec:secs[i],el:el};}return null;}
     function show(id,scrollTo){
-      secs.forEach(function(s){s.classList.toggle('ef-hide',s.id!==id);});
+      secs.forEach(function(s){members(s).forEach(function(m){m.classList.toggle('ef-hide',s.id!==id);});});
       [].forEach.call(row.children,function(b){var on=b.dataset.t===id;b.classList.toggle('on',on);if(on&&b.scrollIntoView)row.scrollTo({left:b.offsetLeft-row.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});});
       [].forEach.call(document.querySelectorAll('.jump a[href^="#ef-"]'),function(a){var o=owner(a.getAttribute('href').slice(1));a.classList.toggle('on',!!o&&o.sec.id===id);});
       try{window.dispatchEvent(new Event('resize'));}catch(e){}
