@@ -185,18 +185,18 @@ function makeTrawl() {
   const cod = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ map: netTex([5, 4]), color: '#ff9a3c', transparent: true, opacity: 0.95, depthWrite: false })); cod.position.set(0, 0.45, -3.75); cod.scale.set(1, 0.9, 1.5); cod.renderOrder = 9; sink.add(cod);
   const fMat = new THREE.MeshBasicMaterial({ color: '#ffd23f' }), bMat = new THREE.MeshBasicMaterial({ color: '#2a2f33' }), floats = [];
   for (let j = 0; j < 7; j++) { const th = (20 + j * 140 / 6) * Math.PI / 180;
-    const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), fMat); f.position.set(Math.cos(th) * 2.7, 0.8 + Math.sin(th) * 0.8, 2.2); sink.add(f); floats.push(f);
-    const r = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), bMat); r.position.set(Math.cos(th) * 2.7, 0.8 - Math.sin(th) * 0.8, 2.25); sink.add(r); }
-  const dMat = new THREE.MeshLambertMaterial({ color: '#e2622c' }), doors = [], rope = new THREE.LineBasicMaterial({ color: 0xf2ead2, transparent: true, opacity: 0.95 }), warps = [];
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), fMat); f.position.set(Math.cos(th) * 2.7, 0.8 + Math.sin(th) * 0.8, 2.2); f.userData.x = f.position.x; sink.add(f); floats.push(f);
+    const r = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), bMat); r.position.set(Math.cos(th) * 2.7, 0.8 - Math.sin(th) * 0.8, 2.25); r.userData.x = r.position.x; sink.add(r); floats.push(r); }
+  const dMat = new THREE.MeshLambertMaterial({ color: '#e2622c' }), doors = [], bridles = [], rope = new THREE.LineBasicMaterial({ color: 0xf2ead2, transparent: true, opacity: 0.95 }), warps = [];
   for (const sd of [-1, 1]) {
     const d = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.0, 1.3), dMat); d.position.set(sd * 3.5, 0.5, 3.3); d.rotation.y = -sd * 0.42; sink.add(d); doors.push(d);
     const br = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(sd * 3.5, 0.85, 3.3), new THREE.Vector3(sd * 2.6, 1.25, 2.2), new THREE.Vector3(sd * 3.5, 0.15, 3.3), new THREE.Vector3(sd * 2.6, 0.2, 2.2)]);
-    sink.add(new THREE.LineSegments(br, rope));
+    const bl = new THREE.LineSegments(br, rope); sink.add(bl); bridles.push(bl);
     const w = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), rope); w.frustumCulled = false; pivot.add(w); warps.push(w);
   }
   const puffs = [];
   for (let i = 0; i < 10; i++) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.7, 12), new THREE.MeshBasicMaterial({ color: '#cdb98c', transparent: true, opacity: 0, depthWrite: false })); p.rotation.x = -Math.PI / 2; p.visible = false; p.renderOrder = 7; scene.add(p); puffs.push({ m: p, t: 9 }); }
-  g.userData = { pivot, sink, body, cod, floats, doors, warps, puffs, k: 0, h: null, last: performance.now(), puffT: 0 };
+  g.userData = { pivot, sink, body, cod, floats, doors, bridles, warps, puffs, k: 0, h: null, last: performance.now(), puffT: 0 };
   g.visible = false; scene.add(g); return g;
 }
 function trawlVisual(net, fw, on) {
@@ -214,7 +214,8 @@ function trawlVisual(net, fw, on) {
   const sp = clamp(Math.abs(B.speed) / 4, 0, 1), tt = now / 1000;
   u.body.scale.set(0.55 + 0.45 * e, 1, 0.82 + 0.22 * sp); u.sink.rotation.y = Math.sin(tt * 1.3) * 0.05 * sp;
   for (const d of u.doors) d.position.x = Math.sign(d.position.x) * (1.9 + 1.6 * e);
-  u.floats.forEach((f, i) => { f.position.y = 0.8 + Math.sin((20 + i * 140 / 6) * Math.PI / 180) * 0.8 + Math.sin(tt * 2 + i) * 0.05; });
+  const mw = 0.55 + 0.45 * e; u.floats.forEach(f => { f.position.x = f.userData.x * mw; });
+  for (const bl of u.bridles) bl.scale.x = (1.9 + 1.6 * e) / 3.5;
   const full = clamp(S.holdKg / (S.holdCap || 900), 0, 1); u.cod.scale.set(1 + 1.1 * full, 0.9 + 0.7 * full, 1.5 + 0.9 * full);
   const sy = 0.95 - net.position.y;   // the stern gallows, seen from the seabed
   u.warps.forEach((w, i) => { const sd = i ? 1 : -1, d = u.doors[i], a = w.geometry.attributes.position; a.setXYZ(0, sd * 0.75, sy, 0.1); a.setXYZ(1, d.position.x, d.position.y + 0.45 + u.sink.position.y, d.position.z - 4.6); a.needsUpdate = true; });
