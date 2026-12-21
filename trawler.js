@@ -1256,15 +1256,16 @@ function netTick(dt) {
   if (!CONNS.size) return;
   netT += dt; netW += dt; netH += dt; if (netT < 0.1) return; netT = 0;
   const r2 = JSON.stringify(roster()); if (r2 !== lastRoster) { lastRoster = r2; netAll({ t: 'roster', roster: roster() }); }
-  const r = v => Math.round(v * 100) / 100;
+  const r = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10;   // fish to 0.1: students' screens smooth them anyway
   const base = { t: 'snap', day: S.day, tt: r(S.t), len: S.len, shift: E.shift, away: E.away, O: r(E.O), run: S.running,
     b: PLAYERS.map(p => [r(p.B.pos.x), r(p.B.pos.z), r(p.B.heading), r(p.B.speed), GCODE[p.st.gear], p.st.active ? 1 : 0]),
-    f: FISH.filter(f => !f.caught).map(f => [f.id, KINDS.indexOf(f.kind), r(f.holder.position.x), r(f.holder.position.y), r(f.holder.position.z), r(f.holder.rotation.y), f.inNet ? 1 : 0]),
+    f: FISH.filter(f => !f.caught).map(f => [f.id, KINDS.indexOf(f.kind), r1(f.holder.position.x), r1(f.holder.position.y), r1(f.holder.position.z), r1(f.holder.rotation.y), f.inNet ? 1 : 0]),   // each student only gets the fish near their own boat (see below)
     g: PLAYERS.flatMap(p => p.GILLNETS.filter(n => !n.hauled).map(n => [n.id, r(n.g.position.x), r(n.g.position.z), r(n.g.rotation.y), n.len])),
     m: MATS.map(m => [r(m.mesh.position.x), r(m.mesh.position.z)]), v: [VIL.fam, r(VIL.food), r(VIL.sea)], n: NPCS.map(n => [NTYPES.indexOf(n.type), r(n.pos.x), r(n.pos.z), r(n.heading), n.mesh.visible && !n.hidden ? 1 : 0]), fk: Math.round(FACT.kg) };
   if (netW > 2) { netW = 0; base.weeds = weedStr(); }
   if (netH > 3) { netH = 0; base.hist = E.hist; base.ev = E.events; base.s0 = E.s0; base.maxT = E.maxT; base.minT = E.minT; }
-  for (const p of PLAYERS) if (p.conn) netSend(p.conn, { ...base, me: { ...p.st, hold: [], holdN: p.st.hold.length } });
+  const NEAR = 60;   // a student's screen and sonar never show fish further than this: sending only these keeps a 30-student class light on the school network
+  for (const p of PLAYERS) if (p.conn) { const x = p.B.pos.x, z = p.B.pos.z; netSend(p.conn, { ...base, f: base.f.filter(q => Math.abs(q[2] - x) < NEAR && Math.abs(q[4] - z) < NEAR), me: { ...p.st, hold: [], holdN: p.st.hold.length } }); }
   for (const c of CONNS) if (!PLAYERS.some(p => p.conn === c)) netSend(c, base);
 }
 
