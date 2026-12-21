@@ -737,6 +737,7 @@ function startSeason(len) {
   hud();
 }
 const clock = new THREE.Clock(); let hudT = 0;
+const CAMF = new THREE.Vector3(); let CAMF0 = false;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime;
   if (MODE === 'join') clientFrame(dt);
@@ -759,8 +760,12 @@ function frame() {
   // camera follows the boat from above and behind
   const back = new THREE.Vector3(Math.sin(B.heading), 0, Math.cos(B.heading)).multiplyScalar(-10);
   const zoomOut = camera.aspect < 1 ? 1.7 : 1;
-  const want = B.pos.clone().add(back.multiplyScalar((S.running ? 1 : 2) * zoomOut)).add(new THREE.Vector3(0, (S.running ? 22 : 24) * zoomOut, 0));
-  camera.position.lerp(want, 1 - Math.exp(-dt * 2)); camera.lookAt(B.pos.x, -1, B.pos.z);
+  // with the trawl out, frame the whole rig (boat, warps, doors, net and cod-end), not just the boat
+  const tk = (trawlNet && trawlNet.userData && trawlNet.userData.k) || 0, foc = B.pos.clone().addScaledVector(back, 0.55 * tk);
+  if (!CAMF0 || CAMF.distanceTo(foc) > 30) { CAMF.copy(foc); CAMF0 = true; }
+  CAMF.lerp(foc, 1 - Math.exp(-dt * 3));
+  const want = CAMF.clone().add(back.multiplyScalar((S.running ? 1 : 2) * zoomOut)).add(new THREE.Vector3(0, ((S.running ? 22 : 24) + 5 * tk) * zoomOut, 0));
+  camera.position.lerp(want, 1 - Math.exp(-dt * 2)); camera.lookAt(CAMF.x, -1, CAMF.z);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 
