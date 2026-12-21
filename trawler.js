@@ -678,9 +678,40 @@ function csv() {
 }
 function settingsText() { return `enforcement: ${ENFS[CFG.enf]}, industrial trawler: ${CFG.ind ? 'yes' : 'no'}, start ${CFG.temp} °C, warming +${CFG.warm} °C, ${CFG.heat ? 'heat wave, ' : ''}gear: ${CFG.gear.map(g => GEAR[g].name).join(' / ')}, quota: ${CFG.quota ? kgFmt(CFG.quota) : 'none'}, ${CFG.closed ? 'reefs closed' : 'no closed areas'}, ${CFG.len} days`; }
 
-// ---------------- closed reefs: red buoys round each reef
+// ---------------- closed reefs: one clear no-fishing zone per reef group (hatched water, dashed red-and-white line, flag buoys)
 const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visible = false;
-for (const r of REEFS) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshLambertMaterial({ color: i % 2 ? '#ffffff' : '#e8403a' })); b.position.set(r.x + Math.cos(a) * (r.r + 1.5), 0.08, r.z + Math.sin(a) * (r.r + 1.5)); closedMarks.add(b); }
+{
+  const ZR = r => r.r + 1.5;   // same edge the rules use (inClosed)
+  const insideOther = (x, z, self) => REEFS.some(o => o !== self && Math.hypot(x - o.x, z - o.z) < ZR(o) - 0.02);
+  // 1) tinted, hatched water over the union of the zones (drawn on one canvas so overlapping reefs don't double up)
+  const PW = W * 2 + 40, PH = H * 2 + 40, K = 12, cv = document.createElement('canvas'); cv.width = PW * K; cv.height = PH * K;
+  const c = cv.getContext('2d'), X = x => (x + PW / 2) * K, Z = z => (z + PH / 2) * K;
+  c.beginPath(); for (const r of REEFS) { c.moveTo(X(r.x) + ZR(r) * K, Z(r.z)); c.arc(X(r.x), Z(r.z), ZR(r) * K, 0, 6.2832); }
+  c.save(); c.clip('nonzero'); c.fillStyle = 'rgba(255,96,72,0.18)'; c.fillRect(0, 0, cv.width, cv.height);
+  c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 3; c.beginPath(); for (let i = -cv.height; i < cv.width; i += 26) { c.moveTo(i, 0); c.lineTo(i + cv.height, cv.height); } c.stroke(); c.restore();
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const fill = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  fill.rotation.x = -Math.PI / 2; fill.position.y = 0.04; fill.renderOrder = 6; closedMarks.add(fill);
+  // 2) dashed red-and-white boundary and 3) flag buoys, only on the outer edge of each group of reefs
+  const dashes = [], buoys = [];
+  for (const r of REEFS) {
+    const R = ZR(r), n = Math.max(12, Math.round(6.2832 * R / 1.3)), nb = Math.max(5, Math.round(6.2832 * R / 5.5));
+    for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = r.x + Math.cos(a) * R, z = r.z + Math.sin(a) * R; if (!insideOther(x, z, r)) dashes.push({ x, z, a, red: i % 2 === 0, len: 6.2832 * R / n }); }
+    for (let i = 0; i < nb; i++) { const a = (i + 0.5) / nb * 6.2832, x = r.x + Math.cos(a) * R, z = r.z + Math.sin(a) * R; if (!insideOther(x, z, r) && !buoys.some(q => Math.hypot(q.x - x, q.z - z) < 2.6)) buoys.push({ x, z }); }
+  }
+  const dm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 0.3), new THREE.MeshBasicMaterial({ depthWrite: false, transparent: true, opacity: 0.95 }), dashes.length), o = new THREE.Object3D(), col = new THREE.Color();
+  dashes.forEach((d, i) => { o.position.set(d.x, 0.06, d.z); o.rotation.set(-Math.PI / 2, 0, 0); o.rotation.z = Math.PI / 2 - d.a; o.scale.set(d.len * 1.02, 1, 1); o.updateMatrix(); dm.setMatrixAt(i, o.matrix); dm.setColorAt(i, col.set(d.red ? '#e8403a' : '#ffffff')); });
+  dm.renderOrder = 7; dm.frustumCulled = false; closedMarks.add(dm);
+  const red = new THREE.MeshLambertMaterial({ color: '#e8403a' }), white = new THREE.MeshLambertMaterial({ color: '#ffffff' }), pole = new THREE.MeshLambertMaterial({ color: '#2b2b2b' });
+  for (const q of buoys) {
+    const g = new THREE.Group(); g.position.set(q.x, 0, q.z);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.34, 10), red); base.position.y = 0.17; g.add(base);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.16, 10), white); band.position.y = 0.42; g.add(band);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 5), pole); mast.position.y = 1.0; g.add(mast);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.34, 0.03), red); flag.position.set(0.27, 1.42, 0); g.add(flag);
+    g.rotation.y = Math.atan2(q.x, q.z); closedMarks.add(g);
+  }
+}
 
 // ---------------- setup screen
 function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); p.set('enf', CFG.enf); p.set('ind', CFG.ind ? 1 : 0); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
