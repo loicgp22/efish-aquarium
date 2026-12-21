@@ -1301,7 +1301,7 @@ function joinData(d) {
     if (d.running) joinStart(d.len); else $('joinMsg').innerHTML = `You're in as <b style="color:${CUR.color}">${CUR.name}</b>. Waiting for your teacher to start the season…`;
   } else if (d.t === 'roster') syncRoster(d.roster);
   else if (d.t === 'start') { if (d.cfg) Object.assign(CFG, d.cfg); closedMarks.visible = CFG.closed; joinStart(d.len); }
-  else if (d.t === 'snap') { JOIN.snap = d; applyMirror(d); }
+  else if (d.t === 'snap') { JOIN.snap = d; JOIN.snapT = performance.now(); applyMirror(d); }
   else if (d.t === 'toast') toast(d.m); else if (d.t === 'feed') feed(d.m, d.c); else if (d.t === 'banner') banner(d.h, d.m);
   else if (d.t === 'pause') { S.paused = d.v; $('pause').hidden = !d.v; $('pause').querySelector('h2').textContent = 'Your teacher paused the game'; $('bResume').hidden = true; }
   else if (d.t === 'end') { if (CUR) Object.assign(CUR.st, d.st); applyMirror(d); predLoad(); JOIN.classRows = d.classRows; S.running = false; endSeason(); }
@@ -1323,6 +1323,15 @@ function joinStart(len) {
   hud();
 }
 function clientFrame(dt) {
+  // the teacher's screen runs the sea: if its updates stop (screen closed, asleep, or in a background tab), say so instead of freezing silently
+  if (S.running && JOIN.snapT) {
+    const gap = performance.now() - JOIN.snapT;
+    if (gap > 4000 && !JOIN.lost) {
+      JOIN.lost = true; $('joinScr').hidden = false; $('jRole').hidden = true; $('jPred').hidden = true;
+      $('joinMsg').innerHTML = 'Lost touch with your teacher\'s screen. It has to stay open and in front for the sea to move.<br><span class="mute small">This clears by itself when the screen is back.</span><br><button type="button" id="jRetry" style="margin-top:8px">Reconnect</button>';
+      $('jRetry').onclick = () => location.reload();
+    } else if (gap < 1000 && JOIN.lost) { JOIN.lost = false; $('joinScr').hidden = true; $('jRole').hidden = false; $('jPred').hidden = false; }
+  }
   const d = JOIN.snap; if (!d || JOIN.idx < 0) return;
   S.day = d.day; S.t = d.tt; S.len = d.len; E.shift = d.shift; E.away = d.away;
   if (d.me && CUR) { for (const k of PKEYS) if (k in d.me) CUR.st[k] = d.me[k]; }
