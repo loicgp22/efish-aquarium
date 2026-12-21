@@ -24,23 +24,24 @@
 <script>
   var canvas = document.querySelector("#unity-canvas");
   var buildUrl = "Build";
+  var V = "?v=0.5";
   var config = {
-    dataUrl: buildUrl + "/WebGL.data.unityweb",
-    frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+    dataUrl: buildUrl + "/WebGL.data.unityweb" + V,
+    frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb" + V,
     codeUrl: buildUrl + "/WebGL.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "Copo Studio",
     productName: "Farm Guardians",
-    productVersion: "0.2.0",
+    productVersion: "0.5.0",
     matchWebGLToCanvasSize: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
   };
   // The game code is stored in three parts (each small enough to upload) and joined here before starting.
   var parts = ["Build/WebGL.wasm.part0", "Build/WebGL.wasm.part1", "Build/WebGL.wasm.part2"];
   var s = document.createElement("script");
-  s.src = buildUrl + "/WebGL.loader.js";
+  s.src = buildUrl + "/WebGL.loader.js" + V;
   s.onload = function () {
-    Promise.all(parts.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }); }))
+    Promise.all(parts.map(function (u) { return fetch(u + V).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.blob(); }); }))
       .then(function (blobs) {
         config.codeUrl = URL.createObjectURL(new Blob(blobs, { type: "application/octet-stream" }));
         return createUnityInstance(canvas, config, function (p) { document.querySelector("#fill").style.width = (100 * p) + "%"; });
