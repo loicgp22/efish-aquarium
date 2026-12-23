@@ -36,6 +36,7 @@ const TOUCH = matchMedia('(pointer: coarse)').matches;
 const MODE = ['shared', 'host', 'join'].includes(Q.get('mode')) ? Q.get('mode') : 'solo';
 const MULTI = MODE === 'shared' || MODE === 'host';       // one big screen shows the whole sea and every boat
 const NPLAY = clampN(+(Q.get('players') || 2), 2, 4);
+const SEAT = ['face', 'side'].includes(Q.get('seat')) ? Q.get('seat') : (matchMedia('(pointer: coarse)').matches && Math.max(screen.width, screen.height) < 1600 ? 'face' : 'side');   // face: players sit across a tablet lying flat
 const NET = Q.get('net') === 'bc' ? 'bc' : 'peer';        // bc = BroadcastChannel (same browser, for testing)
 const MYNAME = (Q.get('name') || '').replace(/[<>&"]/g, '').slice(0, 16).trim();
 const COLORS = ['#e8403a', '#ffd866', '#4fc3f7', '#c98bff', '#7be0a0', '#ff9f43', '#f78fb3', '#a3e635', '#38bdf8', '#fb7185', '#facc15', '#34d399'];
@@ -775,7 +776,7 @@ const closedMarks = new THREE.Group(); scene.add(closedMarks); closedMarks.visib
 }
 
 // ---------------- setup screen
-function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); p.set('enf', CFG.enf); p.set('ind', CFG.ind ? 1 : 0); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') p.set('players', NPLAY); if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
+function classLink() { const u = new URL(location.href.split('?')[0]); const p = u.searchParams; p.set('code', CFG.code); p.set('temp', CFG.temp); p.set('warm', CFG.warm); p.set('gear', CFG.gear.join(',')); if (CFG.quota) p.set('quota', CFG.quota); if (CFG.closed) p.set('closed', 1); if (CFG.heat) p.set('heat', 1); p.set('len', CFG.len); if (CFG.preset) p.set('preset', CFG.preset); p.set('enf', CFG.enf); p.set('ind', CFG.ind ? 1 : 0); if (MODE !== 'solo') p.set('mode', MODE); if (MODE === 'shared') { p.set('players', NPLAY); p.set('seat', SEAT); } if (NET === 'bc') p.set('net', 'bc'); return u.toString(); }
 function setupUI() {
   const opt = (id, get, set) => { const el = $(id); const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', get(b.dataset.v))); el.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); sync(); }); sync(); return sync; };
   $('sCode').value = CFG.code;
@@ -797,17 +798,18 @@ function setupUI() {
   if (Q.has('temp') || Q.has('gear') || CFG.preset) $('teacher').open = true;
   $('bLink').onclick = () => { CFG.code = $('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || CFG.code; const l = classLink(); navigator.clipboard?.writeText(l).then(() => $('linkMsg').textContent = 'Copied! Share it with the class.', () => $('linkMsg').textContent = l); };
   // who's playing
-  const SEL = { mode: MODE, players: NPLAY };
+  const SEL = { mode: MODE, players: NPLAY, seat: SEAT };
   const lab = { solo: 'Start the season', shared: 'Start: boats on this screen', host: 'Open the class', join: 'Join the class' };
   const modeSync = opt('sMode', v => v === SEL.mode, v => { SEL.mode = v; $('sPlayersRow').hidden = v !== 'shared'; $('sNameRow').hidden = v !== 'join'; $('bStart').textContent = lab[v]; $('sLen').closest && ($('sLen').previousElementSibling.hidden = $('sLen').hidden = $('teacher').hidden = v === 'join'); });
   opt('sPlayers', v => +v === SEL.players, v => SEL.players = +v);
+  opt('sSeat', v => v === SEL.seat, v => SEL.seat = v);
   $('sPlayersRow').hidden = SEL.mode !== 'shared'; $('sNameRow').hidden = SEL.mode !== 'join'; $('bStart').textContent = lab[SEL.mode];
   $('sName').value = MYNAME; predMount($('sPredBox'));
   $('bStart').onclick = () => {
     const code = $('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || CFG.code;
     if (SEL.mode === 'join') { if (!$('sName').value.trim()) { $('sName').focus(); $('sName').placeholder = 'Type your name'; return; } const u = new URL(location.href.split('?')[0]); u.searchParams.set('mode', 'join'); u.searchParams.set('code', code); u.searchParams.set('name', $('sName').value.trim()); if (NET === 'bc') u.searchParams.set('net', 'bc'); location.href = u.toString(); return; }
-    if (SEL.mode !== MODE || (SEL.mode === 'shared' && SEL.players !== NPLAY) || code !== CFG.code || MODE === 'host') {
-      CFG.code = code; const u = new URL(classLink()); u.searchParams.set('mode', SEL.mode); if (SEL.mode === 'shared') u.searchParams.set('players', SEL.players); else u.searchParams.delete('players');
+    if (SEL.mode !== MODE || (SEL.mode === 'shared' && (SEL.players !== NPLAY || SEL.seat !== SEAT)) || code !== CFG.code || MODE === 'host') {
+      CFG.code = code; const u = new URL(classLink()); u.searchParams.set('mode', SEL.mode); if (SEL.mode === 'shared') { u.searchParams.set('players', SEL.players); u.searchParams.set('seat', SEL.seat); } else { u.searchParams.delete('players'); u.searchParams.delete('seat'); }
       if (SEL.mode === 'solo') u.searchParams.delete('mode'); if (SEL.mode !== 'host') u.searchParams.set('go', '1'); location.href = u.toString(); return;   // a new code builds a new sea
     }
     startSeason(CFG.len);
@@ -847,8 +849,8 @@ function frame() {
   drawWeeds(now);
   if (!MULTI) { MINI.t = (MINI.t || 0) + dt; if (MINI.t > 0.1) { MINI.t = 0; drawMini(); } }
   if (MULTI) {   // the whole sea from above, for a big shared screen
-    const a = camera.aspect, dd = Math.max(118 / 0.83, 176 / (0.83 * a)) * (MODE === 'shared' ? 1.08 : 1);
-    camera.position.lerp(new THREE.Vector3(0, dd * 0.94, dd * 0.34), 1 - Math.exp(-dt * 2)); camera.lookAt(0, -1, MODE === 'shared' ? 9 : 3);
+    const a = camera.aspect, dd = Math.max(118 / 0.83, 176 / (0.83 * a)) * (MODE === 'shared' ? (SEAT === 'face' ? 1.3 : 1.08) : 1);
+    camera.position.lerp(new THREE.Vector3(0, dd * 0.94, dd * 0.34), 1 - Math.exp(-dt * 2)); camera.lookAt(0, -1, MODE === 'shared' ? (SEAT === 'face' ? 3 : 9) : 3);
     renderer.render(scene, camera); requestAnimationFrame(frame); return;
   }
   // camera follows the boat from above and behind
@@ -1108,19 +1110,23 @@ function placeLabels() {
 
 // shared screen: one pad per boat along the bottom (works with several fingers at once)
 function buildPads() {
-  const wrap = $('pads'); wrap.hidden = false;
+  const wrap = $('pads'); wrap.hidden = false; const face = SEAT === 'face';
+  wrap.classList.toggle('face', face); $('hud').classList.toggle('face', face);
+  const rows = face ? [document.createElement('div'), document.createElement('div')] : null;
+  if (face) { rows[0].className = 'prow ptop'; rows[1].className = 'prow pbot'; wrap.append(rows[0], rows[1]); }
   for (const p of PLAYERS) {
+    const flip = face && p.i % 2 === 1;   // boats 2 and 4 sit across the table
     const el = document.createElement('div'); el.className = 'pad'; el.style.borderColor = p.color;
     el.innerHTML = `<div class="ph"><i style="background:${p.color}"></i><b>${p.name}</b><span class="pg"></span></div>
       <div class="pbody"><div class="joy"><div class="knob" style="background:${p.color}"></div></div>
       <div class="pbtns"><button class="primary pmain">Lower trawl</button><button class="phaul" hidden>Haul gillnet</button>
       <div class="pdock" hidden><button class="pun">Unload</button><button class="pcy">Change gear</button></div></div></div>
       <div class="pst"><span class="phold"></span><span class="pc"></span></div><div class="bar"><i class="phb" style="width:0;background:${p.color}"></i></div>`;
-    wrap.appendChild(el); p.pad = el;
+    (face ? rows[flip ? 0 : 1] : wrap).appendChild(el); p.pad = el; if (flip) el.classList.add('flip');
     el.querySelector('.pmain').onclick = () => doAct(p, 'main'); el.querySelector('.phaul').onclick = () => doAct(p, 'haul');
     el.querySelector('.pun').onclick = () => doAct(p, 'unload'); el.querySelector('.pcy').onclick = () => doAct(p, 'cycle');
     const joy = el.querySelector('.joy'), knob = el.querySelector('.knob'); let pid = null;
-    const move = e => { const r = joy.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } p.ctl.joy = { x, y }; knob.style.transform = `translate(${x * R * 0.62}px,${y * R * 0.62}px)`; };
+    const move = e => { const r = joy.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } p.ctl.joy = { x, y }; knob.style.transform = `translate(${(flip ? -x : x) * R * 0.62}px,${(flip ? -y : y) * R * 0.62}px)`; };
     joy.addEventListener('pointerdown', e => { pid = e.pointerId; joy.setPointerCapture(pid); move(e); e.preventDefault(); });
     joy.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
     const up = e => { if (e.pointerId !== pid) return; pid = null; p.ctl.joy = null; knob.style.transform = ''; };
