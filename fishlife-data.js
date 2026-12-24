@@ -7,21 +7,21 @@
 export const MODES = {
   young: {
     key: 'young', name: 'Young Explorer', ages: 'about 6–9',
-    blurb: 'Quick dives, easy controls, gentle danger. A few dives unlock the next fish.',
-    tierXP: 300, diveTime: 60, threats: 2, threatSpeed: 0.55, threatSense: 0.6, warn: true,
-    hunger: false, stamina: false, fishing: 'nets', loseXP: 0, food: 3, fishXP: 2, survive: 30, escape: 15,
+    blurb: 'Quick dives, easy controls, gentle danger. A dive or two unlocks the next animal.',
+    tierXP: 200, diveTime: 75, threats: 2, threatSpeed: 0.55, threatSense: 0.6, warn: true, assist: 0.9, reach: 0.35,
+    hunger: false, stamina: false, fishing: 'nets', loseXP: 0, food: 6, fishXP: 3, survive: 50, escape: 20,
   },
   diver: {
     key: 'diver', name: 'Diver', ages: 'about 10–13',
     blurb: 'Hunger and energy, smart predators, fishing boats that change the sea while you play.',
-    tierXP: 700, diveTime: 120, threats: 4, threatSpeed: 0.85, threatSense: 1, warn: false,
-    hunger: true, stamina: true, fishing: 'boats', loseXP: 0.5, food: 1, fishXP: 1, survive: 30, escape: 12,
+    tierXP: 600, diveTime: 120, threats: 4, threatSpeed: 0.85, threatSense: 1, warn: true, assist: 0.65, reach: 0.2,
+    hunger: true, stamina: true, fishing: 'boats', loseXP: 0.25, food: 4, fishXP: 2, survive: 60, escape: 20,
   },
   bio: {
     key: 'bio', name: 'Biologist', ages: '14+ and adults',
     blurb: 'The full simulation: populations, fishing gear and bycatch, a skill task for every unlock.',
-    tierXP: 1300, diveTime: 180, threats: 6, threatSpeed: 1, threatSense: 1.25, warn: false,
-    hunger: true, stamina: true, fishing: 'fleet', loseXP: 0.75, food: 1, fishXP: 1, survive: 40, escape: 15,
+    tierXP: 1100, diveTime: 180, threats: 6, threatSpeed: 1, threatSense: 1.25, warn: false, assist: 0.4, reach: 0.1,
+    hunger: true, stamina: true, fishing: 'fleet', loseXP: 0.5, food: 3, fishXP: 1.5, survive: 80, escape: 20,
   },
 };
 

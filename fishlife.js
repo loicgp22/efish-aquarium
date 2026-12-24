@@ -81,7 +81,7 @@ const spName = k => (SPECIES[k] && SPECIES[k].name) || k;
 // ---------------- game state
 const G = {
   mode: null, biome: null, key: null, running: false, paused: false,
-  agents: [], schools: [], food: [], gear: [], player: null, R: 28,
+  agents: [], schools: [], food: [], gold: [], gear: [], player: null, R: 28,
   t: 0, dive: null, phase: 'calm', phaseAt: [], pop: {}, fleet: { target: 0, bycatch: 0, by: {} },
 };
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), look = new THREE.Vector3(), Q0 = new THREE.Quaternion(), M0 = new THREE.Matrix4(), ORIGIN = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -246,6 +246,37 @@ function setPhase(ph) {
   }
 }
 
+// ---------------- golden bites: rare glowing food worth 6x
+const goldGeo = new THREE.IcosahedronGeometry(0.24, 1), goldMat = new THREE.MeshBasicMaterial({ color: 0xffd23a });
+function buildGold() {
+  for (const g of G.gold || []) world.remove(g.mesh);
+  G.gold = [];
+  const n = G.mode === 'young' ? 6 : 4;
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(goldGeo, goldMat); world.add(m); const g = { mesh: m, alive: true, back: 0, ph: rand(0, 6) }; placeGold(g); G.gold.push(g); }
+}
+function placeGold(g) {
+  const p = G.player, z = ZONE[p.g.style] || [0.2, 0.8];
+  const pt = randPoint(z, 0.2, 3, G.R * 0.8); if (p.g.style === 'bottom') pt.y = env.heightAt(pt.x, pt.z) + 0.35;
+  g.mesh.position.copy(pt); g.mesh.visible = true; g.alive = true;
+}
+function updateGold(dt) {
+  for (const g of G.gold) {
+    if (!g.alive) { if (G.t > g.back) placeGold(g); continue; }
+    g.mesh.rotation.y += dt * 2; g.mesh.scale.setScalar(1 + 0.25 * Math.sin(G.t * 5 + g.ph));
+  }
+}
+// nearest thing the player can eat, in a cone in front of it
+const tmp3 = new THREE.Vector3();
+function aimTarget(p) {
+  const dir = playerDir(p, new THREE.Vector3()), range = 3.5 + p.len * 3;
+  let best = null, bs = 1e9;
+  const consider = q => { const v = tmp3.copy(q).sub(p.pos), dd = v.length(); if (dd > range || dd < 0.05) return; const c = v.dot(dir) / dd; if (c < 0.6) return; const sc = dd * (1.6 - c); if (sc < bs) { bs = sc; best = q; } };
+  for (const f of G.food) if (p.g.eats.includes(f.kind)) for (const it of f.items) if (it.alive) consider(it.p);
+  for (const g of G.gold) if (g.alive) consider(g.mesh.position);
+  for (const a of G.agents) if (a.alive && p.g.eats.includes(a.key)) consider(a.holder.position);
+  return best ? best.clone() : null;
+}
+
 // ---------------- the player
 const input = { x: 0, y: 0, sprint: false, slow: false, keys: new Set() };
 function makePlayer(key, model) {
@@ -267,9 +298,22 @@ function updatePlayer(dt) {
   if (K.has('w') || K.has('arrowup')) iy += 1; if (K.has('s') || K.has('arrowdown')) iy -= 1;
   const sprint = input.sprint || K.has('shift') || K.has(' '), slow = input.slow || K.has('x') || K.has('control');
   ix = clamp(ix, -1, 1); iy = clamp(iy, -1, 1);
-  const turn = (p.g.style === 'patrol' ? 1.3 : p.g.style === 'cruise' ? 1.6 : 2.2);
+  // small dead zone and a softer middle, so small stick moves give small turns
+  const curve = v => { const a = Math.abs(v); return a < 0.1 ? 0 : Math.sign(v) * Math.pow((a - 0.1) / 0.9, 1.4); };
+  ix = curve(ix); iy = curve(iy);
+  const turn = (p.g.style === 'patrol' ? 2.1 : p.g.style === 'cruise' ? 2.4 : 3.0);
   p.yaw -= ix * turn * dt;
-  p.pitch = THREE.MathUtils.lerp(p.pitch, iy * 0.85, 1 - Math.exp(-dt * 3));
+  p.pitch = THREE.MathUtils.lerp(p.pitch, iy * 0.95, 1 - Math.exp(-dt * 5));
+  // aim help: gently steer toward the nearest thing you can eat in front of you
+  const aim = aimTarget(p);
+  if (aim && Math.abs(ix) < 0.7) {
+    const to = tmp3.copy(aim).sub(p.pos), dist = to.length();
+    let dyaw = Math.atan2(to.x, to.z) - p.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+    const k = M.assist * (1 - Math.abs(ix));
+    p.yaw += clamp(dyaw, -1, 1) * k * 3.2 * dt;
+    if (Math.abs(iy) < 0.5) p.pitch = THREE.MathUtils.lerp(p.pitch, clamp(Math.asin(clamp(to.y / Math.max(dist, 0.01), -1, 1)), -0.9, 0.9), 1 - Math.exp(-dt * 3 * k));
+  }
+  p.aim = aim;
   if (p.g.style === 'bottom' && slow) p.pitch = Math.min(p.pitch, 0);
   // speed: cruise; sprint uses stamina; "still" lets you hover and hide (needs a swim bladder: mackerel can't stop)
   const canStop = p.key !== 'AtlanticMackerel' && p.g.style !== 'cruise';
@@ -277,6 +321,7 @@ function updatePlayer(dt) {
   if (slow) target = canStop ? 0.06 : p.cruise * 0.6;
   const canSprint = !M.stamina || p.stamina > 4;
   if (sprint && canSprint) target = p.cruise * 2.1;
+  else if (!slow) target *= 1 - 0.4 * Math.abs(ix);   // ease off while turning hard, for a tighter turn
   p.speed = THREE.MathUtils.lerp(p.speed, target, 1 - Math.exp(-dt * (target > p.speed ? 3 : 4)));
   if (M.stamina) p.stamina = clamp(p.stamina + (sprint && canSprint ? -26 : 15) * dt, 0, 100);
   // ambush: being still for 2 s arms a strike for 1.5 s after you move
@@ -330,22 +375,34 @@ function bumpFrom(g) {
   else { p.pos.addScaledVector(g.dir, 3); p.pos.y += 1; }
   bump(g.type === 'gillnet' ? 'Careful, a net! Fish that swim into it get stuck by the gills.' : 'Whoa, a trawl net! Swim away from the bag.');
 }
+// combo: eat again within 3 seconds to build it up (x1 to x5)
+function comboXP(n) {
+  const d = G.dive; d.combo = G.t - d.lastBite < 3 ? Math.min(5, d.combo + 1) : 1; d.lastBite = G.t;
+  if (d.combo > d.bestCombo) d.bestCombo = d.combo;
+  return n * (1 + 0.25 * (d.combo - 1));
+}
+const comboTag = () => G.dive.combo > 1 ? ' x' + G.dive.combo : '';
 function eatStuff(p, dir) {
-  const M = MODES[G.mode], d = G.dive, mouth = tmp.copy(p.pos).addScaledVector(dir, p.len * 0.45);
+  const M = MODES[G.mode], d = G.dive, mouth = tmp.copy(p.pos).addScaledVector(dir, p.len * 0.45), reach = p.len * 0.5 + 0.55 + M.reach;
   for (const f of G.food) {
     if (!p.g.eats.includes(f.kind)) continue;
     for (const it of f.items) {
       if (!it.alive) continue;
-      if (it.p.distanceTo(mouth) < p.len * 0.35 + 0.3) { it.alive = false; it.back = G.t + rand(18, 30); d.food++; p.hunger = Math.min(100, p.hunger + 5 + 15 / p.tier); gainXP(M.food); }
+      if (it.p.distanceTo(mouth) < reach) { it.alive = false; it.back = G.t + rand(14, 24); d.food++; p.hunger = Math.min(100, p.hunger + 6 + 15 / p.tier); gainXP(comboXP(M.food), d.combo > 1 ? 'Combo' + comboTag() : ''); }
     }
+  }
+  for (const gb of G.gold) {
+    if (!gb.alive || gb.mesh.position.distanceTo(mouth) > reach + 0.3) continue;
+    gb.alive = false; gb.mesh.visible = false; gb.back = G.t + rand(16, 26); d.gold++; p.hunger = Math.min(100, p.hunger + 20);
+    gainXP(comboXP(M.food * 6), 'Golden bite!' + comboTag());
   }
   for (const a of G.agents) {
     if (!a.alive || !p.g.eats.includes(a.key)) continue;
-    if (a.holder.position.distanceTo(mouth) < p.len * 0.3 + a.len * 0.35) {
+    if (a.holder.position.distanceTo(mouth) < p.len * 0.45 + a.len * 0.45 + M.reach) {
       const ambush = G.t < p.strikeUntil;
       hideAgent(a, 'player'); d.fishEaten++; if (ambush) d.ambushes++;
       p.hunger = Math.min(100, p.hunger + 35);
-      gainXP((8 + 4 * a.tier) * M.fishXP * (ambush ? 1.5 : 1), (ambush ? 'Ambush! ' : '') + spName(a.key));
+      gainXP(comboXP((8 + 4 * a.tier) * M.fishXP * (ambush ? 1.5 : 1)), (ambush ? 'Ambush! ' : '') + spName(a.key) + comboTag());
       if (a.school) a.school.flee = { from: p.pos.clone(), until: G.t + 2 };
     }
   }
@@ -468,9 +525,32 @@ function updateCamera(dt, snap) {
 
 // ---------------- XP, dive flow
 function gainXP(n, label) {
-  n = Math.round(n); if (n <= 0) return; G.dive.xp += n;
-  if (label) floatText('+' + n + ' ' + label);
+  n = Math.round(n); if (n <= 0) return; const d = G.dive; d.xp += n;
+  floatText('+' + n + (label ? ' ' + label : ''));
+  checkGoals();
+  // reaching the next animal unlocks it right away (that XP is kept even if this dive goes wrong)
+  const M = MODES[G.mode], prog = progOf(G.mode, G.biome.key), before = tierOf(G.mode, G.biome);
+  if (before < G.biome.tiers.length && (G.mode !== 'bio' || prog.tasks[before]) && prog.xp + d.xp - d.banked >= M.tierXP * before) {
+    prog.xp += d.xp - d.banked; d.banked = d.xp; store();
+    const after = tierOf(G.mode, G.biome);
+    if (after > before) { banner('New animal unlocked!', 'You can now play the ' + G.biome.tiers[after - 1].map(spName).join(' or ') + '. Keep going, or end the dive to try it.', 'ok'); flash(); }
+  }
   hud();
+}
+// three small goals each dive, each worth bonus XP
+function makeGoals(p) {
+  const M = MODES[G.mode], hunts = G.agents.some(a => p.g.eats.includes(a.key)), young = G.mode === 'young';
+  const g = [
+    { text: 'Eat ' + (young ? 8 : 12) + ' bites', test: d => d.food >= (young ? 8 : 12), xp: 40 },
+    hunts ? { text: 'Catch ' + (young ? 1 : 2) + ' animal' + (young ? '' : 's'), test: d => d.fishEaten >= (young ? 1 : 2), xp: 60 }
+          : { text: 'Find 2 golden bites', test: d => d.gold >= 2, xp: 60 },
+    { text: 'Get a x3 combo', test: d => d.bestCombo >= 3, xp: 50 },
+  ];
+  for (const x of g) x.xp = Math.round(x.xp * (M.food / 4 + 0.5)); return g;
+}
+function checkGoals() {
+  const d = G.dive; if (!d.goals) return;
+  for (const g of d.goals) if (!g.done && g.test(d)) { g.done = true; d.xp += g.xp; floatText('Goal! +' + g.xp + ' ' + g.text); toast('Goal done: ' + g.text + ' (+' + g.xp + ' XP)'); }
 }
 function startPhases() {
   const T = MODES[G.mode].diveTime, M = MODES[G.mode];
@@ -512,7 +592,9 @@ async function startDive(biome, key) {
   for (const a of G.agents) if (a.school) a.holder.position.copy(a.school.center).add(a.off);
   const kinds = new Set(); for (const k of keys) for (const e of biome.sp[k].eats) if (FOOD[e]) kinds.add(e);
   buildFood([...kinds]);
-  G.dive = { xp: 0, food: 0, fishEaten: 0, escapes: 0, ambushes: 0, trawlDodges: 0, schoolTime: 0, caughtSoft: 0, chasedBy: new Set(), start: performance.now() };
+  G.dive = { xp: 0, banked: 0, food: 0, gold: 0, fishEaten: 0, escapes: 0, ambushes: 0, trawlDodges: 0, schoolTime: 0, caughtSoft: 0, combo: 0, bestCombo: 0, lastBite: -9, chasedBy: new Set(), start: performance.now() };
+  G.dive.goals = makeGoals(G.player);
+  buildGold();
   G.t = 0; startPhases();
   updateCamera(0, true); loading(null);
   G.running = true; G.paused = false;
@@ -531,17 +613,18 @@ function howTo(g) {
 function clearWorld() {
   for (const a of G.agents) world.remove(a.holder);
   if (G.player) world.remove(G.player.holder);
-  clearGear(); for (const f of G.food) world.remove(f.mesh);
+  clearGear(); for (const f of G.food) world.remove(f.mesh); for (const g of G.gold || []) world.remove(g.mesh); G.gold = [];
   G.agents = []; G.schools = []; G.food = []; G.player = null; G.running = false;
 }
 function endDive(why, by) {
   if (!G.running) return; G.running = false; const M = MODES[G.mode], d = G.dive, biome = G.biome, p = progOf(G.mode, biome.key);
   const tierBefore = tierOf(G.mode, biome);
   const survived = why === 'time';
-  let xp = d.xp;
-  if (survived) xp += M.survive;
-  else { xp = Math.round(xp * (1 - M.loseXP)); if (G.mode === 'bio' && save.permadeath) { const need = M.tierXP; p.xp = Math.max(p.xp - (p.xp % need), 0); } }
-  p.xp += xp; p.dives++;
+  let fresh = d.xp - d.banked;
+  if (survived) fresh += M.survive;
+  else { fresh = Math.round(fresh * (1 - M.loseXP)); if (G.mode === 'bio' && save.permadeath) { const need = M.tierXP; p.xp = Math.max(p.xp - (p.xp % need), 0); } }
+  p.xp += fresh; p.dives++;
+  const xp = d.banked + fresh;
   // skill task for your current tier (Biologist)
   let taskDone = null; const ti = tierOfKey(biome, G.key), tk = biome.tasks[ti - 1];
   if (G.mode === 'bio' && tk && !p.tasks[ti] && TASKS[tk].test(d)) { p.tasks[ti] = true; taskDone = TASKS[tk].text; }
@@ -554,7 +637,7 @@ function endDive(why, by) {
     starved: ['Too hungry', 'You ran out of energy. Eat more often: bigger fish need more food.'],
     air: ['Out of air', 'Air-breathing animals have to come up to the surface. Keep an eye on your air bar.'],
     netted: ['Caught in a gillnet', GEAR.gillnet.what], trawled: ['Caught in a trawl', GEAR.trawl.what], hooked: ['Hooked!', GEAR.line.what], quit: ['Dive ended', ''] }[why] || ['Dive over', ''];
-  const lost = !survived && why !== 'quit' && M.loseXP ? `<p class="mute">${why === 'starved' ? 'Running out of food' : why === 'air' ? 'Running out of air' : 'Getting caught'} cost you ${Math.round(M.loseXP * 100)}% of this dive's XP.</p>` : '';
+  const lost = !survived && why !== 'quit' && M.loseXP ? `<p class="mute">${why === 'starved' ? 'Running out of food' : why === 'air' ? 'Running out of air' : 'Getting caught'} cost you ${Math.round(M.loseXP * 100)}% of the XP you hadn't banked yet (unlocks are always kept).</p>` : '';
   let html = `<h2>${esc(W[0])}</h2><p>${esc(W[1])}</p>${lost}
     <div class="stats"><span><b>${xp}</b> XP</span><span><b>${d.food}</b> food bites</span><span><b>${d.fishEaten}</b> animals caught</span><span><b>${d.escapes}</b> escapes</span>${d.ambushes ? `<span><b>${d.ambushes}</b> ambushes</span>` : ''}</div>`;
   if (G.mode === 'bio') html += fleetReport();
@@ -677,7 +760,10 @@ function hud() {
   $('hName').textContent = spName(p.key);
   $('hTime').textContent = Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0');
   $('hXP').textContent = d.xp + ' XP';
-  const frac = t >= max ? 1 : clamp((prog.xp + d.xp - M.tierXP * (t - 1)) / M.tierXP, 0, 1);
+  const frac = t >= max ? 1 : clamp((prog.xp + d.xp - d.banked - M.tierXP * (t - 1)) / M.tierXP, 0, 1);
+  let gl = $('goals'); if (!gl) { gl = document.createElement('div'); gl.id = 'goals'; gl.className = 'box'; $('hud').appendChild(gl); }
+  gl.style.top = ($('hTop').offsetTop + $('hTop').offsetHeight + 8) + 'px';
+  gl.innerHTML = (d.goals || []).map(g => `<div class="${g.done ? 'done' : ''}">${g.done ? '✓' : '○'} ${esc(g.text)} <i>+${g.xp}</i></div>`).join('') + (d.combo > 1 && G.t - d.lastBite < 3 ? `<div class="combo">Combo x${d.combo}</div>` : '');
   $('hProg').style.width = Math.round(frac * 100) + '%';
   $('hNext').textContent = t >= max ? 'Apex unlocked' : 'Next: ' + G.biome.tiers[t].map(spName).join(' / ');
   $('bars').hidden = !M.hunger; $('airRow').hidden = !p.g.air; if (p.g.air) { $('hAir').style.width = Math.round(p.air) + '%'; $('hAir').classList.toggle('low', p.air < 25); }
@@ -717,7 +803,7 @@ addEventListener('keyup', e => input.keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => input.keys.clear());
 (function stick() {
   const s = $('stick'), k = $('knob'); let id = null, cx = 0, cy = 0;
-  const R = 50;
+  const R = 60;
   const move = e => { if (e.pointerId !== id) return; let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } k.style.transform = `translate(${dx}px,${dy}px)`; input.x = dx / R; input.y = -dy / R; };
   s.addEventListener('pointerdown', e => { id = e.pointerId; const r = s.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; s.setPointerCapture(id); move(e); });
   s.addEventListener('pointermove', move);
@@ -730,7 +816,7 @@ addEventListener('blur', () => input.keys.clear());
 (function mouse() {
   let on = false, sx = 0, sy = 0;
   canvas.addEventListener('pointerdown', e => { if (TOUCH || !G.running) return; on = true; sx = e.clientX; sy = e.clientY; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (!on) return; input.x = clamp((e.clientX - sx) / 120, -1, 1); input.y = clamp(-(e.clientY - sy) / 120, -1, 1); });
+  canvas.addEventListener('pointermove', e => { if (!on) return; input.x = clamp((e.clientX - sx) / 100, -1, 1); input.y = clamp(-(e.clientY - sy) / 100, -1, 1); });
   const up = () => { on = false; input.x = input.y = 0; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 })();
 function togglePause() {
@@ -758,7 +844,7 @@ function step(dt) {
   if (G.mode === 'bio' && G.phase === 'recovery') for (const k in G.pop) if (G.pop[k] < 100) G.pop[k] = Math.min(100, G.pop[k] + dt * 0.4);
   updatePlayer(dt); if (!G.running) return;
   updateAgents(dt); if (!G.running) return;
-  updateFood(dt); updateGear(dt); updateCamera(dt);
+  updateFood(dt); updateGold(dt); updateGear(dt); updateCamera(dt);
   threatUI();
   if (Math.floor(G.t * 4) !== Math.floor((G.t - dt) * 4)) hud();
   if (G.t >= M.diveTime) endDive('time');
