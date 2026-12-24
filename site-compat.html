@@ -1,0 +1,38 @@
+<!-- Copo Studio: layout fixes for older iPads and Safari (before 15.4). Lives in Settings → Code Injection → Footer. -->
+<script>
+(function(){
+  var hasOK=false,arOK=false;
+  try{hasOK=CSS.supports('selector(:has(*))')}catch(e){}
+  try{arOK=CSS.supports('aspect-ratio','1/1')}catch(e){}
+  if(hasOK&&arOK)return;
+  function each(sel,fn){var l=document.querySelectorAll(sel);for(var i=0;i<l.length;i++)fn(l[i])}
+  function up(el,sel){while(el&&el.nodeType===1){if(el.matches&&el.matches(sel))return el;el=el.parentElement}return null}
+  function hasFix(){
+    // code blocks that should span the whole row
+    each('.ef,.bpg,.skm',function(x){var b=up(x,'.fe-block');if(b){b.style.setProperty('grid-column','1/-1','important');if(!x.classList.contains('bpg'))b.style.setProperty('grid-row-start','1','important')}});
+    // page backgrounds behind dev logs, About and portfolio
+    each('#dl,#about,#pf',function(x){var s=up(x,'.page-section');if(s){s.style.setProperty('background','#f6f1e8','important');var g=s.querySelector('.section-background');if(g)g.style.setProperty('background','#f6f1e8','important')}});
+    // Fish Index / Seafood Recipes explorer: hide the old sections
+    var fx=document.querySelector('.ffx');
+    if(fx){var me=up(fx,'.page-section');each('#page-regions .page-section, #sections > .page-section, article.sections > .page-section',function(s){if(s!==me&&!s.contains(fx))s.style.setProperty('display','none','important')});
+      if(me){me.style.setProperty('padding-top','0','important');me.style.setProperty('min-height','0','important');var cw=me.querySelector('.content-wrapper');if(cw)cw.style.setProperty('padding-top','0','important')}
+      each('.blog-basic-grid,.blog-list-pagination',function(x){x.style.setProperty('display','none','important')})}
+  }
+  // aspect-ratio: read it from the page's own <style> tags and set heights by hand
+  var AR=[];
+  function arScan(){
+    each('style',function(st){var t=st.textContent,re=/([^{}]+)\{[^}]*aspect-ratio\s*:\s*([\d.]+)\s*\/\s*([\d.]+)/g,m;
+      while((m=re.exec(t))){var sel=m[1].replace(/@media[^{]*$/,'').trim();if(sel&&sel.indexOf('@')<0)AR.push([sel,+m[2],+m[3]])}});
+  }
+  function arApply(){
+    for(var i=0;i<AR.length;i++){try{each(AR[i][0],function(x){var w=x.getBoundingClientRect().width;if(w>0)x.style.height=(w*AR[i][2]/AR[i][1])+'px'})}catch(e){}}
+  }
+  function run(){if(!hasOK)hasFix();if(!arOK)arApply()}
+  if(!arOK)arScan();
+  run();
+  window.addEventListener('load',function(){if(!arOK){AR=[];arScan()}run()});
+  window.addEventListener('resize',function(){clearTimeout(window.__cpT);window.__cpT=setTimeout(run,150)});
+  window.addEventListener('hashchange',function(){setTimeout(run,60)});
+  document.addEventListener('click',function(){setTimeout(run,80)},true);
+})();
+</script>
