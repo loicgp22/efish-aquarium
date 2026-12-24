@@ -246,13 +246,89 @@ function setPhase(ph) {
   }
 }
 
+// ---------------- FX: particle bursts, sounds, camera kick, aim marker, sprint bubbles
+const FX = (() => {
+  const N = 600, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N * 3), life = new Float32Array(N);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,0.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.16, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.frustumCulled = false; scene.add(pts); let next = 0;
+  const C = new THREE.Color();
+  function burst(at, color, n = 14, speed = 2.2, up = 0.6) {
+    C.set(color);
+    for (let i = 0; i < n; i++) {
+      const k = next; next = (next + 1) % N;
+      pos[k * 3] = at.x; pos[k * 3 + 1] = at.y; pos[k * 3 + 2] = at.z;
+      tmp3.randomDirection().multiplyScalar(speed * rand(0.4, 1)); vel[k * 3] = tmp3.x; vel[k * 3 + 1] = tmp3.y + up; vel[k * 3 + 2] = tmp3.z;
+      col[k * 3] = C.r; col[k * 3 + 1] = C.g; col[k * 3 + 2] = C.b; life[k] = rand(0.5, 0.9);
+    }
+  }
+  function update(dt) {
+    for (let k = 0; k < N; k++) {
+      if (life[k] <= 0) { pos[k * 3 + 1] = -999; continue; }
+      life[k] -= dt; const f = Math.exp(-dt * 3);
+      vel[k * 3] *= f; vel[k * 3 + 1] = vel[k * 3 + 1] * f + dt * 0.4; vel[k * 3 + 2] *= f;   // bubbles drift up
+      pos[k * 3] += vel[k * 3] * dt; pos[k * 3 + 1] += vel[k * 3 + 1] * dt; pos[k * 3 + 2] += vel[k * 3 + 2] * dt;
+      const a = Math.max(0, life[k]); col[k * 3] *= 0.985; col[k * 3 + 1] *= 0.985; col[k * 3 + 2] *= 0.985; if (a <= 0) pos[k * 3 + 1] = -999;
+    }
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+  }
+  // sound, made in code (no files)
+  let ac = null, muted = false;
+  try { muted = localStorage.getItem('efishLifeMute') === '1'; } catch (_) {}
+  function tone(f0, f1, dur, type = 'sine', vol = 0.12, delay = 0) {
+    if (muted) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+  const sfx = {
+    bite: c => tone(380 * Math.pow(1.122, c), 760 * Math.pow(1.122, c), 0.09, 'triangle', 0.1),   // pitch climbs with the combo
+    gulp: () => { tone(220, 90, 0.18, 'sine', 0.18); tone(520, 260, 0.12, 'triangle', 0.08, 0.04); },
+    gold: () => { [880, 1175, 1568].forEach((f, i) => tone(f, f * 1.01, 0.18, 'sine', 0.1, i * 0.07)); },
+    goal: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.11, i * 0.09)); },
+    unlock: () => { [392, 523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.26, 'triangle', 0.12, i * 0.1)); },
+    escape: () => tone(300, 900, 0.25, 'sine', 0.09),
+    danger: () => { tone(110, 90, 0.12, 'sine', 0.16); tone(110, 90, 0.12, 'sine', 0.16, 0.18); },
+    hurt: () => tone(200, 60, 0.4, 'sawtooth', 0.12),
+  };
+  const toggleMute = () => { muted = !muted; try { localStorage.setItem('efishLifeMute', muted ? '1' : '0'); } catch (_) {} return muted; };
+  // camera kick: a quick zoom-in punch on bites
+  let kick = 0;
+  const punch = k => { kick = Math.min(1, kick + k); };
+  function camFX(dt) { kick = Math.max(0, kick - dt * 3); camera.fov = 62 - kick * 5; camera.updateProjectionMatrix(); }
+  // a ring that sits on whatever the aim help is steering you toward
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthTest: false }));
+  ring.renderOrder = 5; scene.add(ring); ring.visible = false;
+  function aimMarker(p) {
+    if (!p || !p.aim || !G.running) { ring.visible = false; return; }
+    ring.visible = true; ring.position.copy(p.aim); ring.lookAt(camera.position); const s = 1 + 0.15 * Math.sin(G.t * 8); ring.scale.setScalar(s);
+  }
+  return { burst, update, sfx, toggleMute, isMuted: () => muted, punch, camFX, aimMarker, hideRing: () => { ring.visible = false; } };
+})();
+// floating text at a point in the world (falls back to the centre column)
+function floatAt(s, at, cls = '') {
+  const e = document.createElement('div'); e.className = 'float ' + cls; e.textContent = s;
+  if (at) { tmp3.copy(at).project(camera); if (tmp3.z < 1) { e.style.position = 'fixed'; e.style.left = ((tmp3.x + 1) / 2 * innerWidth) + 'px'; e.style.top = ((1 - tmp3.y) / 2 * innerHeight - 30) + 'px'; } }
+  $('floats').appendChild(e); setTimeout(() => e.remove(), 1400);
+}
+
 // ---------------- golden bites: rare glowing food worth 6x
 const goldGeo = new THREE.IcosahedronGeometry(0.24, 1), goldMat = new THREE.MeshBasicMaterial({ color: 0xffd23a });
+const haloMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,220,90,0.9)'); g.addColorStop(1, 'rgba(255,220,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); })();
 function buildGold() {
   for (const g of G.gold || []) world.remove(g.mesh);
   G.gold = [];
   const n = G.mode === 'young' ? 6 : 4;
-  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(goldGeo, goldMat); world.add(m); const g = { mesh: m, alive: true, back: 0, ph: rand(0, 6) }; placeGold(g); G.gold.push(g); }
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(goldGeo, goldMat); world.add(m);
+    const halo = new THREE.Sprite(haloMat); halo.scale.setScalar(1.3); m.add(halo);
+    const g = { mesh: m, alive: true, back: 0, ph: rand(0, 6) }; placeGold(g); G.gold.push(g);
+  }
 }
 function placeGold(g) {
   const p = G.player, z = ZONE[p.g.style] || [0.2, 0.8];
@@ -261,7 +337,7 @@ function placeGold(g) {
 }
 function updateGold(dt) {
   for (const g of G.gold) {
-    if (!g.alive) { if (G.t > g.back) placeGold(g); continue; }
+    if (!g.alive) { if (G.t > g.back) { placeGold(g); FX.burst(g.mesh.position, 0xffd23a, 10, 1.2); } continue; }
     g.mesh.rotation.y += dt * 2; g.mesh.scale.setScalar(1 + 0.25 * Math.sin(G.t * 5 + g.ph));
   }
 }
@@ -388,21 +464,28 @@ function eatStuff(p, dir) {
     if (!p.g.eats.includes(f.kind)) continue;
     for (const it of f.items) {
       if (!it.alive) continue;
-      if (it.p.distanceTo(mouth) < reach) { it.alive = false; it.back = G.t + rand(14, 24); d.food++; p.hunger = Math.min(100, p.hunger + 6 + 15 / p.tier); gainXP(comboXP(M.food), d.combo > 1 ? 'Combo' + comboTag() : ''); }
+      if (it.p.distanceTo(mouth) < reach) {
+        it.alive = false; it.back = G.t + rand(14, 24); d.food++; p.hunger = Math.min(100, p.hunger + 6 + 15 / p.tier);
+        const x = comboXP(M.food); FX.burst(it.p, f.F.color, 8 + d.combo * 2, 1.4); FX.sfx.bite(d.combo); FX.punch(0.15 + d.combo * 0.05);
+        gainXP(x, d.combo > 1 ? 'Combo' + comboTag() : '', it.p);
+      }
     }
   }
   for (const gb of G.gold) {
     if (!gb.alive || gb.mesh.position.distanceTo(mouth) > reach + 0.3) continue;
     gb.alive = false; gb.mesh.visible = false; gb.back = G.t + rand(16, 26); d.gold++; p.hunger = Math.min(100, p.hunger + 20);
-    gainXP(comboXP(M.food * 6), 'Golden bite!' + comboTag());
+    FX.burst(gb.mesh.position, 0xffd23a, 36, 3); FX.sfx.gold(); FX.punch(0.6);
+    gainXP(comboXP(M.food * 6), 'Golden bite!' + comboTag(), gb.mesh.position, 'gold');
   }
   for (const a of G.agents) {
     if (!a.alive || !p.g.eats.includes(a.key)) continue;
     if (a.holder.position.distanceTo(mouth) < p.len * 0.45 + a.len * 0.45 + M.reach) {
       const ambush = G.t < p.strikeUntil;
+      const at = a.holder.position.clone();
       hideAgent(a, 'player'); d.fishEaten++; if (ambush) d.ambushes++;
+      FX.burst(at, 0xffffff, 26, 2.6); FX.burst(at, 0xff8a5a, 12, 1.6); FX.sfx.gulp(); FX.punch(0.7);
       p.hunger = Math.min(100, p.hunger + 35);
-      gainXP(comboXP((8 + 4 * a.tier) * M.fishXP * (ambush ? 1.5 : 1)), (ambush ? 'Ambush! ' : '') + spName(a.key) + comboTag());
+      gainXP(comboXP((8 + 4 * a.tier) * M.fishXP * (ambush ? 1.5 : 1)), (ambush ? 'Ambush! ' : '') + spName(a.key) + comboTag(), at, 'big');
       if (a.school) a.school.flee = { from: p.pos.clone(), until: G.t + 2 };
     }
   }
@@ -434,7 +517,7 @@ function updateAgents(dt) {
       if (p.hidden) sense *= 0.3; if (p.speed > p.cruise * 1.5) sense *= 1.25; if (p.shield > 0) sense = 0;
       if (a.state === 'hunt' && a.target === 'player') {
         a.chase += dt;
-        if (dist > sense * 1.7 || (p.hidden && dist > 3) || a.chase > 9) { a.state = 'wander'; a.target = null; a.lost = G.t + 6; if (a.chase > 2 && !G.dive.chasedBy.has(a)) { G.dive.chasedBy.add(a); G.dive.escapes++; gainXP(M.escape, 'Escaped the ' + spName(a.key) + '!'); } a.chase = 0; }
+        if (dist > sense * 1.7 || (p.hidden && dist > 3) || a.chase > 9) { a.state = 'wander'; a.target = null; a.lost = G.t + 6; if (a.chase > 2 && !G.dive.chasedBy.has(a)) { G.dive.chasedBy.add(a); G.dive.escapes++; FX.sfx.escape(); gainXP(M.escape, 'Escaped the ' + spName(a.key) + '!', p.pos); } a.chase = 0; }
         else { desired = tmp.copy(p.pos).sub(pos).normalize(); mult = (a.chase < 2.5 ? 1.5 : 1.0) * M.threatSpeed * (G.mode === 'young' ? 1 : fishingBoost > 1.2 ? 1.08 : 1); /* a burst, then they tire */ if (dist < a.len * 0.45 + p.len * 0.35) return playerCaught(a); }
       } else if (dist < sense && G.t > a.lost && a.state !== 'hunt') {
         // safety in numbers: a hunter attacking a school often locks on to one of your school-mates instead
@@ -502,6 +585,7 @@ function orient(a, dt) {
   if (a.mixer) a.mixer.update(dt * clamp(0.6 + sp / Math.max(a.base, 0.05) * 0.8, 0.4, 2.8));
 }
 function playerCaught(a) {
+  FX.sfx.hurt(); FX.burst(G.player.pos, 0xff4040, 30, 2.5);
   if (G.mode === 'young') { // no game over for little ones: flash, swim to safety, keep going
     G.dive.caughtSoft++; a.state = 'wander'; a.target = null; a.lost = G.t + 10;
     const p = G.player; p.pos.copy(randPoint(ZONE[p.g.style], p.len, 0, G.R * 0.5)); if (p.g.style === 'bottom') p.pos.y = env.heightAt(p.pos.x, p.pos.z) + 0.25;
@@ -524,16 +608,17 @@ function updateCamera(dt, snap) {
 }
 
 // ---------------- XP, dive flow
-function gainXP(n, label) {
+function gainXP(n, label, at, cls) {
   n = Math.round(n); if (n <= 0) return; const d = G.dive; d.xp += n;
-  floatText('+' + n + (label ? ' ' + label : ''));
+  floatAt('+' + n + (label ? ' ' + label : ''), at, (cls || '') + (d.combo >= 3 ? ' c' + Math.min(5, d.combo) : ''));
+  const bar = $('hProg'); if (bar) { bar.classList.remove('pulse'); void bar.offsetWidth; bar.classList.add('pulse'); }
   checkGoals();
   // reaching the next animal unlocks it right away (that XP is kept even if this dive goes wrong)
   const M = MODES[G.mode], prog = progOf(G.mode, G.biome.key), before = tierOf(G.mode, G.biome);
   if (before < G.biome.tiers.length && (G.mode !== 'bio' || prog.tasks[before]) && prog.xp + d.xp - d.banked >= M.tierXP * before) {
     prog.xp += d.xp - d.banked; d.banked = d.xp; store();
     const after = tierOf(G.mode, G.biome);
-    if (after > before) { banner('New animal unlocked!', 'You can now play the ' + G.biome.tiers[after - 1].map(spName).join(' or ') + '. Keep going, or end the dive to try it.', 'ok'); flash(); }
+    if (after > before) { banner('New animal unlocked!', 'You can now play the ' + G.biome.tiers[after - 1].map(spName).join(' or ') + '. Keep going, or end the dive to try it.', 'ok'); flash(); FX.sfx.unlock(); confetti(); if (G.player) FX.burst(G.player.pos, 0xffe27a, 60, 3.5); }
   }
   hud();
 }
@@ -550,7 +635,7 @@ function makeGoals(p) {
 }
 function checkGoals() {
   const d = G.dive; if (!d.goals) return;
-  for (const g of d.goals) if (!g.done && g.test(d)) { g.done = true; d.xp += g.xp; floatText('Goal! +' + g.xp + ' ' + g.text); toast('Goal done: ' + g.text + ' (+' + g.xp + ' XP)'); }
+  for (const g of d.goals) if (!g.done && g.test(d)) { g.done = true; d.xp += g.xp; floatAt('Goal! +' + g.xp, null, 'goal'); toast('Goal done: ' + g.text + ' (+' + g.xp + ' XP)'); FX.sfx.goal(); if (G.player) FX.burst(G.player.pos, 0x7be08a, 30, 2.5); }
 }
 function startPhases() {
   const T = MODES[G.mode].diveTime, M = MODES[G.mode];
@@ -782,12 +867,18 @@ let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
 let bannerT = 0;
 function banner(title, text, kind) { const b = $('banner'); b.className = 'banner on ' + kind; b.innerHTML = `<b>${esc(title)}</b><span>${esc(text)}</span>`; clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 6500); }
+function confetti() {
+  const box = $('floats'); const cols = ['#ffd23a', '#7be08a', '#5ad1ff', '#ff8a5a', '#ffffff'];
+  for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.className = 'conf'; e.style.left = (Math.random() * 100) + 'vw'; e.style.background = cols[i % cols.length]; e.style.animationDelay = (Math.random() * 0.3) + 's'; e.style.transform = `rotate(${Math.random() * 360}deg)`; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); }
+}
 function floatText(s) { const e = document.createElement('div'); e.className = 'float'; e.textContent = s; $('floats').appendChild(e); setTimeout(() => e.remove(), 1400); }
 function flash() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 function loading(msg, frac) { const l = $('loading'); if (!msg) { l.hidden = true; return; } l.hidden = false; $('loadMsg').textContent = msg; $('loadBar').style.width = Math.round((frac || 0) * 100) + '%'; }
+let dangerBeat = 0;
 function threatUI() {
   const p = G.player, w = $('warn'); if (!p) return;
   let near = null, nd = 1e9; for (const a of G.agents) if (a.alive && a.state === 'hunt' && a.target === 'player') { const dd = a.holder.position.distanceTo(p.pos); if (dd < nd) { nd = dd; near = a; } }
+  if (near && nd < 10 && G.t > dangerBeat) { FX.sfx.danger(); dangerBeat = G.t + clamp(nd / 8, 0.45, 1.2); }   // heartbeat speeds up as it closes in
   $('vignette').style.opacity = near ? clamp(1 - nd / 14, 0.15, 0.8) : 0;
   if (!near || !MODES[G.mode].warn) { w.hidden = true; return; }
   // arrow toward the hunter, at the screen edge
@@ -821,8 +912,9 @@ addEventListener('blur', () => input.keys.clear());
 })();
 function togglePause() {
   if (!G.player) return; G.paused = !G.paused;
-  if (G.paused) showScreen('pause', `<h2>Paused</h2><p class="mute">${TOUCH ? 'Left stick: steer. Sprint: burst of speed. Still: hover and hide.' : 'Steer: W A S D or arrow keys (or hold the mouse and move). Sprint: Shift or Space. Hover and hide: X.'}</p><div class="row"><button class="primary" id="resume">Resume</button><button id="quit">End dive</button></div>`);
+  if (G.paused) showScreen('pause', `<h2>Paused</h2><p class="mute">${TOUCH ? 'Left stick: steer. Sprint: burst of speed. Still: hover and hide.' : 'Steer: W A S D or arrow keys (or hold the mouse and move). Sprint: Shift or Space. Hover and hide: X.'}</p><div class="row"><button class="primary" id="resume">Resume</button><button id="snd">Sound: ${FX.isMuted() ? 'off' : 'on'}</button><button id="quit">End dive</button></div>`);
   else showScreen(null);
+  if ($('snd')) $('snd').onclick = () => { $('snd').textContent = 'Sound: ' + (FX.toggleMute() ? 'off' : 'on'); };
   if ($('resume')) { $('resume').onclick = togglePause; $('quit').onclick = () => { G.paused = false; endDive('quit'); }; }
 }
 $('bPause').onclick = togglePause;
@@ -834,6 +926,7 @@ function frame() {
   const tt = clock.elapsedTime;
   if (env.t) env.update(tt, dt);
   if (G.running && !G.paused) step(dt);
+  FX.update(dt); FX.camFX(dt); if (!G.running) FX.hideRing();
   else if (show) { show.holder.rotation.y += dt * 0.5; if (show.mixer) show.mixer.update(dt); }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -845,6 +938,8 @@ function step(dt) {
   updatePlayer(dt); if (!G.running) return;
   updateAgents(dt); if (!G.running) return;
   updateFood(dt); updateGold(dt); updateGear(dt); updateCamera(dt);
+  const pl = G.player; if (pl && pl.alive && pl.speed > pl.cruise * 1.5 && Math.random() < 0.6) FX.burst(tmp3.copy(pl.pos).addScaledVector(playerDir(pl, new THREE.Vector3()), -pl.len * 0.6), 0xcfefff, 2, 0.4, 0.8);
+  FX.aimMarker(pl);
   threatUI();
   if (Math.floor(G.t * 4) !== Math.floor((G.t - dt) * 4)) hud();
   if (G.t >= M.diveTime) endDive('time');
