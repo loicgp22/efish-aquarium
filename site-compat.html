@@ -9,7 +9,9 @@
   function up(el,sel){while(el&&el.nodeType===1){if(el.matches&&el.matches(sel))return el;el=el.parentElement}return null}
   function hasFix(){
     // code blocks that should span the whole row
-    each('.ef,.bpg,.skm',function(x){var b=up(x,'.fe-block');if(b){b.style.setProperty('grid-column','1/-1','important');if(!x.classList.contains('bpg'))b.style.setProperty('grid-row-start','1','important')}});
+    var P=location.pathname.replace(/\/$/,'');
+    var span=(P==='/e-fish-in-sea'?'.ef':P==='/bricole-tradition'?'.bpg':P==='/resume'?'.skm':'');
+    if(span)each(span,function(x){var b=up(x,'.fe-block');if(b){b.style.setProperty('grid-column','1/-1','important');if(!x.classList.contains('bpg'))b.style.setProperty('grid-row-start','1','important')}});
     // page backgrounds behind dev logs, About and portfolio
     each('#dl,#about,#pf',function(x){var s=up(x,'.page-section');if(s){s.style.setProperty('background','#f6f1e8','important');var g=s.querySelector('.section-background');if(g)g.style.setProperty('background','#f6f1e8','important')}});
     // Fish Index / Seafood Recipes explorer: hide the old sections
