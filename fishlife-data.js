@@ -8,8 +8,8 @@ export const MODES = {
   young: {
     key: 'young', name: 'Young Explorer', ages: 'about 6–9',
     blurb: 'Quick dives, easy controls, gentle danger. A dive or two unlocks the next animal.',
-    tierXP: 200, diveTime: 75, threats: 2, threatSpeed: 0.55, threatSense: 0.6, warn: true, assist: 0.9, reach: 0.35,
-    hunger: false, stamina: false, fishing: 'nets', loseXP: 0, food: 6, fishXP: 3, survive: 50, escape: 20,
+    tierXP: 400, diveTime: 75, threats: 2, threatSpeed: 0.55, threatSense: 0.6, warn: true, assist: 0.9, reach: 0.35,
+    hunger: false, stamina: false, fishing: 'nets', loseXP: 0, food: 2.5, fishXP: 2, survive: 60, escape: 20,
   },
   diver: {
     key: 'diver', name: 'Diver', ages: 'about 10–13',

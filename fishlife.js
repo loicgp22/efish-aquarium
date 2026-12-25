@@ -377,15 +377,18 @@ function updatePlayer(dt) {
   // small dead zone and a softer middle, so small stick moves give small turns
   const curve = v => { const a = Math.abs(v); return a < 0.1 ? 0 : Math.sign(v) * Math.pow((a - 0.1) / 0.9, 1.4); };
   ix = curve(ix); iy = curve(iy);
+  const steering = input.held || Math.abs(input.x) > 0.02 || Math.abs(input.y) > 0.02 || ['a', 'd', 'w', 's', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].some(k => K.has(k));
+  if (steering || p.lastSteer === undefined) p.lastSteer = G.t;
+  const hold = G.mode === 'young' ? 1.5 : 0.7, engaged = clamp(1 - (G.t - p.lastSteer - hold), 0, 1);   // stays on a moment after you let go, then fades over a second
   const turn = (p.g.style === 'patrol' ? 2.1 : p.g.style === 'cruise' ? 2.4 : 3.0);
   p.yaw -= ix * turn * dt;
   p.pitch = THREE.MathUtils.lerp(p.pitch, iy * 0.95, 1 - Math.exp(-dt * 5));
   // aim help: gently steer toward the nearest thing you can eat in front of you
   const aim = aimTarget(p);
-  if (aim && Math.abs(ix) < 0.7) {
+  if (aim && Math.abs(ix) < 0.7 && engaged > 0) {
     const to = tmp3.copy(aim).sub(p.pos), dist = to.length();
     let dyaw = Math.atan2(to.x, to.z) - p.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-    const k = M.assist * (1 - Math.abs(ix));
+    const k = M.assist * (1 - Math.abs(ix)) * engaged;
     p.yaw += clamp(dyaw, -1, 1) * k * 3.2 * dt;
     if (Math.abs(iy) < 0.5) p.pitch = THREE.MathUtils.lerp(p.pitch, clamp(Math.asin(clamp(to.y / Math.max(dist, 0.01), -1, 1)), -0.9, 0.9), 1 - Math.exp(-dt * 3 * k));
   }
@@ -896,9 +899,9 @@ addEventListener('blur', () => input.keys.clear());
   const s = $('stick'), k = $('knob'); let id = null, cx = 0, cy = 0;
   const R = 60;
   const move = e => { if (e.pointerId !== id) return; let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } k.style.transform = `translate(${dx}px,${dy}px)`; input.x = dx / R; input.y = -dy / R; };
-  s.addEventListener('pointerdown', e => { id = e.pointerId; const r = s.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; s.setPointerCapture(id); move(e); });
+  s.addEventListener('pointerdown', e => { id = e.pointerId; input.held = true; const r = s.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; s.setPointerCapture(id); move(e); });
   s.addEventListener('pointermove', move);
-  const up = e => { if (e.pointerId !== id) return; id = null; k.style.transform = ''; input.x = input.y = 0; };
+  const up = e => { if (e.pointerId !== id) return; id = null; k.style.transform = ''; input.x = input.y = 0; input.held = false; };
   s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
   const hold = (el, prop) => { el.addEventListener('pointerdown', e => { input[prop] = true; el.setPointerCapture(e.pointerId); el.classList.add('on'); }); const off = () => { input[prop] = false; el.classList.remove('on'); }; el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); };
   hold($('bSprint'), 'sprint'); hold($('bStill'), 'slow');
@@ -921,8 +924,16 @@ $('bPause').onclick = togglePause;
 
 // ---------------- main loop
 const clock = new THREE.Clock();
+// if frames are slow (older iPads have very large screens), draw fewer pixels
+let pr = renderer.getPixelRatio(), slowT = 0;
+function adapt(raw) {
+  if (document.hidden || raw > 0.25) return;
+  if (raw > 1 / 40) slowT += raw; else slowT = Math.max(0, slowT - raw * 0.5);
+  if (slowT > 1.5 && pr > 1) { pr = Math.max(1, pr - 0.25); renderer.setPixelRatio(pr); resize(); slowT = 0; }
+}
 function frame() {
-  const dt = Math.min(clock.getDelta(), 1 / 20);
+  const raw = clock.getDelta(); adapt(raw);
+  const dt = Math.min(raw, 1 / 20);
   const tt = clock.elapsedTime;
   if (env.t) env.update(tt, dt);
   if (G.running && !G.paused) step(dt);
@@ -978,4 +989,4 @@ function updateGear(dt) {
   if (parent !== window) try { parent.postMessage({ efFishLife: 1 }, '*'); } catch (_) {}
 })();
 
-window.__fl = { G, startDive: (b, k) => startDive(BIOMES.find(x => x.key === b), k), step: (n, dt = 1 / 30) => { for (let i = 0; i < n && G.running; i++) step(dt); }, setMode: m => { save.mode = G.mode = m; store(); }, save, endDive, env, renderer, camera, scene, world };
+window.__fl = { G, input, MODES, startDive: (b, k) => startDive(BIOMES.find(x => x.key === b), k), step: (n, dt = 1 / 30) => { for (let i = 0; i < n && G.running; i++) step(dt); }, setMode: m => { save.mode = G.mode = m; store(); }, save, endDive, env, renderer, camera, scene, world };

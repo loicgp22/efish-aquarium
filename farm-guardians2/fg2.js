@@ -3,6 +3,7 @@
 // power-up that clears bacteria, but every use (yours or the neighbour's) weakens it for everyone.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -12,21 +13,23 @@ const TOUCH = matchMedia('(pointer: coarse)').matches;
 // ---------------------------------------------------------------- levels
 const LEVELS = [
   { name: 'Morning chores', icon: '🌾', hens: 6, time: 90, eggs: 25,
-    intro: 'Walk to the feeder and the water to fill them. Pick up eggs. Clean up mess.',
-    star2: { text: 'Feed and water never run out', test: s => !s.ranOut }, star3: { text: 'Collect 38 eggs', test: s => s.eggs >= 38 } },
-  { name: 'A sick hen', icon: '🦠', hens: 8, time: 110, eggs: 40, bacteria: true, firstSick: 12,
+    intro: 'Learn the chores, then collect eggs before sunset. The sun waits until you are ready.',
+    star2: { text: 'Feed and water never run out', test: s => !s.ranOut }, star3: { text: 'Collect 48 eggs', test: s => s.eggs >= 48 } },
+  { name: 'A sick hen', icon: '🦠', hens: 8, time: 110, eggs: 45, bacteria: true, firstSick: 12,
     intro: 'Mess grows germs. If a hen turns green, pick her up and carry her to the pen.',
-    star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Collect 60 eggs', test: s => s.eggs >= 60 } },
-  { name: 'Medicine', icon: '💊', hens: 10, time: 120, eggs: 50, bacteria: true, medicine: true, outbreak: [18, 3],
+    star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Collect 80 eggs', test: s => s.eggs >= 80 } },
+  { name: 'Medicine', icon: '💊', hens: 10, time: 120, eggs: 50, bacteria: true, medicine: true, outbreak: [18, 3], sickEvery: 35,
     intro: 'Medicine cures every germ-sick hen at once, but each dose makes germs tougher. Save it for emergencies.',
     star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Medicine power stays above 70%', test: s => s.power >= 0.7 } },
-  { name: 'Virus season', icon: '🛡️', hens: 10, time: 140, eggs: 60, bacteria: true, medicine: true, vaccine: true, virus: [55],
+  { name: 'Virus season', icon: '🛡️', hens: 10, time: 140, eggs: 50, bacteria: true, medicine: true, vaccine: true, virus: [55], sickEvery: 40,
     intro: 'A virus is coming. Medicine can\'t stop viruses. Grab the vaccine spray and run past your hens before the wave hits.',
     star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Every hen vaccinated before the wave', test: s => s.allVaxed } },
-  { name: 'The neighbour', icon: '🏚️', hens: 12, time: 150, eggs: 75, bacteria: true, medicine: true, vaccine: true, virus: [80], neighbour: 22, outbreak: [30, 2],
+  { name: 'The neighbour', icon: '🏚️', hens: 12, time: 150, eggs: 60, bacteria: true, medicine: true, vaccine: true, virus: [80], neighbour: 22, outbreak: [30, 2], sickEvery: 40,
     intro: 'Your neighbour doses his chickens all the time. Watch your medicine get weaker. Keep your farm clean so you need it less.',
     star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Medicine power stays above 50%', test: s => s.power >= 0.5 } },
 ];
+// tuning (checked with simulated careful / average / beginner players, see the dev notes)
+const TUNE = { eggLife: 11, drain: 1.4, germAge: 8, germRate: 0.085, pickR: 1.1, sickSpeed: 0.25, dieB: 34, dieV: 24 };
 const SAVE = 'fg2save';
 let save = { stars: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (_) {}
@@ -50,10 +53,14 @@ sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -18
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
 scene.add(sun);
 const W = 11, D = 7.5;    // half-size of the yard
+const UP = new THREE.Vector3(0, 1, 0);
+let camYaw = 0;   // on an upright screen the camera looks along the farm, so its long side runs down the screen
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight;
+  camYaw = camera.aspect < 0.8 ? Math.PI / 2 : 0;
   // fit the yard on screen whatever the shape of the screen
-  const needW = W * 2 + 3, needD = D * 2 + 4, fov = THREE.MathUtils.degToRad(camera.fov);
+  const across = W * 2 + 3, deep = D * 2 + 4, fov = THREE.MathUtils.degToRad(camera.fov);
+  const needW = camYaw ? deep : across, needD = camYaw ? across : deep;
   const distH = needD / 2 / Math.tan(fov / 2), distW = needW / 2 / Math.tan(fov / 2) / camera.aspect;
   camDist = Math.max(distH * 0.92, distW) + 2;
   scene.fog.near = Math.max(40, camDist * 1.5); scene.fog.far = Math.max(75, camDist * 2.9);   // on a tall screen the camera is far away: without this the farm fades into the sky
@@ -120,12 +127,12 @@ function buildFarm() {
   fd.add(cyl(0.6, 0.6, 0.06, 0xf1c75b, 0, 0.3, 0, 20));
   fd.add(cyl(0.32, 0.32, 1.3, 0xe8604c, 0, 0.95, 0, 16));
   fd.add(cyl(0.38, 0.32, 0.18, 0xb73a2c, 0, 1.65, 0, 16));
-  feederBar = meterBar(fd, 2.15);
+  feederBar = meterBar(fd, 2.15, '🌾');
   // water trough
   const wt = new THREE.Group(); wt.position.copy(P.water); world.add(wt);
   wt.add(rbox(1.9, 0.5, 0.8, 0x7a8ea0, 0, 0.25, 0, 0.1));
   const wsurf = box(1.7, 0.05, 0.6, new THREE.MeshStandardMaterial({ color: 0x4fb3e8, roughness: 0.15, metalness: 0.1 }), 0, 0.47, 0); wt.add(wsurf);
-  waterBar = meterBar(wt, 1.2);
+  waterBar = meterBar(wt, 1.2, '💧');
   // isolation pen: small fence circle with a straw floor and a sign
   const pen = new THREE.Group(); pen.position.copy(P.pen); world.add(pen);
   const straw = cyl(PEN_R, PEN_R, 0.05, 0xe8c96a, 0, 0.05, 0, 28); straw.castShadow = false; pen.add(straw);
@@ -146,13 +153,47 @@ function buildFarm() {
   const trees = [[-12.6, -8.5], [-12.4, 1], [12.8, -8.2], [-13, 7.5], [13.3, 8.5], [0, -10], [7.5, -10], [-6, -10.2]];
   for (const [x, z] of trees) { const s = rand(0.85, 1.25); world.add(cyl(0.22 * s, 0.28 * s, 1.4 * s, 0x8a5a3a, x, 0.7 * s, z, 8)); world.add(ball(1.05 * s, 0x5fae4a, x, 1.9 * s, z, 10)); world.add(ball(0.75 * s, 0x6fc257, x + 0.45 * s, 2.35 * s, z + 0.2, 10)); }
   for (const [x, z] of [[5.5, -6.2], [6.8, -6.2], [6.15, -6.2]]) { const h = cyl(0.55, 0.55, 0.9, 0xe8c25a, x, 0.45, z, 18); h.rotation.z = Math.PI / 2; h.rotation.y = 0.2; world.add(h); }
-  for (let i = 0; i < 40; i++) { const x = rand(-W - 1.2, W + 1.2), z = rand(-D - 1.3, D + 1.3); if (Math.abs(x) < W - 0.2 && Math.abs(z) < D) continue; world.add(ball(0.12, [0xff7aa8, 0xffe05a, 0xffffff, 0xb88cff][i % 4], x, 0.12, z, 6)); }
-  for (let i = 0; i < 5; i++) { const c = new THREE.Group(); c.position.set(rand(-25, 25), rand(7, 10), rand(-22, -12)); for (let j = 0; j < 4; j++) c.add(ball(rand(0.9, 1.5), 0xffffff, j * 1.1 - 1.6, rand(-0.2, 0.3), rand(-0.3, 0.3), 10)); c.traverse(o => o.castShadow = false); world.add(c); clouds.push(c); }
+  for (let i = 0; i < 40; i++) { const x = rand(-W - 1.2, W + 1.2), z = rand(-D - 1.3, D + 1.3); if (Math.abs(x) < W - 0.2 && Math.abs(z) < D) continue; const f = ball(0.12, [0xff7aa8, 0xffe05a, 0xffffff, 0xb88cff][i % 4], x, 0.12, z, 6); f.castShadow = false; world.add(f); }
+  for (let i = 0; i < 5; i++) { const c = new THREE.Group(); c.position.set(rand(-25, 25), rand(7, 10), rand(-22, -12)); for (let j = 0; j < 4; j++) c.add(ball(rand(0.9, 1.5), 0xffffff, j * 1.1 - 1.6, rand(-0.2, 0.3), rand(-0.3, 0.3), 10)); c.traverse(o => o.castShadow = false); mergeGroup(c); world.add(c); clouds.push(c); }
+  // everything that never moves becomes a handful of meshes (one per material): ~150 draw calls fewer
+  mergeStatic(world, new Set([vaxStation, feederBar.g, waterBar.g, gateGlow, ...clouds]));
+}
+// merge every mesh under root that shares a material into one, baked in place
+function mergeStatic(root, keep) {
+  root.updateMatrixWorld(true);
+  const groups = new Map(), victims = [];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    for (let a = o; a; a = a.parent) if (keep.has(a)) return;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal' && n !== 'uv') g.deleteAttribute(n);
+    const k = o.material.uuid + (o.castShadow ? 's' : '') + (o.receiveShadow ? 'r' : '');
+    if (!groups.has(k)) groups.set(k, { mat: o.material, cast: o.castShadow, recv: o.receiveShadow, list: [] });
+    groups.get(k).list.push(g); victims.push(o);
+  });
+  for (const o of victims) o.parent.remove(o);
+  for (const { mat, cast, recv, list } of groups.values()) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = cast; m.receiveShadow = recv; root.add(m); }
+}
+// merge a group's own children (same material) into one mesh, keeping the group so it can still move
+function mergeGroup(grp) {
+  const list = []; let mat = null;
+  for (const o of [...grp.children]) if (o.isMesh) { o.updateMatrix(); list.push(o.geometry.clone().applyMatrix4(o.matrix)); mat = mat || o.material; grp.remove(o); }
+  const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = false; grp.add(m); return m;
 }
 const clouds = [];
+// the job arrow: a bouncing yellow arrow and a ring on the ground at the most useful thing to do next
+// (a flat arrow that always faces the camera: from this high camera a 3D one just looks like a blob)
+const arrowMat = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
+  x.beginPath(); x.moveTo(40, 12); x.lineTo(88, 12); x.lineTo(88, 72); x.lineTo(118, 72); x.lineTo(64, 148); x.lineTo(10, 72); x.lineTo(40, 72); x.closePath();
+  x.lineJoin = 'round'; x.lineWidth = 14; x.strokeStyle = '#4a3016'; x.stroke(); x.fillStyle = '#fff'; x.fill();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(48, 20, 12, 50); return new THREE.CanvasTexture(c); })(), color: 0xffd23a, depthTest: false, transparent: true });
+const arrow = new THREE.Sprite(arrowMat); arrow.center.set(0.5, 0); arrow.scale.set(0.95, 1.19, 1); arrow.renderOrder = 21; arrow.visible = false; scene.add(arrow);
+const jobRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.86, 36), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+jobRing.rotation.x = -Math.PI / 2; jobRing.visible = false; scene.add(jobRing);
 // a small 3D fill bar that floats above the feeder and trough
-function meterBar(parent, y) {
+function meterBar(parent, y, icon) {
   const g = new THREE.Group(); g.position.y = y; parent.add(g);
+  if (icon) { const ic = label3d(icon, 0.62); ic.position.set(-0.98, 0.02, 0.05); g.add(ic); }
   const bg = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 0.12), new THREE.MeshBasicMaterial({ color: 0x4a3524 })); g.add(bg);
   const fg = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.13, 0.14), new THREE.MeshBasicMaterial({ color: 0x6fd36b })); fg.position.z = 0.01; g.add(fg);
   return { g, fg, set(v) { v = clamp(v, 0, 1); fg.scale.x = Math.max(0.001, v); fg.position.x = -0.6 * (1 - v); fg.material.color.setHex(v < 0.25 ? 0xff5a4a : v < 0.5 ? 0xffc23c : 0x6fd36b); g.quaternion.copy(camera.quaternion); } };
@@ -160,23 +201,41 @@ function meterBar(parent, y) {
 
 // ---------------------------------------------------------------- hens
 const HEN_COLORS = [0xffffff, 0xc98b4f, 0x3c3a3a, 0xe9d2a8, 0xa0522d];
+const henMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+const henGeo = {};   // per colour: body, head and legs, each one merged geometry with colours in the vertices
+function henPart(geo, color, x, y, z, rx = 0, sx = 1, sy = 1, sz = 1) {
+  const g = geo.clone(); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0)), new THREE.Vector3(sx, sy, sz)));
+  const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
+}
+function henGeometry(color) {
+  if (henGeo[color]) return henGeo[color];
+  const S = (r, seg) => new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75));
+  const body = mergeGeometries([henPart(S(0.42, 16), color, 0, 0.5, 0, 0, 1, 0.9, 1.15),
+    henPart(S(0.2, 12), color, -0.38, 0.52, -0.02, 0, 0.45, 0.8, 1.1), henPart(S(0.2, 12), color, 0.38, 0.52, -0.02, 0, 0.45, 0.8, 1.1),
+    henPart(new THREE.ConeGeometry(0.2, 0.4, 8), color, 0, 0.75, -0.48, -0.9)]);
+  // the head is centred on its own origin so pecking moves comb, beak, eyes and wattle with it
+  const head = mergeGeometries([henPart(S(0.24, 14), color, 0, 0, 0), henPart(new THREE.BoxGeometry(0.07, 0.16, 0.18), 0xe33b2e, 0, 0.25, -0.02),
+    henPart(new THREE.ConeGeometry(0.07, 0.18, 6), 0xffb02e, 0, -0.02, 0.26, Math.PI / 2), henPart(S(0.05, 6), 0xe33b2e, 0, -0.13, 0.16),
+    henPart(S(0.04, 6), 0x222222, -0.13, 0.05, 0.18), henPart(S(0.04, 6), 0x222222, 0.13, 0.05, 0.18)]);
+  const legs = mergeGeometries([henPart(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 6), 0xffb02e, -0.14, 0.11, 0), henPart(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 6), 0xffb02e, 0.14, 0.11, 0)]);
+  return (henGeo[color] = { body, head, legs });
+}
 function makeHen(color) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const b = ball(0.42, color, 0, 0.5, 0); b.scale.set(1, 0.9, 1.15); body.add(b);
-  const head = ball(0.24, color, 0, 0.95, 0.32); body.add(head);
-  body.add(box(0.07, 0.16, 0.18, 0xe33b2e, 0, 1.2, 0.3));              // comb
-  const beak = cone(0.07, 0.18, 0xffb02e, 0, 0.93, 0.58, 6); beak.rotation.x = Math.PI / 2; body.add(beak);
-  body.add(ball(0.05, 0xe33b2e, 0, 0.82, 0.48, 6));                    // wattle
-  for (const s of [-1, 1]) { body.add(ball(0.04, 0x222222, s * 0.13, 1.0, 0.5, 6)); const w = ball(0.2, color, s * 0.38, 0.52, -0.02); w.scale.set(0.45, 0.8, 1.1); body.add(w); }
-  const tail = cone(0.2, 0.4, color, 0, 0.75, -0.48, 8); tail.rotation.x = -0.9; body.add(tail);
-  for (const s of [-1, 1]) root.add(cyl(0.035, 0.035, 0.22, 0xffb02e, s * 0.14, 0.11, 0, 6));
+  const hg = henGeometry(color), mk = g => { const m = new THREE.Mesh(g, henMat); m.castShadow = true; m.receiveShadow = true; return m; };
+  body.add(mk(hg.body));
+  const head = mk(hg.head); head.position.set(0, 0.95, 0.32); body.add(head);
+  root.add(mk(hg.legs));
   // status ring on the ground (germ colour, shield)
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.66, 28), new THREE.MeshBasicMaterial({ color: 0x66dd44, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; root.add(ring);
   const shield = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), new THREE.MeshBasicMaterial({ color: 0x5ab0ff, transparent: true, opacity: 0, depthWrite: false }));
   shield.position.y = 0.6; root.add(shield);
+  ring.visible = shield.visible = false;
   root.scale.setScalar(0.85);
-  return { root, body, head, ring, shield, mats: [b.material] };
+  return { root, body, head, ring, shield };
 }
 
 // ---------------------------------------------------------------- farmer (Kenney's character, MIT)
@@ -241,6 +300,11 @@ const FX = (() => {
     win: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.28, 'triangle', 0.12, i * 0.11)); },
     star: i => tone(700 + i * 200, 1400 + i * 300, 0.25, 'triangle', 0.12),
     lose: () => { [392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.3, 'triangle', 0.1, i * 0.18)); },
+    step: () => { tone(660, 660, 0.09, 'triangle', 0.09); tone(990, 990, 0.14, 'triangle', 0.09, 0.08); },
+    full: () => tone(880, 1320, 0.12, 'triangle', 0.07),
+    goal: () => { [659, 784, 988, 1318].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.11, i * 0.09)); tone(1760, 1760, 0.4, 'sine', 0.05, 0.4); },
+    tick: n => tone(n <= 3 ? 1250 : 950, n <= 3 ? 1250 : 950, 0.06, 'square', n <= 3 ? 0.06 : 0.035),
+    catch: () => tone(500, 900, 0.07, 'sine', 0.05),
   };
   const toggleMute = () => { muted = !muted; try { localStorage.setItem('fg2mute', muted ? '1' : '0'); } catch (_) {} return muted; };
   return { burst, update, sfx, toggleMute, isMuted: () => muted };
@@ -252,13 +316,106 @@ function pop(text, at, color = '#fff') {
   e.style.left = ((V.x + 1) / 2 * innerWidth) + 'px'; e.style.top = ((1 - V.y) / 2 * innerHeight) + 'px';
   $('pops').appendChild(e); setTimeout(() => e.remove(), 1000);
 }
-let sayT = 0;
-function say(text, secs = 4) { const s = $('say'); s.textContent = text; s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => s.classList.remove('on'), secs * 1000); }
+let sayUntil = 0, jobHTML = '';
+function say(text, secs = 4) { const s = $('say'); s.textContent = text; s.classList.add('on'); s.classList.remove('job'); jobHTML = ''; sayUntil = performance.now() + secs * 1000; }
+function showJob(job) {
+  const s = $('say'); if (performance.now() < sayUntil) return;
+  s.classList.remove('on');
+  const html = job ? `<span class="ji">${job.icon}</span>${job.text}` : '';
+  if (html !== jobHTML) { jobHTML = html; s.innerHTML = html; }
+  s.classList.toggle('job', !!job);
+}
+let bannerT = 0;
+function banner(big, small, secs = 2.2) { const b = $('banner'); b.innerHTML = big + (small ? `<small>${small}</small>` : ''); b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), secs * 1000); }
+function countdown(n) { const c = $('count'); c.textContent = n; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
+function bumpGoal() { const g = $('goal'); g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); }
+// a collected egg flies up into the egg counter
+function flyEgg(at, gold) {
+  V.copy(at).project(camera); if (V.z > 1) return bumpGoal();
+  const x0 = (V.x + 1) / 2 * innerWidth, y0 = (1 - V.y) / 2 * innerHeight, r = $('goal').getBoundingClientRect();
+  const e = document.createElement('div'); e.className = 'fly'; e.textContent = gold ? '🌟' : '🥚';
+  e.style.transform = `translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1.2)`; $('pops').appendChild(e);
+  requestAnimationFrame(() => requestAnimationFrame(() => { e.style.transform = `translate(${r.left + 24}px,${r.top + r.height / 2}px) translate(-50%,-50%) scale(.7)`; }));
+  setTimeout(() => { e.remove(); bumpGoal(); FX.sfx.catch(); }, 560);
+}
+function confetti(at) { for (const c of [0xffd23a, 0xff7aa8, 0x6fd36b, 0x5ab0ff, 0xffffff]) FX.burst(at, c, 12, 4.5, 5, 7); }
 let shake = 0;
 
+// ---------------------------------------------------------------- level 1 checklist: the sun waits until these are done
+const TUT_SPOT = new THREE.Vector3(-2, 0, -0.6);
+const nearestTo = (list, p) => list.reduce((a, b) => (!a || Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z)) ? b : a, null);
+const nearestHen = () => G.hens.filter(h => h.state === 'ok' && !h.inPen && !h.carried).reduce((a, b) => (!a || b.pos.distanceTo(G.farmer.pos) < a.pos.distanceTo(G.farmer.pos)) ? b : a, null);
+const JOB = {
+  feeder: () => ({ k: 'feeder', icon: '🌾', text: 'Walk into the feeder to fill it', pos: P.feeder, h: 3.1 }),
+  water: () => ({ k: 'water', icon: '💧', text: 'Walk into the water trough', pos: P.water, h: 2.2 }),
+};
+const TUT = [
+  { icon: '👆', short: 'Walk', done: () => G.tut.walked > 3,
+    job: () => ({ k: 'walk', icon: '👆', text: TOUCH ? 'Tap the ground to walk there' : 'Click the ground to walk (or WASD)', pos: TUT_SPOT, h: 1.3 }) },
+  { icon: '🌾', short: 'Fill the feeder', done: () => G.feed > 0.98, job: JOB.feeder },
+  { icon: '💧', short: 'Fill the water', done: () => G.water > 0.98, job: JOB.water },
+  { icon: '🥚', short: 'Pick up an egg', done: () => G.stats.eggs > 0, start: () => { if (!G.eggs.length) layEgg(nearestHen()); },
+    job: () => { const e = nearestTo(G.eggs.map(e => e.m.position), G.farmer.pos); return { k: 'egg', icon: '🥚', text: 'Walk over an egg to pick it up', pos: e, h: 1.1 }; } },
+  { icon: '🧹', short: 'Clean up a mess', done: () => G.stats.cleaned > 0, start: () => { if (!G.mess.length) spawnMess(nearestHen()); },
+    job: () => { const m = G.mess.slice().sort((a, b) => b.t - a.t)[0]; return { k: 'mess', icon: '🧹', text: 'Walk over the mess to clean it', pos: m && m.m.position, h: 1.2 }; } },
+];
+function tutHTML() {
+  return '<div class="hd">First steps · the sun waits</div>' + TUT.map((st, i) => `<div class="st ${i < G.tut.i ? 'ok' : i === G.tut.i ? 'now' : ''}">${i < G.tut.i ? '✅' : '⬜'} ${st.icon} ${st.short}</div>`).join('');
+}
+function updateTut() {
+  const T = G.tut, st = TUT[T.i];
+  if (!st.done()) return;
+  FX.sfx.step(); pop('✅', G.farmer.pos.clone().setY(2));
+  T.i++;
+  if (T.i >= TUT.length) {
+    G.tut = null; $('tut').hidden = true;
+    banner('☀️ The day begins!', 'Collect ' + G.lv.eggs + ' eggs before sunset', 2.6); FX.sfx.goal(); confetti(G.farmer.pos.clone().setY(1.5));
+    return;
+  }
+  if (TUT[T.i].start) TUT[T.i].start();
+  $('tut').innerHTML = tutHTML();
+}
+
+// ---------------------------------------------------------------- the job: what to do next (arrow + message line)
+const sickLimit = h => h.germ === 'v' ? TUNE.dieV : TUNE.dieB;
+function currentJob() {
+  const F = G.farmer, L = G.lv;
+  if (F.carrying) return { k: 'pen', icon: '➕', text: 'Carry her to the pen', pos: P.pen, h: 2.7 };
+  if (G.tut) return TUT[G.tut.i].job();
+  const sick = G.hens.filter(h => h.state === 'sick' && !h.inPen && !h.carried);
+  if (L.vaccine && (G.waveWarn || G.vaxT > 0)) {
+    const un = G.hens.filter(h => !h.vax && h.state === 'ok' && !h.inPen && !h.carried);
+    if (un.length) {
+      if (G.vaxT > 0) return { k: 'spray', icon: '🛡️', text: 'Run past your hens to spray them', pos: nearestTo(un.map(h => h.pos), F.pos), h: 1.9, color: 0x5ab0ff };
+      if (G.waveWarn) return { k: 'vax', icon: '🛡️', text: 'Grab the vaccine spray', pos: P.vax, h: 2.8, color: 0x5ab0ff };
+    }
+  }
+  if (L.medicine && G.medCd <= 0 && sick.filter(h => h.germ === 'b').length >= 3) return { k: 'med', icon: '💊', text: 'So many sick hens: try Medicine', pos: null };
+  if (sick.length) { const h = sick.reduce((a, b) => b.sickT / sickLimit(b) > a.sickT / sickLimit(a) ? b : a); return { k: 'sick', icon: '🤒', text: 'Walk into the sick hen', pos: h.pos, h: 1.9, color: h.germ === 'v' ? 0xd27bff : 0x7ee05a }; }
+  if (G.feed < 0.3 || G.water < 0.3) return G.feed <= G.water ? Object.assign(JOB.feeder(), { text: 'Fill the feeder' }) : Object.assign(JOB.water(), { text: 'Fill the water' });
+  if (L.bacteria) { const old = G.mess.filter(m => m.t > TUNE.germAge - 4).sort((a, b) => b.t - a.t)[0]; if (old) return { k: 'mess', icon: '🧹', text: old.t > TUNE.germAge ? 'Clean the germy mess!' : 'Clean the mess before it grows germs', pos: old.m.position, h: 1.2, color: old.t > TUNE.germAge ? 0x7ee05a : 0xffd23a }; }
+  return { k: 'eggs', icon: '🥚', text: 'Collect eggs', pos: null };
+}
+const arrowPos = new THREE.Vector3();
+function updateJob(dt) {
+  const job = G.running ? currentJob() : null; G.job = job;
+  showJob(job);
+  $('med').classList.toggle('hint', !!job && job.k === 'med');
+  const has = !!(job && job.pos);
+  if (has) {
+    const want = V.set(job.pos.x, job.h || 1.6, job.pos.z);
+    if (!arrow.visible || G.jobKey !== job.k) arrowPos.copy(want); else arrowPos.lerp(want, 1 - Math.exp(-dt * 14));
+    G.jobKey = job.k;
+    arrow.position.copy(arrowPos); arrow.position.y += Math.abs(Math.sin(G.rt * 4.5)) * 0.4 - 0.35;
+    const c = job.color ?? 0xffd23a; arrowMat.color.setHex(c); jobRing.material.color.setHex(c);
+    jobRing.position.set(arrowPos.x, 0.08, arrowPos.z); jobRing.scale.setScalar(1 + 0.12 * Math.sin(G.rt * 6)); jobRing.material.opacity = 0.6 + 0.3 * Math.sin(G.rt * 6);
+  }
+  arrow.visible = jobRing.visible = has;
+}
+
 // ---------------------------------------------------------------- game state
-const G = { running: false, paused: false, lv: null, li: 0, t: 0, hens: [], eggs: [], mess: [], clouds: [], farmer: null, feed: 1, water: 1, power: 1, medCd: 0, vaxT: 0,
-  stats: null, hint: null, events: [] };
+const G = { running: false, paused: false, lv: null, li: 0, t: 0, rt: 0, slow: 0, hens: [], eggs: [], mess: [], clouds: [], farmer: null, feed: 1, water: 1, power: 1, medCd: 0, vaxT: 0,
+  stats: null, hint: null, events: [], tut: null, job: null, goalHit: false, lastTick: 0 };
 const goalTarget = () => LEVELS[G.li].eggs;
 
 function clearLevel() {
@@ -274,7 +431,9 @@ function inPen(p) { return Math.hypot(p.x - P.pen.x, p.z - P.pen.z) < PEN_R - 0.
 
 function startLevel(i) {
   clearLevel(); G.li = i; const L = LEVELS[i]; G.lv = L;
-  G.t = 0; G.feed = 1; G.water = 1; G.power = 1; G.medCd = 0; G.vaxT = 0; G.events = [];
+  G.t = 0; G.rt = 0; G.slow = 0; G.feed = 1; G.water = 1; G.power = 1; G.medCd = 0; G.vaxT = 0; G.events = []; G.goalHit = false; G.lastTick = 0; G.taught = {};
+  G.tut = i === 0 ? { i: 0, walked: 0 } : null;
+  if (G.tut) { G.feed = 0.35; G.water = 0.35; }
   G.stats = { eggs: 0, lost: 0, ranOut: false, power: 1, allVaxed: false, medUses: 0, cleaned: 0, combo: 0, lastEgg: -9 };
   for (let k = 0; k < L.hens; k++) {
     const m = makeHen(HEN_COLORS[k % HEN_COLORS.length]); const p = yardPoint(1.5); if (inPen(p)) p.x -= 4;
@@ -283,30 +442,39 @@ function startLevel(i) {
   }
   G.farmer = makeFarmer(); G.farmer.root.position.set(0, 0, 2); world.add(G.farmer.root);
   G.farmer.pos = G.farmer.root.position; G.farmer.goal = null; G.farmer.carrying = null;
-  if (L.firstSick) G.events.push([L.firstSick, () => infect(G.hens[0], 'b', true)]);
-  if (L.outbreak) G.events.push([L.outbreak[0], () => { let n = 0; for (const h of G.hens) if (h.state === 'ok' && n < L.outbreak[1]) { infect(h, 'b', true); n++; } say('Outbreak! Several hens are sick.', 4); FX.sfx.alarm(); }]);
-  if (L.virus) for (const at of L.virus) { G.events.push([at - 12, () => { say('⚠️ A virus wave is coming from the neighbour\'s farm! Vaccinate your hens.', 6); FX.sfx.alarm(); G.waveWarn = at; }]); G.events.push([at, () => virusWave()]); }
-  if (L.neighbour) for (let tt = L.neighbour; tt < L.time; tt += L.neighbour) G.events.push([tt, () => { G.power = Math.max(0.15, G.power - 0.06); flashPower(); say('The neighbour dosed his chickens again. Medicine got weaker for everyone.', 4); }]);
+  if (L.firstSick) G.events.push([L.firstSick, () => { infect(G.hens[0], 'b', true); teach('sick'); }]);
+  if (L.outbreak) G.events.push([L.outbreak[0], () => { let n = 0; for (const h of G.hens) if (h.state === 'ok' && n < L.outbreak[1]) { infect(h, 'b', true); n++; } say('Outbreak! ' + n + ' hens are sick.', 3); FX.sfx.alarm(); teach('outbreak'); }]);
+  if (L.virus) for (const at of L.virus) { G.events.push([at - 12, () => { say('⚠️ Virus wave coming! Vaccinate your hens.', 3.5); FX.sfx.alarm(); G.waveWarn = at; teach('wave'); }]); G.events.push([at, () => virusWave()]); }
+  if (L.sickEvery) for (let tt = L.sickEvery + 10; tt < L.time - 15; tt += L.sickEvery) G.events.push([tt + rand(-4, 4), () => { const ok = G.hens.filter(h => h.state === 'ok' && !h.inPen && !h.carried); if (ok.length) { const h = ok[Math.floor(Math.random() * ok.length)]; pop('🐦', h.pos.clone().setY(2), '#fff'); infect(h, 'b'); } }]);
+  if (L.neighbour) for (let tt = L.neighbour; tt < L.time; tt += L.neighbour) G.events.push([tt, () => { G.power = Math.max(0.15, G.power - 0.06); flashPower(); pop('-6% 💊', P.gate.clone().setY(2.2), '#ffb3a8'); say('The neighbour used medicine again. It got weaker for everyone.', 3.5); }]);
   G.events.sort((a, b) => a[0] - b[0]);
   $('power').hidden = !L.medicine; $('med').hidden = !L.medicine;
   vaxStation.visible = !!L.vaccine;
   $('hud').hidden = false; G.running = true; G.paused = false; G.waveWarn = 0;
-  hud(); say(L.intro, 6);
+  $('tut').hidden = !G.tut; if (G.tut) $('tut').innerHTML = tutHTML();
+  $('goal').classList.remove('done'); $('sun').classList.remove('late'); $('banner').classList.remove('on');
+  sayUntil = 0; hud();
+}
+// the first time something new happens, slow time for a moment so the player can see it
+function teach(what) {
+  if (G.taught[what]) return; G.taught[what] = true;
+  if (what === 'sick' || what === 'wave') G.slow = 1.6;
 }
 
-function infect(h, kind, silent) {
+function infect(h, kind = 'b', silent) {
   if (h.state !== 'ok') return false;
   if (kind === 'v' && h.vax) { FX.burst(h.pos.clone().setY(0.8), 0x5ab0ff, 10, 2, 1.5); pop('Blocked!', h.pos.clone().setY(1.4), '#9fd2ff'); return false; }
   h.state = 'sick'; h.germ = kind; h.sickT = 0; h.layT = 9;
   FX.burst(h.pos.clone().setY(0.8), kind === 'v' ? 0xc44dff : 0x66dd44, 14, 2.5, 1.5);
   if (!silent) FX.sfx.sick();
-  if (!G.hint && !h.inPen) { G.hint = h; say(kind === 'v' ? 'A hen caught the virus! Carry her to the pen ➕ so it can\'t spread.' : 'A sick hen! Walk into her to pick her up, then carry her to the pen ➕.', 5); }
+  if (!G.hint && !h.inPen) { G.hint = h; say(kind === 'v' ? 'A hen caught the virus! Take her to the pen ➕' : 'A sick hen! Take her to the pen ➕ before germs spread', 3.5); }
   return true;
 }
+const virusMat = new THREE.MeshBasicMaterial({ color: 0xc44dff, transparent: true, opacity: 0.55, depthWrite: false });
 function virusWave() {
   G.waveWarn = 0; FX.sfx.alarm(); say('The virus wave is here!', 3);
   for (let i = 0; i < 4; i++) {
-    const c = new THREE.Group(); for (let j = 0; j < 5; j++) { const b = ball(rand(0.35, 0.6), new THREE.MeshBasicMaterial({ color: 0xc44dff, transparent: true, opacity: 0.55 }), rand(-0.7, 0.7), rand(0.4, 1), rand(-0.7, 0.7), 10); b.castShadow = false; c.add(b); }
+    const c = new THREE.Group(); for (let j = 0; j < 5; j++) c.add(ball(rand(0.35, 0.6), virusMat, rand(-0.7, 0.7), rand(0.4, 1), rand(-0.7, 0.7), 10)); mergeGroup(c);
     const p = new THREE.Vector3(W + 2 + i * 1.5, 0, P.gate.z + rand(-3, 3)); c.position.copy(p); world.add(c);
     G.clouds.push({ m: c, pos: p, vel: new THREE.Vector3(-rand(1.6, 2.4), 0, rand(-0.6, 0.6)), life: 14 });
   }
@@ -341,10 +509,10 @@ function useMedicine() {
     if (Math.random() < G.power) { cure(h); cured++; } else { failed++; pop('Resistant!', h.pos.clone().setY(1.4), '#ff9a8a'); }
   }
   G.power = Math.max(0.15, G.power - 0.12); flashPower();
-  if (virus && !cured) say('Medicine does nothing against a virus. Isolate the hen in the pen instead.', 5);
-  else if (failed) say('Some germs survived the medicine: they have become resistant.', 4);
-  else if (cured) say('Cured ' + cured + '! But medicine power dropped. Germs that survive get tougher.', 4);
-  else say('No hens were sick! That dose only made germs tougher.', 4);
+  if (virus && !cured) say('Medicine can\'t stop a virus. Use the pen ➕', 3.5);
+  else if (failed) say('Some germs survived: they are resistant now.', 3.5);
+  else if (cured) say('Cured ' + cured + '! Medicine got a bit weaker.', 3);
+  else say('Nobody was sick! That dose only made germs tougher.', 3.5);
   hud();
 }
 function cure(h) { h.state = 'ok'; h.germ = null; h.sickT = 0; FX.burst(h.pos.clone().setY(0.8), 0xff9ad0, 16, 2.5, 2); pop('Cured!', h.pos.clone().setY(1.4), '#ffd1ea'); }
@@ -352,59 +520,65 @@ function flashPower() { const p = $('power'); p.classList.remove('shake'); void 
 
 // ---------------------------------------------------------------- simulation
 function update(dt) {
-  G.t += dt; const L = G.lv, F = G.farmer, S = G.stats;
+  G.rt += dt; if (!G.tut) G.t += dt; const L = G.lv, F = G.farmer, S = G.stats;
   while (G.events.length && G.events[0][0] <= G.t) G.events.shift()[1]();
   if (G.medCd > 0) G.medCd = Math.max(0, G.medCd - dt);
   // farmer movement
   let mv = new THREE.Vector3();
   if (keys.has('w') || keys.has('arrowup')) mv.z -= 1; if (keys.has('s') || keys.has('arrowdown')) mv.z += 1;
   if (keys.has('a') || keys.has('arrowleft')) mv.x -= 1; if (keys.has('d') || keys.has('arrowright')) mv.x += 1;
-  if (mv.lengthSq() > 0) { F.goal = null; F.target.visible = false; mv.normalize(); }
+  if (mv.lengthSq() > 0) { F.goal = null; F.target.visible = false; mv.normalize().applyAxisAngle(UP, camYaw); }
   else if (F.goal) { mv.subVectors(F.goal, F.pos); mv.y = 0; const l = mv.length(); if (l < 0.15) { F.goal = null; F.target.visible = false; mv.set(0, 0, 0); } else mv.multiplyScalar(1 / Math.max(l, 1)); }
   const speed = 5.2;
   F.pos.addScaledVector(mv, speed * dt); F.pos.x = clamp(F.pos.x, -W + 0.8, W - 0.8); F.pos.z = clamp(F.pos.z, -D + 0.7, D - 0.7);
   const moving = mv.lengthSq() > 0.01;
+  if (G.tut && moving) G.tut.walked += mv.length() * speed * dt;
   if (moving) { const a = Math.atan2(mv.x, mv.z); let d = a - F.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); F.root.rotation.y += d * Math.min(1, dt * 12); }
   if (F.mixer) { if (moving !== F.walking) { F.walking = moving; const to = moving ? F.acts.walk : (F.acts.idle || F.acts.static); const from = moving ? (F.acts.idle || F.acts.static) : F.acts.walk; if (to) { to.reset().play(); if (from) to.crossFadeFrom(from, 0.15, false); } } F.mixer.update(dt * (moving ? 1.4 : 1)); }
   if (F.target.visible) F.target.scale.setScalar(Math.max(1, F.target.scale.x - dt * 2));
   // chores happen when you walk into things
   const near = (p, r) => Math.hypot(F.pos.x - p.x, F.pos.z - p.z) < r;
-  if (near(P.feeder, 1.6) && G.feed < 1) { G.feed = Math.min(1, G.feed + dt * 0.8); if (Math.random() < dt * 12) { FX.burst(P.feeder.clone().setY(0.6), 0xf1c75b, 2, 1.5, 2); FX.sfx.fill(); } }
-  if (near(P.water, 1.6) && G.water < 1) { G.water = Math.min(1, G.water + dt * 0.8); if (Math.random() < dt * 12) { FX.burst(P.water.clone().setY(0.6), 0x4fb3e8, 2, 1.5, 2); FX.sfx.fill(); } }
-  G.feed = Math.max(0, G.feed - dt * 0.022 * (G.hens.filter(h => h.state !== 'dead').length / 8));
-  G.water = Math.max(0, G.water - dt * 0.026 * (G.hens.filter(h => h.state !== 'dead').length / 8));
-  if (G.feed <= 0 || G.water <= 0) { if (!S.ranOut) { S.ranOut = true; say(G.feed <= 0 ? 'The feeder is empty! Hungry hens don\'t lay eggs.' : 'The water ran out! Thirsty hens don\'t lay eggs.', 4); } }
+  if (near(P.feeder, 1.6) && G.feed < 1) { G.feed = Math.min(1, G.feed + dt * 0.8); if (Math.random() < dt * 12) { FX.burst(P.feeder.clone().setY(0.6), 0xf1c75b, 2, 1.5, 2); FX.sfx.fill(); } if (G.feed >= 1) { pop('Full!', P.feeder.clone().setY(2.6), '#fff3c4'); FX.sfx.full(); } }
+  if (near(P.water, 1.6) && G.water < 1) { G.water = Math.min(1, G.water + dt * 0.8); if (Math.random() < dt * 12) { FX.burst(P.water.clone().setY(0.6), 0x4fb3e8, 2, 1.5, 2); FX.sfx.fill(); } if (G.water >= 1) { pop('Full!', P.water.clone().setY(1.7), '#c9ecff'); FX.sfx.full(); } }
+  if (!G.tut) {
+    const herd = G.hens.filter(h => h.state !== 'dead').length / 8;
+    G.feed = Math.max(0, G.feed - dt * 0.022 * TUNE.drain * herd);
+    G.water = Math.max(0, G.water - dt * 0.026 * TUNE.drain * herd);
+  }
+  if (G.feed <= 0 || G.water <= 0) { if (!S.ranOut) { S.ranOut = true; say(G.feed <= 0 ? 'Feeder empty! Hungry hens stop laying.' : 'Water empty! Thirsty hens stop laying.', 3.5); } }
   feederBar.set(G.feed); waterBar.set(G.water);
-  if (L.vaccine && near(P.vax, 1.5) && G.vaxT <= 0) { G.vaxT = 12; FX.sfx.pick(); say('Vaccine spray! Run past your hens to protect them. 12 seconds.', 4); }
+  if (L.vaccine && near(P.vax, 1.5) && G.vaxT <= 0) { G.vaxT = 12; FX.sfx.pick(); say('Vaccine spray! Run past your hens. 12 s', 3); }
   if (G.vaxT > 0) { G.vaxT -= dt; F.spray.visible = true; if (Math.random() < dt * 20) FX.burst(F.pos.clone().setY(1), 0x9fd2ff, 2, 1.2, 0.5, 1); if (G.vaxT <= 0) F.spray.visible = false; } else F.spray.visible = false;
   // eggs: walk over them
   for (let i = G.eggs.length - 1; i >= 0; i--) {
     const e = G.eggs[i]; e.t += dt;
     e.m.position.y = 0.14 + Math.max(0, Math.sin(Math.min(e.t * 6, Math.PI)) * 0.5); e.m.rotation.z = Math.sin(e.t * 3) * 0.2;
-    if (e.t > 16) { e.m.scale.multiplyScalar(0.92); if (e.m.scale.x < 0.1) { world.remove(e.m); G.eggs.splice(i, 1); } continue; }
+    if (e.t > TUNE.eggLife) { e.m.scale.multiplyScalar(0.92); if (e.m.scale.x < 0.1) { world.remove(e.m); G.eggs.splice(i, 1); } continue; }
+    if (e.t > TUNE.eggLife - 3) e.m.visible = Math.sin(e.t * 18) > -0.3;   // blinks before it goes
+    // eggs close to the farmer roll to her feet, so a tap doesn't need to land exactly on them
+    const ex = F.pos.x - e.m.position.x, ez = F.pos.z - e.m.position.z, ed = Math.hypot(ex, ez);
+    if (e.t > 0.5 && ed < 1.8 && ed > 0.01) { const st = Math.min(ed, ((1.8 - ed) * 4 + 1) * dt); e.m.position.x += ex / ed * st; e.m.position.z += ez / ed * st; }
     if (near(e.m.position, 0.75)) {
-      world.remove(e.m); G.eggs.splice(i, 1); S.combo = G.t - S.lastEgg < 2.5 ? S.combo + 1 : 1; S.lastEgg = G.t; S.eggs++;
+      world.remove(e.m); G.eggs.splice(i, 1); S.combo = G.rt - S.lastEgg < 2.5 ? S.combo + 1 : 1; S.lastEgg = G.rt; S.eggs++;
       FX.burst(e.m.position.clone().setY(0.5), e.gold ? 0xffd23a : 0xfff3c4, 10, 2.5, 2.5); FX.sfx.egg(S.combo);
       if (e.gold) { S.eggs += 2; pop('+3 Golden egg!', e.m.position.clone().setY(1.2), '#ffd23a'); } else pop(S.combo > 1 ? '+1 x' + S.combo : '+1', e.m.position.clone().setY(1), '#fff3c4');
-      const ge = $('goal'); ge.classList.remove('shake'); void ge.offsetWidth; ge.classList.add('shake');
+      flyEgg(e.m.position.clone().setY(0.5), e.gold);
+      if (!G.goalHit && S.eggs >= L.eggs && !G.tut) { G.goalHit = true; $('goal').classList.add('done'); banner('🥚 Goal reached!', 'Keep going for more ⭐', 2.4); FX.sfx.goal(); confetti(F.pos.clone().setY(1.6)); }
       hud();
     }
   }
   // mess: walk over it to clean
   if (Math.random() < dt * (0.25 + G.hens.length * 0.03) && G.mess.length < 10) {
     const h = G.hens[Math.floor(Math.random() * G.hens.length)];
-    if (h && h.state !== 'dead' && !h.inPen && !h.carried) {
-      const m = new THREE.Group(); for (let k = 0; k < 3; k++) m.add(ball(0.13 - k * 0.03, 0x7a5a3a, rand(-0.08, 0.08), 0.07 + k * 0.08, rand(-0.08, 0.08), 8));
-      m.position.set(h.pos.x, 0, h.pos.z); world.add(m); G.mess.push({ m, t: 0 });
-    }
+    if (h && h.state !== 'dead' && !h.inPen && !h.carried) spawnMess(h);
   }
   for (let i = G.mess.length - 1; i >= 0; i--) {
     const ms = G.mess[i]; ms.t += dt;
-    if (near(ms.m.position, 0.8)) { world.remove(ms.m); G.mess.splice(i, 1); S.cleaned++; FX.burst(ms.m.position.clone().setY(0.3), 0xffffff, 12, 2, 2.5); FX.sfx.clean(); pop('✨', ms.m.position.clone().setY(0.8)); continue; }
+    if (near(ms.m.position, 0.95)) { world.remove(ms.m); G.mess.splice(i, 1); S.cleaned++; FX.burst(ms.m.position.clone().setY(0.3), 0xffffff, 12, 2, 2.5); FX.sfx.clean(); pop('✨', ms.m.position.clone().setY(0.8)); continue; }
     // old mess grows germs: green puffs, and nearby hens can catch bacteria
-    if (L.bacteria && ms.t > 10) {
+    if (L.bacteria && ms.t > TUNE.germAge) {
       if (Math.random() < dt * 1.2) FX.burst(ms.m.position.clone().setY(0.3), 0x66dd44, 1, 0.6, 1.2, 0);
-      for (const h of G.hens) if (h.state === 'ok' && !h.inPen && !h.carried && h.pos.distanceTo(ms.m.position) < 1.2 && Math.random() < dt * 0.06 * Math.min(3, ms.t / 10)) { infect(h); germArc(ms.m.position, h.pos, 0x66dd44); }
+      for (const h of G.hens) if (h.state === 'ok' && !h.inPen && !h.carried && h.pos.distanceTo(ms.m.position) < 1.2 && Math.random() < dt * TUNE.germRate * Math.min(3, ms.t / 10)) { infect(h); germArc(ms.m.position, h.pos, 0x66dd44); }
     }
   }
   // hens
@@ -429,28 +603,48 @@ function update(dt) {
   if (G.waveWarn) $('tag').style.display = 'block', $('tag').textContent = '⚠️ Virus wave in ' + Math.max(0, Math.ceil(G.waveWarn - G.t)) + 's';
   else $('tag').style.display = 'none';
   if (G.shock) { G.shock.t += dt; const s = 1 + G.shock.t * 26; G.shock.m.scale.setScalar(s); G.shock.m.material.opacity = Math.max(0, 0.8 - G.shock.t * 1.4); if (G.shock.t > 0.6) { world.remove(G.shock.m); G.shock = null; } }
+  if (G.tut) updateTut();
+  // the last ten seconds tick, the last five count down
+  const left = L.time - G.t;
+  if (left <= 10 && left > 0) { const n = Math.ceil(left); if (n !== G.lastTick) { G.lastTick = n; FX.sfx.tick(n); if (n <= 5) countdown(n); } $('sun').classList.add('late'); }
   // end of the day
   if (alive.length === 0) return endLevel(false);
   if (G.t >= L.time) return endLevel(true);
   if (Math.floor(G.t * 5) !== Math.floor((G.t - dt) * 5)) hud();
 }
+const eggGeo = new THREE.SphereGeometry(0.16, 14, 10);
+function layEgg(h) {
+  if (!h) return;
+  h.layT = rand(9, 14);
+  const gold = Math.random() < 0.07;
+  const e = new THREE.Mesh(eggGeo, M(gold ? 0xffd23a : 0xfff3dc, gold ? { emissive: 0x806010, metalness: 0.3, roughness: 0.3 } : {}));
+  e.scale.set(1, 1.3, 1); e.castShadow = true; e.position.set(h.pos.x + rand(-0.3, 0.3), 0.14, h.pos.z - 0.3); world.add(e);
+  G.eggs.push({ m: e, t: 0, gold }); FX.sfx.lay(); h.m.body.scale.set(1.25, 0.8, 1.25);
+}
+const messGeo = mergeGeometries([0, 1, 2].map(k => new THREE.SphereGeometry(0.13 - k * 0.03, 8, 6).translate([0.03, -0.05, 0.04][k], 0.07 + k * 0.08, [-0.04, 0.05, 0][k])));
+function spawnMess(h) {
+  if (!h) return;
+  const m = new THREE.Mesh(messGeo, M(0x7a5a3a)); m.castShadow = true; m.rotation.y = rand(0, 6.3);
+  m.position.set(h.pos.x, 0, h.pos.z); world.add(m); G.mess.push({ m, t: 0 });
+}
 function germArc(from, to, color) { for (let k = 0; k < 6; k++) { const p = from.clone().lerp(to, k / 5); p.y = 0.4 + Math.sin(k / 5 * Math.PI) * 0.8; FX.burst(p, color, 1, 0.3, 0.2, 0); } }
 
 function updateHen(h, dt, F, alive) {
   const m = h.m, L = G.lv;
-  if (h.state === 'dead') { if (m.root.rotation.z < 1.5) m.root.rotation.z += dt * 4; m.ring.material.opacity = 0; return; }
+  if (h.state === 'dead') { if (m.root.rotation.z < 1.5) m.root.rotation.z += dt * 4; m.ring.material.opacity = 0; m.ring.visible = false; m.shield.visible = false; return; }
   if (h.carried) return;
   h.hop += dt * 9;
   // pick up a sick hen by walking into her
-  if (h.state === 'sick' && !h.inPen && !F.carrying && Math.hypot(F.pos.x - h.pos.x, F.pos.z - h.pos.z) < 0.9) {
-    F.carrying = h; h.carried = true; FX.sfx.pick(); pop('Picked up!', h.pos.clone().setY(1.6), '#fff'); say('Now carry her to the pen ➕', 3); return;
+  if (h.state === 'sick' && !h.inPen && !F.carrying && Math.hypot(F.pos.x - h.pos.x, F.pos.z - h.pos.z) < TUNE.pickR) {
+    F.carrying = h; h.carried = true; FX.sfx.pick(); pop('Picked up!', h.pos.clone().setY(1.6), '#fff'); return;
   }
   // vaccine spray
   if (G.vaxT > 0 && !h.vax && Math.hypot(F.pos.x - h.pos.x, F.pos.z - h.pos.z) < 1.6) { h.vax = true; FX.sfx.vax(); FX.burst(h.pos.clone().setY(0.9), 0x5ab0ff, 12, 2, 1.5); pop('🛡️', h.pos.clone().setY(1.5)); m.shield.material.opacity = 0.5; }
   if (h.vax) m.shield.material.opacity = Math.max(0.12, m.shield.material.opacity - dt * 0.6);
+  m.shield.visible = h.vax; m.ring.visible = m.ring.material.opacity > 0.01;
   // wandering (inside the pen they stay in the pen)
   h.wait -= dt;
-  const slow = h.state === 'sick' ? 0.35 : 1;
+  const slow = h.state === 'sick' ? TUNE.sickSpeed : 1;
   if (h.inPen) {
     if (h.wait <= 0) { h.target = new THREE.Vector3(P.pen.x + rand(-0.9, 0.9), 0, P.pen.z + rand(-0.9, 0.9)); h.wait = rand(1.5, 3); }
   } else if (h.wait <= 0 || h.pos.distanceTo(h.target) < 0.2) {
@@ -471,8 +665,9 @@ function updateHen(h, dt, F, alive) {
   // sickness: glow, germs, spread, and it can kill if nobody helps
   if (h.state === 'sick') {
     const c = h.germ === 'v' ? 0xc44dff : 0x66dd44;
-    m.ring.material.color.setHex(c); m.ring.material.opacity = 0.55 + 0.35 * Math.sin(G.t * 6);
-    m.mats[0].emissive = m.mats[0].emissive || new THREE.Color();
+    const urg = clamp(h.sickT / sickLimit(h), 0, 1);
+    m.ring.material.color.setHex(urg > 0.65 && !h.inPen ? (Math.sin(G.rt * 20) > 0 ? 0xff4a3a : c) : c);
+    m.ring.material.opacity = 0.55 + 0.35 * Math.sin(G.rt * (6 + urg * 14)); m.ring.scale.setScalar(1 + 0.12 * Math.sin(G.rt * (6 + urg * 14)));
     h.sickT += dt * (h.inPen ? 0.25 : 1);
     if (!h.inPen && Math.random() < dt * 3) FX.burst(h.pos.clone().setY(1), c, 1, 0.7, 1, 0);
     if (!h.inPen) for (const o of alive) {
@@ -483,17 +678,13 @@ function updateHen(h, dt, F, alive) {
       if (o.exposure > 1) { o.exposure = 0; if (infect(o, h.germ)) germArc(h.pos, o.pos, c); }
     }
     if (h.inPen) { h.penT += dt; if (h.penT > (h.germ === 'v' ? 16 : 10)) { cure(h); h.inPen = false; h.pos.set(P.pen.x - PEN_R - 0.8, 0, P.pen.z); pop('Recovered!', h.pos.clone().setY(1.4), '#c8ffc8'); } }
-    if (h.sickT > (h.germ === 'v' ? 22 : 30)) { h.state = 'dead'; G.stats.lost++; FX.sfx.die(); FX.burst(h.pos.clone().setY(0.6), 0x888888, 18, 2, 2); pop('Lost a hen', h.pos.clone().setY(1.4), '#ffb3a8'); say('A hen died. Sick hens need the pen quickly.', 4); if (G.hint === h) G.hint = null; }
+    if (h.sickT > sickLimit(h)) { h.state = 'dead'; G.stats.lost++; FX.sfx.die(); FX.burst(h.pos.clone().setY(0.6), 0x888888, 18, 2, 2); pop('Lost a hen', h.pos.clone().setY(1.4), '#ffb3a8'); say('A hen died. Get sick hens to the pen faster.', 3.5); if (G.hint === h) G.hint = null; }
   } else { m.ring.material.opacity = Math.max(0, m.ring.material.opacity - dt * 2); }
   // healthy, fed hens lay eggs
   if (h.state === 'ok' && !h.inPen) {
-    h.layT -= dt * (G.feed > 0 && G.water > 0 ? 1 : 0);
+    h.layT -= dt * (G.feed > 0 && G.water > 0 && !G.tut ? 1 : 0);   // no laying while the sun waits for the checklist
     if (h.layT <= 0) {
-      h.layT = rand(9, 14);
-      const gold = Math.random() < 0.07;
-      const e = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), M(gold ? 0xffd23a : 0xfff3dc, gold ? { emissive: 0x806010, metalness: 0.3, roughness: 0.3 } : {}));
-      e.scale.set(1, 1.3, 1); e.castShadow = true; e.position.set(h.pos.x + rand(-0.3, 0.3), 0.14, h.pos.z - 0.3); world.add(e);
-      G.eggs.push({ m: e, t: 0, gold }); FX.sfx.lay(); m.body.scale.set(1.25, 0.8, 1.25);
+      layEgg(h);
     }
   }
 }
@@ -510,7 +701,7 @@ function hud() {
 function starsHTML(n) { return [0, 1, 2].map(i => i < n ? '★' : '<span class="no">★</span>').join(''); }
 function showScreen(html) { $('screen').hidden = !html; if (html) $('card').innerHTML = html; }
 function menu() {
-  G.running = false; $('hud').hidden = true; clearLevel();
+  G.running = false; G.tut = null; $('hud').hidden = true; clearLevel(); updateJob(0);
   const total = save.stars.reduce((a, b) => a + (b || 0), 0);
   showScreen(`<h1>Farm Guardians</h1><p>Keep your hens healthy, collect eggs, and keep the medicine working.</p>
     <div class="levels">${LEVELS.map((L, i) => { const open = i === 0 || (save.stars[i - 1] || 0) > 0; return `<div class="lv ${open ? '' : 'locked'}" data-i="${i}">${L.icon} ${i + 1}. ${L.name}<div class="stars">${starsHTML(save.stars[i] || 0)}</div></div>`; }).join('')}</div>
@@ -529,7 +720,7 @@ function briefing(i) {
   $('back').onclick = menu;
 }
 function endLevel(dayDone) {
-  G.running = false; const L = G.lv, S = G.stats; S.power = Math.min(S.power, G.power);
+  G.running = false; G.tut = null; $('tut').hidden = true; $('sun').classList.remove('late'); updateJob(0); const L = G.lv, S = G.stats; S.power = Math.min(S.power, G.power);
   if (L.vaccine && !L.virus) S.allVaxed = true;
   const s1 = dayDone && S.eggs >= L.eggs, s2 = s1 && L.star2.test(S), s3 = s1 && L.star3.test(S);
   const n = s1 ? 1 + (s2 ? 1 : 0) + (s3 ? 1 : 0) : 0;
@@ -557,18 +748,32 @@ function togglePause() {
 }
 
 // ---------------------------------------------------------------- camera and loop
-const camBase = new THREE.Vector3();
+const camBase = new THREE.Vector3(), camOff = new THREE.Vector3(), camLook = new THREE.Vector3();
+function camTarget() {
+  const across = camYaw ? 0.08 : 0.12, along = camYaw ? 0.12 : 0.08;   // follow the farmer a little, more along the screen's long side
+  const fx = G.farmer ? G.farmer.pos.x * across : 0, fz = G.farmer ? G.farmer.pos.z * along : 0;
+  camOff.set(0, camDist * 0.78, camDist * 0.62).applyAxisAngle(UP, camYaw);
+  camBase.set(fx + camOff.x, camOff.y, fz + camOff.z);
+  camLook.set(0, 0, 0.6).applyAxisAngle(UP, camYaw).add(V.set(fx * 0.8, 0, fz));
+}
 function updateCamera(dt) {
-  const fx = G.farmer ? G.farmer.pos.x * 0.12 : 0, fz = G.farmer ? G.farmer.pos.z * 0.08 : 0;
-  camBase.set(fx, camDist * 0.78, camDist * 0.62 + fz);
+  camTarget();
   camera.position.lerp(camBase, 1 - Math.exp(-dt * 3));
   if (shake > 0) { shake = Math.max(0, shake - dt); camera.position.x += (Math.random() - 0.5) * shake * 0.6; camera.position.y += (Math.random() - 0.5) * shake * 0.6; }
-  camera.lookAt(fx * 0.8, 0, fz + 0.6);
+  camera.lookAt(camLook);
 }
 const clock = new THREE.Clock();
+let pr = Math.min(devicePixelRatio, 2), slowT = 0, fastT = 0;
+function adapt(raw) {
+  if (document.hidden || raw > 0.25) return;                    // ignore pauses and tab switches
+  if (raw > 1 / 40) { slowT += raw; fastT = 0; } else { fastT += raw; slowT = Math.max(0, slowT - raw * 0.5); }
+  if (slowT > 1.5 && pr > 1) { pr = Math.max(1, pr - 0.25); renderer.setPixelRatio(pr); resize(); slowT = 0; if (pr <= 1.25) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } }
+}
 function frame() {
-  const dt = Math.min(clock.getDelta(), 1 / 20);
-  if (G.running && !G.paused) update(dt);
+  const raw = clock.getDelta(); adapt(raw);
+  let dt = Math.min(raw, 1 / 20);
+  if (G.slow > 0 && G.running && !G.paused) { G.slow -= dt; dt *= 0.3; }
+  if (G.running && !G.paused) { update(dt); if (G.running) updateJob(dt); }
   else if (G.farmer && G.farmer.mixer) G.farmer.mixer.update(dt);
   FX.update(dt); updateCamera(dt);
   for (const c of clouds) { c.position.x += dt * 0.4; if (c.position.x > 30) c.position.x = -30; }
@@ -578,9 +783,9 @@ function frame() {
 
 (async function boot() {
   buildFarm(); await loadFarmer();
-  camera.position.set(0, camDist * 0.78, camDist * 0.62); camera.lookAt(0, 0, 0.6);
+  camTarget(); camera.position.copy(camBase); camera.lookAt(camLook);
   menu(); requestAnimationFrame(frame);
 })();
 
 // test hooks
-window.__fg = { G, showScreen, startLevel, update, LEVELS, useMedicine, save, endLevel, menu };
+window.__fg = { TUNE, renderer, scene, camera, arrow, jobRing, G, showScreen, startLevel, update, updateJob, currentJob, LEVELS, useMedicine, save, endLevel, menu, P };
