@@ -120,9 +120,23 @@ const envHealth = () => WEEDS.reduce((a, w) => a + Math.min(1, w.s / w.max) * (w
 
 // floating sargassum: mahi mahi gather under floating weed, a real behaviour
 const MATS = [];
+const matBladder = new THREE.SphereGeometry(0.22, 7, 5), matLeaf = new THREE.PlaneGeometry(0.9, 0.32), matStrand = new THREE.CylinderGeometry(0.05, 0.05, 1.6, 4).rotateZ(Math.PI / 2);
+const matCols = ['#c9a23a', '#a8862a', '#d9b84c', '#8c7a24'].map(c => new THREE.MeshLambertMaterial({ color: c }));
 for (let i = 0; i < 4; i++) {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(rand(2.2, 3.2), 10), new THREE.MeshLambertMaterial({ color: '#b8902e', transparent: true, opacity: 0.85 }));
-  m.rotation.x = -Math.PI / 2; m.position.set(rand(-10, W - 10), 0.03, rand(-H + 8, H - 8)); m.renderOrder = 6; scene.add(m);
+  // a floating sargassum mat: a dark slick underneath, then tangled strands, leaves and air bladders on top
+  const m = new THREE.Group(), R = rand(2.2, 3.2);
+  let sd = 9301 + i * 4973; const lr = () => (sd = (sd * 16807) % 2147483647) / 2147483647, lrand = (a, b) => a + (b - a) * lr();   // own random numbers, so the sea's layout stays the same
+  const slick = new THREE.Mesh(new THREE.CircleGeometry(R * 1.1, 14), new THREE.MeshBasicMaterial({ color: '#5a4a14', transparent: true, opacity: 0.35, depthWrite: false })); slick.rotation.x = -Math.PI / 2; slick.position.y = 0.02; m.add(slick);
+  for (let k = 0; k < 46; k++) {
+    const a = lrand(0, Math.PI * 2), d = Math.sqrt(lr()) * R, x = Math.cos(a) * d, z = Math.sin(a) * d, t = lr();
+    const mesh = t < 0.45 ? new THREE.Mesh(matBladder, matCols[k % 4]) : t < 0.8 ? new THREE.Mesh(matLeaf, matCols[(k + 1) % 4]) : new THREE.Mesh(matStrand, matCols[3]);
+    mesh.position.set(x, 0.12 + lrand(0, 0.12), z);
+    if (t >= 0.45 && t < 0.8) { mesh.rotation.set(-Math.PI / 2 + lrand(-0.3, 0.3), 0, lrand(0, Math.PI)); mesh.material = matCols[(k + 1) % 4].clone(); mesh.material.side = THREE.DoubleSide; }
+    else mesh.rotation.y = lrand(0, Math.PI);
+    mesh.scale.setScalar(lrand(0.7, 1.3)); m.add(mesh);
+  }
+  m.position.set(rand(-10, W - 10), 0.03, rand(-H + 8, H - 8)); m.renderOrder = 6; scene.add(m);
+  const tag = document.createElement('div'); tag.className = 'tag weed'; tag.innerHTML = '<i style="background:#c9a23a"></i>Weed mat'; document.getElementById('labels').appendChild(tag); m.userData.tag = tag;
   MATS.push({ mesh: m, vel: new THREE.Vector2(rand(-0.3, 0.3), rand(-0.3, 0.3)) });
 }
 
@@ -421,7 +435,7 @@ function updateFish(dt) {
     // sonar: highlight fish near the boat
     const near = PLAYERS.some(q => Math.hypot(p.x - q.B.pos.x, p.z - q.B.pos.z) < 12); f.ring.visible = near; if (near) f.ring.position.set(p.x, 0.05, p.z);
   }
-  for (const m of MATS) { m.mesh.position.x += m.vel.x * dt; m.mesh.position.z += m.vel.y * dt; if (Math.abs(m.mesh.position.x) > W - 6) m.vel.x *= -1; if (Math.abs(m.mesh.position.z) > H - 6) m.vel.y *= -1; if (m.mesh.position.x < -10) m.vel.x = Math.abs(m.vel.x); }
+  for (const m of MATS) { m.mesh.position.y = 0.03 + Math.sin(performance.now() / 900 + m.vel.x * 9) * 0.05; m.mesh.rotation.y += m.vel.y * dt * 0.05; m.mesh.position.x += m.vel.x * dt; m.mesh.position.z += m.vel.y * dt; if (Math.abs(m.mesh.position.x) > W - 6) m.vel.x *= -1; if (Math.abs(m.mesh.position.z) > H - 6) m.vel.y *= -1; if (m.mesh.position.x < -10) m.vel.x = Math.abs(m.vel.x); }
 }
 
 // each new day the sea takes one step
@@ -1102,6 +1116,7 @@ function doAct(p, a, g) {
 function addLabel(p) { const d = document.createElement('div'); d.className = 'tag'; d.style.borderColor = p.color; d.innerHTML = `<i style="background:${p.color}"></i>${p.name}`; $('labels').appendChild(d); p.label = d; }
 const _v = new THREE.Vector3();
 function placeLabels() {
+  for (const m of MATS) { const tg = m.mesh.userData.tag; if (!tg) continue; _v.copy(m.mesh.position); _v.y = 1.2; _v.project(camera); const on = S.running && _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; tg.style.display = on ? '' : 'none'; if (on) tg.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-50%)`; }
   for (const n of NPCS) { _v.copy(n.pos); _v.y = 3.6; _v.project(camera); const on = S.running && n.mesh.visible && _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; n.label.style.display = on ? '' : 'none'; if (on) n.label.style.transform = `translate(${(_v.x * 0.5 + 0.5) * innerWidth}px,${(-_v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
   for (const p of PLAYERS) { if (!p.label) continue; _v.copy(p.B.pos); _v.y = 2.8; _v.project(camera);
     const on = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1; p.label.style.display = on && (S.running || MULTI) ? '' : 'none';
@@ -1408,4 +1423,4 @@ setupUI();
   else if (CFG.go) startSeason(CFG.len); else $('start').hidden = false;
   requestAnimationFrame(frame);
 })();
-window.__tr = { NPCS, VIL, REEFS, npcUpdate, violation, villageDay, punish, PLAYERS, use, doAct, MODE, JOIN: () => JOIN, E, CFG, ecoDay, temp, snapshot, record, buildQuiz, heatWave, count, keys, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { const fw = updateBoat(dt); updateGear(dt, fw); updateGillnets(dt); updateFish(dt); } }, S, B, FISH, WEEDS, envHealth, score, startSeason, mainAction, setGillnet, haulNearest, unload, newDay, endSeason, switchGear };
+window.__tr = { NPCS, VIL, REEFS, npcUpdate, violation, villageDay, punish, PLAYERS, use, doAct, MODE, JOIN: () => JOIN, E, CFG, ecoDay, temp, snapshot, record, buildQuiz, heatWave, count, keys, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) { const fw = updateBoat(dt); updateGear(dt, fw); updateGillnets(dt); updateFish(dt); } }, S, B, FISH, WEEDS, MATS, envHealth, score, startSeason, mainAction, setGillnet, haulNearest, unload, newDay, endSeason, switchGear };
