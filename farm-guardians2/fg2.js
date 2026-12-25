@@ -24,7 +24,7 @@ const LEVELS = [
   { name: 'Virus season', icon: '🛡️', hens: 10, time: 140, eggs: 50, bacteria: true, medicine: true, vaccine: true, virus: [55], sickEvery: 40,
     intro: 'A virus is coming. Medicine can\'t stop viruses. Grab the vaccine spray and run past your hens before the wave hits.',
     star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Every hen vaccinated before the wave', test: s => s.allVaxed } },
-  { name: 'The neighbour', icon: '🏚️', hens: 12, time: 150, eggs: 60, bacteria: true, medicine: true, vaccine: true, virus: [80], neighbour: 22, outbreak: [30, 2], sickEvery: 40,
+  { name: 'The neighbour', icon: '🏚️', hens: 12, time: 150, eggs: 55, bacteria: true, medicine: true, vaccine: true, virus: [80], neighbour: 22, outbreak: [30, 1], sickEvery: 40,
     intro: 'Your neighbour doses his chickens all the time. Watch your medicine get weaker. Keep your farm clean so you need it less.',
     star2: { text: 'No hens lost', test: s => s.lost === 0 }, star3: { text: 'Medicine power stays above 50%', test: s => s.power >= 0.5 } },
 ];
