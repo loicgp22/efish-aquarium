@@ -68,6 +68,13 @@ canvas{display:block;touch-action:none;position:fixed;inset:0;width:100vw;height
 </div>
 <div id="pops"></div>
 <div class="screen" id="screen"><div class="card" id="card">Loading…</div></div>
+<script>
+// a browser without 3D graphics would stay on "Loading…" for ever, so say what's wrong instead
+(function(){
+  try{var g=document.createElement('canvas').getContext('webgl2');if(g){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return;}}catch(e){}
+  document.getElementById('card').innerHTML='<h2>This game needs 3D graphics</h2><p>They are switched off or missing in this browser. Try another browser or another device.</p>';
+})();
+</script>
 <script type="module" src="fg2.js?v=2"></script>
 </body>
 </html>
