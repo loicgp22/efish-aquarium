@@ -436,6 +436,7 @@ function drawQ() {
 
 // ------------------------------------------------------------------ boot
 async function main() {
+  const ask = location.hash;   // before render() rewrites it
   await load(); readHash();
   document.querySelectorAll('#filt button').forEach(b => b.onclick = () => { S.filt = b.dataset.f; drawMap(); });
   $('ages').innerHTML = Object.entries(AGES).map(([k, v]) => `<button data-a="${k}"><b>${v.label}</b><span>${v.sub}</span></button>`).join('');
@@ -445,6 +446,10 @@ async function main() {
   if (window.ResizeObserver) new ResizeObserver(postHeight).observe(document.body);
   window.addEventListener('load', postHeight);
   document.body.classList.add('ready');
+  // opened by a link that asks for one tab (#place=…&age=…&tab=ws): tell the page around the hub where that tab starts, so it can scroll there
+  if (/[#&]tab=/.test(ask) && !$('kit').hidden && parent !== window) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => {
+    postHeight(); try { parent.postMessage({ efHubGo: Math.round($('kit').getBoundingClientRect().top + scrollY) }, '*'); } catch (e) { }
+  }, 200));
 }
 window.__hub = { S, render, pickPlace, pickAge };
 main();
