@@ -95,7 +95,7 @@ function buildFarm() {
   const island = new THREE.Group(); world.add(island);
   const top = rbox(W * 2 + 3, 0.6, D * 2 + 3, 0x8cc65a, 0, -0.3, 0, 0.5); top.material = M(0x8cc65a); island.add(top);
   island.add(rbox(W * 2 + 3.2, 1.4, D * 2 + 3.2, 0x9b6b43, 0, -1.2, 0, 0.6));
-  const yard = rbox(W * 2 - 1, 0.06, D * 2 - 1, 0xd9c08a, 0, 0.02, 0.2, 0.3); yard.receiveShadow = true; island.add(yard);
+  const yard = rbox(W * 2 - 1, 0.06, D * 2 - 1, 0xd9c08a, 0, 0.02, 0.2, 0.3); yard.receiveShadow = true; yard.castShadow = false; island.add(yard);   // it's thinner than its rounding, so its underside shaded all but the middle
   // fence around the yard, with a gap for the gate on the right
   const postM = 0xa8754b, railM = 0xc9925e;
   const fx = W - 0.4, fz = D - 0.2;
@@ -127,7 +127,7 @@ function buildFarm() {
   waterBar = meterBar(wt, 1.2);
   // isolation pen: small fence circle with a straw floor and a sign
   const pen = new THREE.Group(); pen.position.copy(P.pen); world.add(pen);
-  pen.add(cyl(PEN_R, PEN_R, 0.05, 0xe8c96a, 0, 0.05, 0, 28));
+  const straw = cyl(PEN_R, PEN_R, 0.05, 0xe8c96a, 0, 0.05, 0, 28); straw.castShadow = false; pen.add(straw);
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; if (Math.abs(a - Math.PI) < 0.35) continue; pen.add(rbox(0.16, 0.7, 0.16, 0xffffff, Math.cos(a) * PEN_R, 0.35, Math.sin(a) * PEN_R, 0.04)); }
   const ring = new THREE.Mesh(new THREE.TorusGeometry(PEN_R, 0.05, 6, 40), M(0xffffff)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.6; pen.add(ring);
   const sign = label3d('➕', 0.9); sign.position.set(0, 1.6, -PEN_R); pen.add(sign);
