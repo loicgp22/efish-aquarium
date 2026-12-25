@@ -29,7 +29,7 @@ canvas{display:block;touch-action:none;position:fixed;inset:0;width:100vw;height
 #med .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#0006 var(--cd,0%),transparent 0)}
 #med.off{filter:grayscale(.8);opacity:.7}
 #pause{position:absolute;right:12px;top:64px;width:46px;height:46px;background:var(--cream);color:var(--ink);border:3px solid #6b4a2b;font-size:18px}
-#say{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(80vw,560px);text-align:center;font-size:19px;opacity:0;transition:opacity .3s}
+#say{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:min(80vw,560px);text-align:center;font-size:19px;opacity:0;transition:opacity .3s}
 #say.on{opacity:1}
 #tag{position:absolute;left:50%;top:64px;transform:translateX(-50%);font-size:15px;background:#e5533d;color:#fff;border-color:#9b2c1c;display:none}
 .pop{position:absolute;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 0 #6b4a2b,0 0 6px #6b4a2b;pointer-events:none;animation:rise 1s ease-out forwards;white-space:nowrap;transform:translate(-50%,-50%)}
@@ -51,7 +51,25 @@ canvas{display:block;touch-action:none;position:fixed;inset:0;width:100vw;height
 .go{background:var(--green);color:#fff;font-size:24px;padding:12px 34px;margin:8px 6px}
 .sec{background:#ffe9b8;color:var(--ink);font-size:18px;padding:10px 20px;margin:8px 6px;border:3px solid #6b4a2b}
 .credits{font-size:12px;opacity:.6;margin-top:10px}
-@media (max-height:500px){.card h1{font-size:32px}.card .big{font-size:40px}#med{width:86px;height:86px}#goal{font-size:17px}}
+/* short screens (the 4:3 frame on the site, phones held sideways): every card has to fit without scrolling */
+@media (max-height:600px){
+.card{padding:12px 20px;max-height:96vh}
+.card h1{font-size:30px}.card h2{font-size:25px;margin-bottom:3px}.card p{font-size:16px;margin:4px 0}.card .big{font-size:34px}
+.levels{gap:8px;margin:8px 0}.lv{padding:7px 6px;font-size:15px;line-height:1.2;border-radius:14px}
+.stars{font-size:18px}.card>.stars#st{font-size:38px!important;line-height:1.1}
+.goals{font-size:15px;margin:3px 0}.goals div{margin:2px 0}
+.go{font-size:20px;padding:9px 28px;margin:5px}.sec{font-size:15px;padding:7px 16px;margin:5px}
+.credits{font-size:11px;margin-top:4px}
+}
+@media (max-height:600px){#med{width:86px;height:86px;font-size:12px}#goal{font-size:17px}}
+@media (max-height:600px),(max-width:480px){#say{font-size:15px;bottom:12px;padding:5px 11px;max-width:calc(100vw - 236px);min-width:min(300px,52vw)}}
+/* narrow screens: the three chips at the top keep clear of each other */
+@media (max-width:860px){#goal{font-size:16px;padding:5px 10px;gap:6px}#goal .bar,#power .bar{width:58px}#sun{padding:5px 10px;gap:6px}#sun .bar{width:19vw}#power{font-size:13px;padding:5px 10px;gap:6px}}
+@media (max-width:560px){#goal .bar,#power .bar{display:none}#sun .bar{width:20vw}}
+@media (max-width:480px){#sun .bar{width:9vw}#med{width:86px;height:86px;font-size:12px}}
+/* phone held upright: messages go in the empty sky above the farm, warnings beside the medicine button */
+@media (max-width:480px) and (orientation:portrait){#say{top:58px;bottom:auto;left:12px;transform:none;min-width:0;max-width:calc(100vw - 84px)}#tag{top:auto;bottom:26px;left:12px;transform:none;max-width:calc(100vw - 130px)}}
+@media (max-width:480px){.card{padding:10px 14px;max-height:96vh}.card h1{font-size:25px;margin:0}.card p{font-size:14.5px;line-height:1.3}.levels{grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.lv{padding:5px 4px;font-size:13px;line-height:1.2}.stars{font-size:15px;line-height:1.25}.credits{font-size:10px}}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
 </head>
@@ -75,6 +93,6 @@ canvas{display:block;touch-action:none;position:fixed;inset:0;width:100vw;height
   document.getElementById('card').innerHTML='<h2>This game needs 3D graphics</h2><p>They are switched off or missing in this browser. Try another browser or another device.</p>';
 })();
 </script>
-<script type="module" src="fg2.js?v=2"></script>
+<script type="module" src="fg2.js?v=3"></script>
 </body>
 </html>

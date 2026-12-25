@@ -56,6 +56,7 @@ function resize() {
   const needW = W * 2 + 3, needD = D * 2 + 4, fov = THREE.MathUtils.degToRad(camera.fov);
   const distH = needD / 2 / Math.tan(fov / 2), distW = needW / 2 / Math.tan(fov / 2) / camera.aspect;
   camDist = Math.max(distH * 0.92, distW) + 2;
+  scene.fog.near = Math.max(40, camDist * 1.5); scene.fog.far = Math.max(75, camDist * 2.9);   // on a tall screen the camera is far away: without this the farm fades into the sky
   camera.updateProjectionMatrix();
 }
 let camDist = 26;

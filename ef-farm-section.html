@@ -18,9 +18,10 @@
 #ef-farm .farms .v b{color:#8a2fb8}
 #ef-farm .note{font-size:.85rem;color:#6b5a48;margin:0}
 @media(max-width:860px){#ef-farm .in,#ef-farm .farms{grid-template-columns:1fr}}
+@media(max-width:600px){#ef-farm .stage.on{aspect-ratio:8/11}}
 </style>
 <div class="in">
-  <div class="stage" id="ef-farm-stage"><img src="https://loicgp22.github.io/efish-aquarium/img/farm-guardians2-cover.jpg" alt="The farm in Farm Guardians: hens around the feeder, a sick hen in the pen and purple virus clouds drifting in"><button class="b p go" type="button" onclick="var s=document.getElementById('ef-farm-stage');s.innerHTML='<iframe src=&quot;https://loicgp22.github.io/efish-aquarium/farm-guardians2/&quot; allow=&quot;fullscreen; autoplay&quot; allowfullscreen title=&quot;Farm Guardians&quot;></iframe>';">▶ Play Farm Guardians</button></div>
+  <div class="stage" id="ef-farm-stage"><img src="https://loicgp22.github.io/efish-aquarium/img/farm-guardians2-cover.jpg" alt="The farm in Farm Guardians: hens around the feeder, a sick hen in the pen and purple virus clouds drifting in"><button class="b p go" type="button" onclick="var s=document.getElementById('ef-farm-stage');s.className+=' on';s.innerHTML='<iframe src=&quot;https://loicgp22.github.io/efish-aquarium/farm-guardians2/&quot; allow=&quot;fullscreen; autoplay&quot; allowfullscreen title=&quot;Farm Guardians&quot;></iframe>';">▶ Play Farm Guardians</button></div>
   <div>
     <span class="ey">Play in your browser · antibiotics &amp; farm health</span>
     <h2>Farm Guardians</h2>
@@ -31,7 +32,7 @@
     </div>
     <ul><li>Learn the difference between bacteria and viruses, and why antibiotics only work on one of them</li><li>See medicine stop working when it's used too often, by you or by the farm next door</li><li>Five short levels with up to three stars each, ages 10+</li></ul>
     <div class="btns"><a class="b p" href="https://loicgp22.github.io/efish-aquarium/farm-guardians2/" target="_blank" rel="noopener">Open full screen</a><a class="b" href="https://loicgp22.github.io/efish-aquarium/farm-guardians/" target="_blank" rel="noopener">First version, with the shrimp farm</a></div>
-    <p class="note">Works on computers, tablets and phones (turn your phone sideways). Farmer model by Kenney.</p>
+    <p class="note">Works on computers, tablets and phones, upright or sideways. Farmer model by Kenney.</p>
   </div>
 </div>
 </section>
