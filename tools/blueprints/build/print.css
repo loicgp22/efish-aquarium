@@ -1,0 +1,23 @@
+@page{size:11in 8.5in;margin:0}
+html,body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.bar,body::before{display:none!important}
+.wrap{max-width:none!important;padding:.36in .5in .4in!important}
+h2{margin-top:24px!important}
+figure,table,.tw,ol.steps li,header.tb,.legend,.keep{break-inside:avoid;page-break-inside:avoid}
+h2,h3{break-after:avoid;page-break-after:avoid}
+figure svg{min-width:0!important}
+figure .sc{overflow:visible!important}
+a{color:inherit!important;text-decoration:none!important}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 6px!important}
+.pgbrk{break-before:page;page-break-before:always}
+/* compact print layout */
+#v3d + .views{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#v2d + .views,#details + .views{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.views figure.wide{grid-column:1/-1}
+.views figure svg{max-height:330px}
+#v3d + .views figure svg{max-height:430px}
+.views figure.wide svg{max-height:470px!important}
+#v2d,#details,#cut,#build,#use{break-before:page;page-break-before:always;margin-top:0!important}
+figcaption{font-size:15px!important}
+/* repeat the page padding on every printed page, not just the first */
+.wrap{box-decoration-break:clone;-webkit-box-decoration-break:clone}

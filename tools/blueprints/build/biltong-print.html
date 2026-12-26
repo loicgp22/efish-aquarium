@@ -1,0 +1,760 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Biltong Drying Box</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Layout: one blueprint sheet — title block, sticky toolbar, 3D views, 2D views, details, then shop info and the build. */
+:root{
+  --bg:#113866; --grid:rgba(200,225,255,.07);
+  --line:#e9f2ff; --soft:#9ec2ec; --dim:#ffd36e; --hot:#ff9a6b; --air:#7fe3ff;
+  --hand:"Architects Daughter","Comic Neue",cursive;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--line)}
+body{font-family:var(--sans);font-size:15px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+header.tb{display:grid;grid-template-columns:1fr auto;gap:16px;border:2px solid var(--line);padding:14px 18px;align-items:end}
+header h1{font-family:var(--hand);font-weight:400;font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--soft);max-width:66ch}
+.spec{font-family:var(--mono);font-size:12.5px;display:grid;grid-template-columns:auto auto;gap:2px 14px;border-left:1px solid var(--soft);padding-left:14px}
+.spec span:nth-child(odd){color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-size:11px;padding-top:1px}
+@media (max-width:700px){header.tb{grid-template-columns:1fr}.spec{border-left:0;padding-left:0;border-top:1px solid var(--soft);padding-top:10px}}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border:1px solid var(--soft);border-top:0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;font-size:14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar label{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.bar input{accent-color:var(--dim);width:16px;height:16px}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.bar nav a{color:var(--soft)}
+.readout{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--dim);min-height:1.5em}
+@media (max-width:900px){.readout{margin-left:0;flex-basis:100%}}
+h2{font-family:var(--hand);font-weight:400;font-size:28px;margin:44px 0 10px;letter-spacing:.01em;scroll-margin-top:70px}
+h2 small{font-family:var(--sans);font-size:13px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;margin-left:10px}
+h3{font-family:var(--hand);font-weight:400;font-size:21px;margin:26px 0 8px;color:var(--dim)}
+.lede{max-width:78ch;color:var(--soft);margin:0 0 6px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.views .wide{grid-column:1/-1}
+@media (max-width:820px){.views{grid-template-columns:1fr}}
+figure{margin:0;border:1px solid var(--soft);background:rgba(10,30,60,.25);min-width:0;display:flex;flex-direction:column}
+figure .sc{overflow-x:auto;flex:1;display:flex;align-items:center}
+figure svg{display:block;width:100%;height:auto;min-width:440px}
+figure.wide svg{max-height:680px}
+figcaption{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--soft);padding:6px 12px;font-family:var(--hand);font-size:17px}
+figcaption span:last-child{font-family:var(--mono);font-size:11px;color:var(--soft);align-self:center;text-transform:uppercase;letter-spacing:.08em;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.cols>*{min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid rgba(158,194,236,.35);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+td.n{font-family:var(--mono);white-space:nowrap;color:var(--dim)}
+caption{text-align:left;font-family:var(--hand);font-size:19px;padding:4px 0 6px}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;border-top:1px dashed rgba(158,194,236,.4);padding-top:10px}
+ol.steps li>span{font-family:var(--hand);font-size:28px;line-height:1;color:var(--dim)}
+ol.steps b{font-weight:600}
+ol.steps p{margin:2px 0 0;max-width:78ch}
+ol.steps ul{margin:6px 0 0;padding-left:18px;max-width:78ch}
+ol.steps ul li{display:list-item;border:0;padding:0;margin:2px 0}
+.check{color:var(--air)}
+.note{border:1px dashed var(--dim);padding:12px 16px;margin-top:14px}
+.note h3{margin:0 0 4px}
+.note ul{margin:0;padding-left:18px}
+.note li{margin:3px 0;max-width:80ch}
+.tools{columns:2 260px;column-gap:28px;padding-left:18px;margin:0}
+.tools li{margin:2px 0;break-inside:avoid}
+svg text{font-family:var(--hand)}
+svg .dimt{font-family:var(--mono);font-size:11px;fill:var(--dim)}
+svg .lbl{font-size:13px;fill:var(--line)}
+svg .tiny{font-family:var(--mono);font-size:10px;fill:var(--soft);letter-spacing:.08em}
+svg .lbl,svg .dimt,svg .tiny{paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}
+svg [data-p].hl{stroke:var(--hot)!important;stroke-width:2.2!important}
+</style>
+
+<div class="wrap">
+<header class="tb">
+  <div>
+    <p class="brand">Bricole &amp; Tradition · workshop blueprints</p>
+    <h1>Biltong Drying Box</h1>
+    <p>Fan-only cabinet built from ripped 2×4s with 1/4" skins. The top of the front is a 15 3/4" square glass window that slides up out of grooves in the posts, like a guillotine door. Its wooden handle sits flush with the flat top. The antique lock is built into the front top rail, and its bolt shoots into the handle so the glass can't be lifted. Fresh air comes in through three slots low on the front and leaves through a fan high on the back. Meat hangs on stainless S-hooks from four 3/8" dowels, with room for 16" fresh slabs.</p>
+  </div>
+  <div class="spec">
+    <span>Outside</span><span>18 3/4 W × 21 D × 36 H</span>
+    <span>With fan</span><span>22 1/8 D</span>
+    <span>Window</span><span>15 1/4 × 15 1/8 visible</span>
+    <span>Capacity</span><span>16 hooks · 12 lb fresh</span>
+    <span>Slabs</span><span>up to 16" long</span>
+    <span>Units</span><span>inches</span>
+  </div>
+</header>
+<div class="bar">
+  <label><input type="checkbox" id="tMeat" checked> Show meat</label>
+  <nav><a href="#v3d">3D</a><a href="#v2d">2D</a><a href="#details">Details</a><a href="#cut">Cut list</a><a href="#build">Build</a><a href="#use">Using it</a></nav>
+  <div class="readout" id="readout">Hover or tap any part to see its name and size</div>
+</div>
+
+<h2 id="v3d">3D views <small>not to scale · hover parts</small></h2>
+<div class="views">
+  <figure><div class="sc" id="i-fr"></div><figcaption><span>Front-right: window, handle, slots</span><span>assembled</span></figcaption></figure>
+  <figure><div class="sc" id="i-bl"></div><figcaption><span>Back-left: fan</span><span>assembled</span></figcaption></figure>
+  <figure><div class="sc" id="i-cut"></div><figcaption><span>Front-left with skins, top and glass off</span><span>inside</span></figcaption></figure>
+  <figure><div class="sc" id="i-exp"></div><figcaption><span>Exploded: glass lifted out</span><span>front-right</span></figcaption></figure>
+</div>
+<div class="legend" id="legend"></div>
+
+<h2 id="v2d">2D views <small>to scale · inches</small></h2>
+<div class="views">
+  <figure><div class="sc" id="v-front"></div><figcaption><span>Front, glass in and locked</span><span>elevation</span></figcaption></figure>
+  <figure><div class="sc" id="v-open"></div><figcaption><span>Front, glass out (loading)</span><span>elevation</span></figcaption></figure>
+  <figure><div class="sc" id="v-back"></div><figcaption><span>Back, fan side</span><span>elevation</span></figcaption></figure>
+  <figure><div class="sc" id="v-top"></div><figcaption><span>Top, flat, with keyhole</span><span>plan</span></figcaption></figure>
+  <figure><div class="sc" id="v-left"></div><figcaption><span>Left side</span><span>hidden parts dashed</span></figcaption></figure>
+  <figure><div class="sc" id="v-right"></div><figcaption><span>Right side</span><span>hidden parts dashed</span></figcaption></figure>
+  <figure class="wide"><div class="sc" id="v-sec"></div><figcaption><span>Section A–A: cut front to back through the middle, seen from the right. Blue arrows show the air.</span><span>cut parts hatched</span></figcaption></figure>
+</div>
+
+<h2 id="details">Details <small>enlarged</small></h2>
+<div class="views">
+  <figure class="wide"><div class="sc" id="d-hang"></div><figcaption><span>Hanging plan: seen from above, cut just over the dowels</span><span>16 hook spots</span></figcaption></figure>
+  <figure><div class="sc" id="d-lock"></div><figcaption><span>Lock and handle, side section</span><span>4× scale</span></figcaption></figure>
+  <figure><div class="sc" id="d-lockf"></div><figcaption><span>Lock in the top rail, seen from the front</span><span>4× scale</span></figcaption></figure>
+  <figure><div class="sc" id="d-blk2"></div><figcaption><span>Block under the glass: side section</span><span>3× scale</span></figcaption></figure>
+  <figure><div class="sc" id="d-block"></div><figcaption><span>Intake slots: side section</span><span>3× scale</span></figcaption></figure>
+  <figure><div class="sc" id="d-groove"></div><figcaption><span>Glass groove: plan section of the front-left post</span><span>5× scale</span></figcaption></figure>
+  <figure><div class="sc" id="d-cleat"></div><figcaption><span>Dowel cleat (make 2), seen from inside the box</span><span>notch layout</span></figcaption></figure>
+</div>
+
+<h2>How it works</h2>
+<div class="cols">
+  <div>
+    <h3>Air path</h3>
+    <p class="lede">The fan on the back pulls air out near the top. Fresh room air is drawn in through the three slots low on the front, below the window and just above the drip pan rim and below the bottom of the meat. It rises along both faces of every slab and crosses the box diagonally to the fan, so there are no dead corners. The slots add up to about 23 sq in and the fan hole is about 16 sq in, so the fan never starves for air. Cheesecloth on both keeps bugs out.</p>
+    <h3>Opening and locking</h3>
+    <p class="lede">Turn the key in the keyhole on top. That pulls the bolt back into the front top rail. Hook your fingers in the groove on the front of the handle and lift the glass straight up and out. To close, slide the glass down the grooves until it lands on the block, then turn the key back. The bolt shoots 3/8" forward into a mortise in the back of the handle, so the glass can't be lifted.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <caption>12 lb of fresh slabs (1" thick × 2 1/2" wide)</caption>
+      <thead><tr><th>Slab length</th><th>Weight each</th><th>Slabs for 12 lb</th></tr></thead>
+      <tbody>
+        <tr><td>10"</td><td class="n">~0.95 lb</td><td class="n">13</td></tr>
+        <tr><td>13"</td><td class="n">~1.2 lb</td><td class="n">10</td></tr>
+        <tr><td>16"</td><td class="n">~1.5 lb</td><td class="n">8</td></tr>
+      </tbody>
+    </table>
+    <p class="lede" style="margin-top:8px">These weights assume raw beef at about 0.6 oz per cubic inch. There are 16 hook spots (4 dowels × 4 hooks), so 12 lb fits with room to space it out. That works out to about 3 lb per dowel, which sags a 3/8" oak or maple dowel about 1/8". Keep each dowel at 6 lb or less, which is about 1/4" of sag. A 16" slab on a hook ends 8 5/8" above the box bottom, which is 3 1/2" above the pan rim.</p>
+  </div>
+</div>
+
+<h2 id="cut">Cut list <small>all sizes in inches</small></h2>
+<div class="cols">
+  <div class="tw"><table>
+    <caption>From 2×4s, ripped in half (1 1/2 × 1 5/8)</caption>
+    <thead><tr><th>Part</th><th>Qty</th><th>Length</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Front posts</td><td class="n">2</td><td class="n">36</td><td>Glass groove 1/8 wide × 5/16 deep, 3/8 from the front face, full length on the inside face. Make them a mirrored pair.</td></tr>
+      <tr><td>Back posts</td><td class="n">2</td><td class="n">36</td><td></td></tr>
+      <tr><td>Side rails</td><td class="n">4</td><td class="n">17 1/2</td><td>The bottom pair is flush with the post bottoms and the top pair is flush with the post tops.</td></tr>
+      <tr><td>Dowel cleats</td><td class="n">2</td><td class="n">17 1/2</td><td>4 notches each. Top edge sits 27 9/16 up from the bottom.</td></tr>
+      <tr><td>Front bottom rail</td><td class="n">1</td><td class="n">15 1/4</td><td>Flush with the front and the bottom</td></tr>
+      <tr><td>Block</td><td class="n">1</td><td class="n">15 1/4</td><td>Groove on top, 1/8 × 1/4 deep, 3/8 from the front. Bottom edge 17 7/8 up.</td></tr>
+      <tr><td>Front top rail</td><td class="n">1</td><td class="n">15 1/4</td><td>Top edge 1/4 below the post tops, front face 7/8 behind the post fronts, leaving room for the handle. A 2 1/8 × 1/2 notch on top, centered, holds the lock.</td></tr>
+      <tr><td>Back bottom &amp; top rails</td><td class="n">2</td><td class="n">15 1/4</td><td>Flush with the back. The top rail's top edge sits 1/4 below the post tops.</td></tr>
+      <tr><td>Floor rib</td><td class="n">1</td><td class="n">15 1/4</td><td>Centered 10 3/8 back from the front, carrying the floor seam</td></tr>
+      <tr><td>Glass handle</td><td class="n">1</td><td class="n">15 1/8</td><td>Re-ripped to 3/4 × 1 1/2. It needs a 1/8 kerf 3/8 deep centered in the bottom, a 1/2 × 1/4 finger groove on the front 1/4 below the top, and a 7/16 deep bolt mortise in the back.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw"><table>
+    <caption>Panels, dowels &amp; parts you already have</caption>
+    <thead><tr><th>Part</th><th>From</th><th>Size</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Side skins</td><td>Eucalyptus #1 and #2</td><td class="n">20 3/4 × 36</td><td>One from each sheet</td></tr>
+      <tr><td>Vent slats</td><td>Eucalyptus #1</td><td class="n">2 × 16 3/4 × 3/4</td><td>Ripped from the edge offcut</td></tr>
+      <tr><td>Floor A (front)</td><td>Eucalyptus #1</td><td class="n">15 1/4 × 10 3/8</td><td></td></tr>
+      <tr><td>Lower front panel</td><td>Eucalyptus #2</td><td class="n">16 3/4 × 9 7/8</td><td>Fills the front between the slots and the block. No extra panel needed.</td></tr>
+      <tr><td>Back skin</td><td>Pine</td><td class="n">18 3/4 × 36</td><td>Ø4 1/2 fan hole, center 4 1/4 down from the top, 9 3/8 in from either side</td></tr>
+      <tr><td>Top panel</td><td>Pine</td><td class="n">15 1/4 × 19 7/8</td><td>Flat top. Cut it a little long and trim it at the dry fit.</td></tr>
+      <tr><td>Kick strip</td><td>Pine</td><td class="n">16 3/4 × 3 1/2</td><td>Below the slots</td></tr>
+      <tr><td>Floor B (back)</td><td>Pine</td><td class="n">15 1/4 × 10 3/8</td><td></td></tr>
+      <tr><td>Dowels</td><td>3/8 hardwood</td><td class="n">4 × 17 7/8</td><td>Two 36" oak or maple dowels give four</td></tr>
+      <tr><td>Glass</td><td>have</td><td class="n">15 3/4 × 15 3/4</td><td>1/16 thick. Felt-line the grooves, or swap in 1/8 acrylic.</td></tr>
+      <tr><td>Drip pan</td><td>have</td><td class="n">17 × 12.6 × 3.35</td><td>Long side runs front to back</td></tr>
+      <tr><td>Fan</td><td>have</td><td class="n">4 3/4 × 4 3/4 × 1 1/8</td><td>Outside of the back, high, blowing out</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<h3>Cut diagrams</h3>
+<div class="views">
+  <figure class="wide"><div class="sc" id="v-rips"></div><figcaption><span>Three 8 ft 2×4s ripped into sticks (R1–R5)</span><span>1/8 kerf allowed</span></figcaption></figure>
+  <figure class="wide"><div class="sc" id="v-sheets"></div><figcaption><span>Panel layouts</span><span>blue = offcut</span></figcaption></figure>
+</div>
+
+<div class="cols" style="margin-top:14px">
+  <div class="tw"><table>
+    <caption>Hardware &amp; supplies</caption>
+    <tbody>
+      <tr><td>Antique lock, key &amp; escutcheon</td><td>The lock sits in the notch on the front top rail. The bolt throws forward into the handle and the key comes in from the top.</td></tr>
+      <tr><td>Stainless S-hooks</td><td>16, about 2 1/4" drop</td></tr>
+      <tr><td>12 V DC wall adapter</td><td>For the fan</td></tr>
+      <tr><td>4 × #6-32 × 1 1/2 machine screws, nuts, washers</td><td>For the fan</td></tr>
+      <tr><td>#8 × 2 1/2 screws</td><td>Frame, about 40</td></tr>
+      <tr><td>1" brads</td><td>Skins, floor and strips</td></tr>
+      <tr><td>Wood glue</td><td>Use a water-resistant type (Type II).</td></tr>
+      <tr><td>Clear 100% silicone</td><td>Glues the handle onto the glass</td></tr>
+      <tr><td>Stick-on felt strip, 1/4" wide</td><td>About 32"</td></tr>
+      <tr><td>Cheesecloth &amp; staples</td><td>Behind the slots and over the fan hole</td></tr>
+    </tbody>
+  </table></div>
+  <div>
+    <h3 style="margin-top:4px">Tools</h3>
+    <ul class="tools">
+      <li>Table saw with rip fence, miter gauge, a stop block and push sticks</li>
+      <li>Belt sander and square (palm) sander</li>
+      <li>Drill/impact driver, 1/8 and 5/32 bits</li>
+      <li>4 1/2" hole saw, or a jigsaw</li>
+      <li>Hammer or brad nailer, staple gun</li>
+      <li>Vise grips and clamps</li>
+      <li>Speed square, tape, pencil, utility knife</li>
+      <li>Small chisel and file for the lock mortise and keyhole</li>
+      <li>220-grit wet/dry sandpaper for the glass edges</li>
+      <li>Safety glasses, hearing protection, gloves for the glass</li>
+    </ul>
+    <div class="tw" style="margin-top:12px"><table>
+      <caption>Key heights (from the bottom of the box)</caption>
+      <tbody>
+        <tr><td>Floor top / pan bottom</td><td class="n">1 3/4</td></tr>
+        <tr><td>Pan rim</td><td class="n">5 1/8</td></tr>
+        <tr><td>Intake slots</td><td class="n">5 1/4–5 3/4 · 6 1/2–7 · 7 3/4–8 1/4</td></tr>
+        <tr><td>Lower front panel</td><td class="n">8 1/4 – 18 1/8</td></tr>
+        <tr><td>Block (glass rests on top)</td><td class="n">17 7/8 – 19 3/8</td></tr>
+        <tr><td>Loading opening (glass out)</td><td class="n">19 3/8 – 34 1/4</td></tr>
+        <tr><td>Bottom of a 16" slab</td><td class="n">8 5/8</td></tr>
+        <tr><td>Dowel centers</td><td class="n">27</td></tr>
+        <tr><td>Fan center</td><td class="n">31 3/4</td></tr>
+        <tr><td>Box top = handle top (flat)</td><td class="n">36</td></tr>
+        <tr><td>Lock bolt</td><td class="n">35 1/2</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<h2 id="build">Build it <small>in this order</small></h2>
+<div class="note">
+  <h3>Before you cut anything</h3>
+  <ul>
+    <li><b>Glass thickness (1/16).</b> A standard blade cuts a 1/8 groove, which would let 1/16 glass rattle and leak air. Use a thin-kerf blade (3/32) if you have one. Either way, stick thin felt tape on the back wall of each groove so the glass slides snug. Glass this thin is fragile for a door you'll handle every batch, so 1/8 acrylic cut to 15 3/4 square is a sturdier swap. It fits the 1/8 groove with no felt.</li>
+    <li><b>Antique lock (3/8 bolt throw, 2 1/2 key).</b> The lock lies flat in a notch on top of the front top rail, keyhole up, bolt facing the handle. The drawings show a 2 × 1 1/2 × 1/2 body in a 2 1/8 × 1/2 notch, so size the notch to your lock. The rail is 1 5/8 deep front to back. The bolt throws 3/8 across a 1/16 gap into a 7/16 mortise in the handle. The key passes through the 1/4 top, and its 2 1/2 length leaves plenty of reach. If the key tip hits the rail below, drill a 1/2 hole in the notch floor.</li>
+    <li><b>Hooks.</b> Everything assumes about 2 1/4 from the top of the dowel to the top of the slab. Hooks up to 3 1/2 still keep a 16" slab above the pan.</li>
+    <li><b>Pine panel.</b> It has to be a full 36 × 36. If it's short, cut the posts and skins to the panel's height and take the same amount off the lower front panel. The window stays the same.</li>
+    <li><b>Headroom.</b> The glass lifts straight up about 16", so leave that much clear space above the box.</li>
+    <li><b>Slots.</b> They're now three clean 1/2 slots between two 3/4 slats, with dark cheesecloth behind. The total is about 23 sq in, more than the fan hole, so the fan always pulls fresh air past the meat.</li>
+  </ul>
+</div>
+
+<h3>1 · Prep</h3>
+<ol class="steps">
+  <li><span>1</span><div><b>Ease the glass edges.</b><p>Wear gloves. Wrap 220 wet/dry paper around a block, wet it, and stroke along every edge at 45° until it's no longer sharp. The glass will slide in wood and be handled every batch.</p></div></li>
+  <li><span>2</span><div><b>Rip the 2×4s.</b><p>Set the rip fence 1 11/16 from the blade and rip each 2×4 down the middle with a push stick. Belt-sand the sawn face to 1 5/8 and knock the factory round off. Check a few spots with the tape. All the joints assume 1 1/2 × 1 5/8.</p></div></li>
+  <li><span>3</span><div><b>Crosscut to length.</b><p>Use the miter gauge and a stop block, and cut each length group in one setup: four at 36, six at 17 1/2 and six at 15 1/4. Write the part name on every piece as it comes off the saw.</p></div></li>
+  <li><span>4</span><div><b>Make the glass handle.</b><p>Use a stick at least 24" long so your hands stay clear, and rip it to 3/4 × 1 1/2 with a push stick. Then:</p><ul><li>Kerf: with the 3/4 face down, set the fence to 5/16 and the blade to 3/8, and run a kerf down the center for the glass.</li><li>Finger groove: lay the handle on its front face with the top edge against the fence. Set the blade 1/4 high and the fence 1/4 from the blade, then make passes until the groove is 1/2 wide.</li><li>Ease the top edges with the sander and crosscut to 15 1/8. That gives 1/16 clearance to each post.</li></ul><p>Cut the bolt mortise later, in step 22.</p></div></li>
+</ol>
+
+<h3>2 · Grooves and notches</h3>
+<ol class="steps">
+  <li><span>5</span><div><b>Glass grooves in the front posts.</b><p>Stand the two front posts side by side and mark FRONT on the faces toward you and INSIDE on the faces toward each other. Set the fence 3/8 from the blade and the blade 5/16 high. Run each post with its FRONT face against the fence and its INSIDE face down.</p><p class="check">Check: for 1/16 glass, stick felt tape on the back wall of each groove, then test that a corner of the glass slides in with light friction and doesn't rattle.</p></div></li>
+  <li><span>6</span><div><b>Groove the block.</b><p>Leave the fence at 3/8 and drop the blade to 1/4. Run the block with its front face on the fence and its top face down.</p></div></li>
+  <li><span>7</span><div><b>Notch the cleats.</b><p>Clamp the two cleats together and mark notch centers at 2 3/4, 6 3/4, 10 3/4 and 14 3/4 from the front end. Set the blade 3/4 high and nibble each notch 7/16 wide with the miter gauge and a stop block.</p><p class="check">Check: a dowel drops into every notch and lifts out freely.</p></div></li>
+</ol>
+
+<h3>3 · Panels</h3>
+<ol class="steps">
+  <li><span>8</span><div><b>Eucalyptus #1:</b><p>Cut the left side skin 20 3/4 × 36 and floor A 15 1/4 × 10 3/8. Rip two vent slats 16 3/4 × 3/4 from the 3 1/8 edge offcut.</p></div></li>
+  <li><span>9</span><div><b>Eucalyptus #2:</b><p>Cut the right side skin 20 3/4 × 36 and the lower front panel 16 3/4 × 9 7/8.</p></div></li>
+  <li><span>10</span><div><b>Pine:</b><p>Cut the back skin 18 3/4 × 36, the top 15 1/4 × 20 (trim it later), the kick strip 16 3/4 × 3 1/2 and floor B 15 1/4 × 10 3/8.</p></div></li>
+  <li><span>11</span><div><b>Fan hole.</b><p>On the back skin, mark the center 4 1/4 down from the top edge and 9 3/8 in from the side. Cut a Ø4 1/2 hole, coming in from both faces with the hole saw so it doesn't tear out. Hold the fan over the hole, mark its 4 screw holes and drill them 5/32.</p></div></li>
+</ol>
+
+<h3>4 · Frame</h3>
+<ol class="steps">
+  <li><span>12</span><div><b>Two side frames.</b><p>Each frame is a front post and a back post joined by a bottom side rail flush with the bottom and a top side rail flush with the top. Keep the rails' outside faces flush with the posts' outside faces so the skin lies flat. Pre-drill 1/8 because ripped pine splits. Glue and drive two #8 × 2 1/2 through the post into each rail end. Build the frames as mirror images, with the glass grooves facing each other.</p><p class="check">Check: the diagonals of each frame match.</p></div></li>
+  <li><span>13</span><div><b>Cleats.</b><p>Set each cleat between the posts with the notches up, its top edge 27 9/16 from the bottom, and its outside face flush with the posts. The 2 3/4 notch goes toward the front. Screw through the posts into the cleat ends.</p></div></li>
+  <li><span>14</span><div><b>Join the frames.</b><p>Add the 15 1/4 parts between the front posts and between the back posts:</p><ul>
+    <li>Front bottom rail: flush with the bottom and the front.</li>
+    <li>Block: bottom edge 17 7/8 up, flush with the front, groove up and lined up with the post grooves.</li>
+    <li>Front top rail: cut the lock notch first, centered on top and sized to your lock (about 2 1/8 × 1/2 deep). Then set the rail with its top edge 1/4 below the post tops and its front face 7/8 behind the post fronts. Use a scrap of the 1/4 skin as the height gauge.</li>
+    <li>Back bottom and top rails: flush with the back, with the top rail 1/4 below the post tops.</li>
+    <li>Floor rib: between the bottom side rails, centered 10 3/8 back from the front, flush with the top of the bottom rails.</li></ul><p class="check">Check: measure both diagonals of the box.</p></div></li>
+  <li><span>15</span><div><b>Test the glass now.</b><p>Lower the glass into the grooves from the top. It should slide all the way down and land in the block groove. Fix any binding now, while you can still reach every face. Sand the groove sides, or re-cut with the fence nudged 1/32.</p></div></li>
+</ol>
+
+<h3>5 · Floor, slots and skins</h3>
+<ol class="steps">
+  <li><span>16</span><div><b>Floor.</b><p>Floor A goes at the front and floor B at the back, with the seam on the rib. Glue and brad them to the bottom rails and the rib.</p></div></li>
+  <li><span>17</span><div><b>Intake slots and lower front.</b><p>These go on the back (inside) faces of the front posts, overlapping each post by 3/4. Work from the floor up, using two 1/2 spacers (scraps ripped 1/2 wide) so every slot comes out exactly 1/2:</p><ul>
+    <li>Kick strip, sitting on the floor (top at 5 1/4)</li>
+    <li>1/2 spacer, then a 3/4 slat</li>
+    <li>1/2 spacer, then a 3/4 slat</li>
+    <li>1/2 spacer, then the lower front panel, running up behind the block</li></ul><p>Sand a small chamfer on the front edges of the slats and kick strip so the three slots read crisply from the front.</p><p>Glue each piece and drive two 1" brads into each post. Brad the top of the lower front panel into the back of the block too.</p></div></li>
+  <li><span>18</span><div><b>Side skins.</b><p>Glue and brad them every 4" into the posts, rails and cleat, flush at the front and bottom.</p></div></li>
+  <li><span>19</span><div><b>Back skin.</b><p>Put the fan hole at the top. The back skin covers the back posts and the back edges of the side skins. Glue and brad it.</p></div></li>
+  <li><span>20</span><div><b>Lock and top.</b><p>Screw the lock into the rail notch, keyhole up and bolt facing the handle. Mark the keyhole position on the top panel and drill or file it through, then fit the flush escutcheon. Stick felt on the front edge of the top panel. Drop the top between the side top rails with its front edge flush with the front of the top rail, then trim the back edge, glue and brad it down.</p></div></li>
+</ol>
+
+<h3>6 · Handle and lock</h3>
+<ol class="steps">
+  <li><span>21</span><div><b>Glue the handle on.</b><p>Fill the handle's kerf with clear silicone and press it onto the top edge of the glass, centered, with the finger groove facing out. Tape it upright and let it cure for 24 hours.</p><p class="check">Check: with the glass seated on the block, the top of the handle is flush with the top of the box.</p></div></li>
+  <li><span>22</span><div><b>Bolt mortise.</b><p>Seat the glass and turn the key so the bolt leaves a mark on the back of the handle (a dab of chalk on the bolt helps). Lift the glass out, then drill and chisel a mortise 1/16 bigger than the bolt all round and 7/16 deep.</p><p class="check">Check: when locked, the glass can't be lifted. When unlocked, it lifts out freely.</p></div></li>
+</ol>
+
+<h3>7 · Air, finish, test</h3>
+<ol class="steps">
+  <li><span>23</span><div><b>Cheesecloth.</b><p>Staple one piece across the inside of the slats, covering all three slots. Staple a second piece over the fan hole on the inside.</p></div></li>
+  <li><span>24</span><div><b>Fan.</b><p>Bolt it to the outside of the back with the machine screws, nuts and washers. Wood screws won't hold in a 1/4 skin. Point the airflow arrow away from the box and run the cord down the back.</p></div></li>
+  <li><span>25</span><div><b>Finish.</b><p>Sand everything smooth. Leave the inside bare or wipe it with mineral oil. If you finish the outside, let it cure and air out for a few days before you put any meat in. Wipe the dowels with mineral oil.</p></div></li>
+  <li><span>26</span><div><b>Test run.</b><p>Lock the glass, plug in the fan, and hold a tissue at the slots. It should be pulled toward the box. Then try to lift the glass. It shouldn't move.</p></div></li>
+</ol>
+
+<h2 id="use">Using it</h2>
+<ol class="steps">
+  <li><span>1</span><div><b>Pan first.</b><p>Put the drip pan in through the opening, long side front to back, before any meat goes in. Take it out the same way once the meat is down.</p></div></li>
+  <li><span>2</span><div><b>Mark the hook spots.</b><p>On each dowel, pencil a center mark, then marks 1 3/4 and 5 1/4 out from center on each side. Hooks go on the four outer marks.</p></div></li>
+  <li><span>3</span><div><b>Load from the back.</b><p>The opening is 15 1/4 wide × 14 7/8 tall, and it lines up with the dowels. Tilt each dowel through the opening and set all four in their notches. Pierce each slab about 1" from its top end, then hang the slabs on the back dowel first and work forward, wide face toward the window. Put the heaviest slabs on the outer spots, near the cleats, where the dowel sags least. Keep about 3 lb per dowel and no more than 6.</p></div></li>
+  <li><span>4</span><div><b>Close and lock.</b><p>Slide the glass down until it seats on the block and the handle is flush with the top, then turn the key.</p></div></li>
+  <li><span>5</span><div><b>Run the fan nonstop.</b><p>Most dripping happens in the first day or two, so check the pan through the window. Drying time depends on slab thickness and how dry the room is. Look in through the window daily rather than opening the box.</p></div></li>
+  <li><span>6</span><div><b>Done and clean.</b><p>Throw out anything with fuzzy mold. Wash the hooks, dowels and pan in hot soapy water. Replace the cheesecloth each batch, and wipe the inside with white vinegar and let it dry with the fan running.</p></div></li>
+</ol>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="cut" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#e9f2ff" stroke-opacity=".8" stroke-width="1"/></pattern>
+    <pattern id="cloth" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 2H4M2 0V4" stroke="#9ec2ec" stroke-opacity=".7" stroke-width=".6"/></pattern>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7fe3ff"/></marker>
+  </defs>
+</svg>
+
+<script>
+(function(){
+const BG=[17,56,102];
+const MATS={
+  rip:{n:'2×4 rip',c:[233,242,255,.13]},
+  euc:{n:'1/4" eucalyptus',c:[255,160,110,.22]},
+  pine:{n:'1/4" pine',c:[255,236,160,.20]},
+  glass:{n:'Glass',c:[140,230,255,.18],clear:1},
+  cloth:{n:'Cheesecloth (slots)',c:[6,18,38,.88],pat:'cloth'},
+  dowel:{n:'3/8" hardwood dowel',c:[235,190,120,.75]},
+  steel:{n:'Stainless steel',c:[210,220,232,.9]},
+  brass:{n:'Antique lock',c:[220,175,90,.85]},
+  meat:{n:'Meat slab',c:[190,60,60,.55]},
+  fan:{n:'PC fan',c:[10,20,40,.6]},
+  pan:{n:'Drip pan',c:[200,210,225,.10],clear:1,dash:1},
+};
+function solid(c){const a=c[3];return 'rgb('+[0,1,2].map(i=>Math.round(c[i]*a+BG[i]*(1-a))).join(',')+')';}
+function rgba(c){return 'rgba('+c.join(',')+')';}
+function shade(c,k){const a=c[3];return 'rgb('+[0,1,2].map(i=>Math.min(255,Math.round((c[i]*a+BG[i]*(1-a))*k))).join(',')+')';}
+function frac(n){const neg=n<0;n=Math.abs(n);let w=Math.floor(n+1e-9),r=Math.round((n-w)*16);if(r===16){w++;r=0}let s;if(!r)s=w+'"';else{let d=16;while(r%2===0){r/=2;d/=2}s=(w?w+' ':'')+r+'/'+d+'"';}return (neg?'-':'')+s;}
+
+/* ---------- model: x = left→right, y = front→back, z = up (inches) ---------- */
+const W=18.75,CX=9.375,DF=22.125,P=[];
+function add(id,name,mat,x,y,z,o){P.push(Object.assign({id,name,mat,b:[x[0],x[1],y[0],y[1],z[0],z[1]],ex:[0,0,0]},o||{}));}
+const XL=[.25,1.75],XR=[17,18.5],YF=[0,1.625],YB=[19.125,20.75];
+const fp={size:'1 1/2 × 1 5/8 × 36, glass groove'};
+add('fpost','Front post (glass groove)','rip',[.25,1.4375],YF,[0,36],fp);
+add('fpost','Front post (glass groove)','rip',[1.4375,1.75],[0,.375],[0,36],fp);
+add('fpost','Front post (glass groove)','rip',[1.4375,1.75],[.5,1.625],[0,36],fp);
+add('fpost','Front post (glass groove)','rip',[17.3125,18.5],YF,[0,36],fp);
+add('fpost','Front post (glass groove)','rip',[17,17.3125],[0,.375],[0,36],fp);
+add('fpost','Front post (glass groove)','rip',[17,17.3125],[.5,1.625],[0,36],fp);
+add('bpost','Back post','rip',XL,YB,[0,36]);add('bpost','Back post','rip',XR,YB,[0,36]);
+[XL,XR].forEach(X=>{
+  add('srail','Side rail','rip',X,[1.625,19.125],[0,1.625]);
+  add('srail','Side rail','rip',X,[1.625,19.125],[34.375,36]);
+  add('cleat','Dowel cleat (4 notches)','rip',X,[1.625,19.125],[25.9375,27.5625],{hid:1,inner:1});
+});
+const IN=[1.75,17];
+add('rail','Front bottom rail','rip',IN,YF,[0,1.5]);
+const bk={size:'1 1/2 × 1 5/8 × 15 1/4, grooved top'};
+add('block','Block (glass lands in its groove)','rip',IN,[0,.375],[17.875,19.375],bk);
+add('block','Block (glass lands in its groove)','rip',IN,[.5,1.625],[17.875,19.375],bk);
+add('block','Block (glass lands in its groove)','rip',IN,[.375,.5],[17.875,19.125],bk);
+const tr={size:'1 1/2 × 1 5/8 × 15 1/4, lock notch on top'};
+add('ftrail','Front top rail (holds the lock)','rip',[1.75,8.3125],[.875,2.5],[34.25,35.75],tr);
+add('ftrail','Front top rail (holds the lock)','rip',[10.4375,17],[.875,2.5],[34.25,35.75],tr);
+add('ftrail','Front top rail (holds the lock)','rip',[8.3125,10.4375],[.875,2.5],[34.25,35.25],tr);
+add('lock','Antique lock (in the top rail notch)','brass',[8.375,10.375],[.875,2.375],[35.25,35.75]);
+add('esc','Keyhole escutcheon (flush)','brass',[9.125,9.625],[1.375,1.875],[36,36.04]);
+add('rail','Back bottom rail','rip',IN,YB,[0,1.5]);
+add('rail','Back top rail','rip',IN,YB,[34.25,35.75]);
+add('rib','Floor rib','rip',IN,[9.625,11.125],[0,1.5]);
+add('floor','Floor A (front)','euc',IN,[0,10.375],[1.5,1.75]);
+add('floor','Floor B (back)','pine',IN,[10.375,20.75],[1.5,1.75]);
+const VS=[[1.75,5.25,'Kick strip','pine'],[5.75,6.5,'Vent slat 3/4','euc'],[7.0,7.75,'Vent slat 3/4','euc']];
+VS.forEach(([a,b,n,m])=>add('vstrip',n+' (slots between)',m,[1,17.75],[1.625,1.875],[a,b]));
+add('lfront','Lower front panel','euc',[1,17.75],[1.625,1.875],[8.25,18.125]);
+add('cloth','Cheesecloth behind the 3 slots','cloth',IN,[1.875,1.9],[5.0,8.5]);
+add('glass','Glass window / door','glass',[1.5,17.25],[.375,.5],[19.125,34.875],{hid:1,skin:1,size:'15 3/4 × 15 3/4',ex:[0,0,18]});
+const hd={size:'3/4 × 1 1/2 × 15 1/8, finger groove',skin:1,ex:[0,0,18]},HX=[1.8125,16.9375];
+add('handle','Glass lift handle (flush with the top)','rip',HX,[.3125,.375],[34.5,36],hd);
+add('handle','Glass lift handle (flush with the top)','rip',HX,[.0625,.3125],[34.5,35.25],hd);
+add('handle','Glass lift handle (flush with the top)','rip',HX,[.0625,.3125],[35.75,36],hd);
+add('handle','Glass lift handle (flush with the top)','rip',HX,[.5,.8125],[34.5,36],hd);
+add('handle','Glass lift handle (flush with the top)','rip',HX,[.375,.5],[34.875,36],hd);
+add('top','Top panel','pine',IN,[.875,20.75],[35.75,36],{skin:1});
+add('skinB','Back skin (fan hole)','pine',[0,W],[20.75,21],[0,36],{skin:1,ex:[0,8,0],holes:[{ax:'y',c:[CX,21,31.75],r:2.25,st:'cloth'}]});
+add('skinS','Left side skin','euc',[0,.25],[0,20.75],[0,36],{skin:1,ex:[-8,0,0]});
+add('skinS','Right side skin','euc',[18.5,W],[0,20.75],[0,36],{skin:1,ex:[8,0,0]});
+add('fan','12 V PC fan (exhaust)','fan',[7,11.75],[21,22.125],[29.375,34.125],{ex:[0,14,0],holes:[{ax:'y',c:[CX,22.125,31.75],r:2.2,st:'fan'}]});
+add('pan','Drip pan 17 × 12.6 × 3.35','pan',[3.075,15.675],[2,19],[1.75,5.1],{hid:1});
+const DOW=[4.375,8.375,12.375,16.375],OFF=[-5.25,-1.75,1.75,5.25];
+DOW.forEach(y=>{
+  add('dowel','3/8" dowel, 17 7/8 long','dowel',IN,[y-.1875,y+.1875],[26.8125,27.1875],{rod:1,hid:1,size:'3/8 × 17 7/8'});
+  OFF.forEach(o=>{const cx=CX+o;
+    add('hook','Stainless S-hook','steel',[cx-.06,cx+.06],[y-.06,y+.06],[24.6,26.8125],{meat:1});
+    add('meat','Fresh slab, 16" max','meat',[cx-1.375,cx+1.375],[y-.5,y+.5],[8.625,24.6],{meat:1,size:'16 × 2 3/4 × 1'});});
+});
+
+/* ---------- svg helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function sizeOf(p){if(p.size)return p.size;const b=p.b;return [b[1]-b[0],b[3]-b[2],b[5]-b[4]].sort((a,c)=>c-a).map(frac).join(' × ');}
+function attrs(p,m){return {'data-p':p.id,'data-n':p.name,'data-m':m.n,'data-s':sizeOf(p)};}
+function meatOn(){return document.getElementById('tMeat').checked;}
+
+/* ---------- orthographic views & sections ---------- */
+const VIEWS={
+  front:{p:(x,y,z)=>[x,z],ax:'y',vs:-1,key:b=>-(b[2]+b[3])},
+  back:{p:(x,y,z)=>[W-x,z],ax:'y',vs:1,key:b=>b[2]+b[3]},
+  left:{p:(x,y,z)=>[DF-y,z],ax:'x',key:b=>-(b[0]+b[1]),hidden:1},
+  right:{p:(x,y,z)=>[y,z],ax:'x',key:b=>b[0]+b[1],hidden:1},
+  top:{p:(x,y,z)=>[x,y],ax:'z',vs:1,key:b=>b[4]+b[5]},
+  sec:{p:(x,y,z)=>[y,z],ax:'x',key:b=>b[0]+b[1],cut:CX,ci:0},
+  secF:{p:(x,y,z)=>[x,z],ax:'y',key:b=>-(b[2]+b[3]),ci:2,hi:1},
+  plan:{p:(x,y,z)=>[x,y],ax:'z',key:b=>b[4]+b[5],ci:4},
+};
+function ortho(host,vname,opt){
+  const V=VIEWS[vname],s=opt.s||12,[u0,u1,v0,v1]=opt.bounds;
+  const svg=el('svg',{viewBox:`0 0 ${(u1-u0)*s} ${(v1-v0)*s}`,role:'img','aria-label':opt.aria});
+  const X=u=>(u-u0)*s,Y=v=>(v1-v)*s,g=el('g',{},svg);
+  const cut=opt.cut!=null?opt.cut:V.cut,ci=V.ci;
+  let list=P.filter(p=>!(opt.skip&&opt.skip(p))&&(meatOn()||!p.meat));
+  if(cut!=null)list=list.filter(p=>V.hi?p.b[ci+1]>cut:p.b[ci]<cut);
+  const isCut=p=>cut!=null&&p.b[ci]<cut&&p.b[ci+1]>cut;
+  list.sort((a,b)=>(isCut(a)-isCut(b))||(V.key(a.b)-V.key(b.b)));
+  const rectOf=p=>{const b=p.b,c=[];for(const x of[b[0],b[1]])for(const y of[b[2],b[3]])for(const z of[b[4],b[5]])c.push(V.p(x,y,z));
+    const us=c.map(q=>q[0]),vs=c.map(q=>q[1]);return [Math.min(...us),Math.max(...us),Math.min(...vs),Math.max(...vs)];};
+  const mid=p=>{const b=p.b;return V.p((b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2);};
+  for(const p of list){
+    const m=MATS[p.mat],cu=isCut(p);
+    const a=Object.assign(attrs(p,m),{fill:m.clear?rgba(m.c):solid(m.c),stroke:p.meat?'#e58c8c':'#e9f2ff','stroke-width':p.meat?.6:1});
+    if(m.dash)a['stroke-dasharray']='4 3';
+    if(p.rod&&V.ax==='x'){const c=mid(p);el('circle',Object.assign(a,{cx:X(c[0]),cy:Y(c[1]),r:.1875*s+.5}),g);
+      if(cu)el('circle',{cx:X(c[0]),cy:Y(c[1]),r:.1875*s+.5,fill:'url(#cut)',stroke:'none','pointer-events':'none'},g);continue;}
+    const r=rectOf(p),R={x:X(r[0]),y:Y(r[3]),width:Math.max((r[1]-r[0])*s,.8),height:Math.max((r[3]-r[2])*s,.8)};
+    el('rect',Object.assign(a,R),g);
+    const ov=Object.assign({},R,{stroke:'none','pointer-events':'none'});
+    if(cu&&!m.clear)el('rect',Object.assign({},ov,{fill:p.meat?'none':'url(#cut)'}),g);
+    else if(m.pat)el('rect',Object.assign({},ov,{fill:'url(#'+m.pat+')'}),g);
+    (p.holes||[]).forEach(h=>{
+      if(cu&&ci===0&&h.ax==='y'){const d=cut-h.c[0];if(Math.abs(d)>=h.r)return;const hh=Math.sqrt(h.r*h.r-d*d);
+        const q={x:R.x-1,y:Y(h.c[2]+hh),width:R.width+2,height:2*hh*s,stroke:'none','pointer-events':'none'};
+        el('rect',Object.assign({},q,{fill:'#113866'}),g);el('rect',Object.assign({},q,{fill:'url(#cloth)'}),g);return;}
+      if(cu||h.ax!==V.ax)return;const ai={x:0,y:2,z:4}[h.ax],face=Math.abs(h.c[ai/2]-p.b[ai+1])<.01?1:-1;if(V.vs&&face!==V.vs)return;const c=V.p(...h.c);holeMark(g,X(c[0]),Y(c[1]),h.r*s,h.st);});
+  }
+  if(V.hidden){for(const p of list){if(!p.hid||p.meat)continue;
+    if(p.rod){const c=mid(p);el('circle',{cx:X(c[0]),cy:Y(c[1]),r:.1875*s+.5,fill:'none',stroke:'#9ec2ec','stroke-dasharray':'3 2','stroke-width':.9,'pointer-events':'none'},g);continue;}
+    const r=rectOf(p);el('rect',{x:X(r[0]),y:Y(r[3]),width:(r[1]-r[0])*s,height:(r[3]-r[2])*s,fill:'none',stroke:'#9ec2ec','stroke-dasharray':'4 3','stroke-width':.9,'pointer-events':'none'},g);}}
+  const o=el('g',{},svg);
+  (opt.extra||[]).forEach(f=>f(o,X,Y,s));
+  (opt.dims||[]).forEach(d=>dim(o,X,Y,d));
+  (opt.notes||[]).forEach(n=>callout(o,X,Y,n));
+  (opt.tags||[]).forEach(t=>{const e=el('text',{x:X(t[0]),y:Y(t[1]),class:'tiny','text-anchor':t[3]||'middle'},o);e.textContent=t[2];});
+  host.replaceChildren(svg);
+}
+function holeMark(g,cx,cy,r,st){
+  if(st==='fan'){el('circle',{cx,cy,r,fill:'none',stroke:'#9ec2ec','pointer-events':'none'},g);el('circle',{cx,cy,r:r*.3,fill:'#1d2c44',stroke:'#9ec2ec','pointer-events':'none'},g);return;}
+  el('circle',{cx,cy,r,fill:'#0b2a50',stroke:'#e9f2ff','pointer-events':'none'},g);el('circle',{cx,cy,r,fill:'url(#cloth)',stroke:'none','pointer-events':'none'},g);
+}
+function tick(o,x,y){el('line',{x1:x-4,y1:y+4,x2:x+4,y2:y-4,stroke:'#ffd36e','stroke-width':1.4},o);}
+function dim(o,X,Y,d){
+  const st={stroke:'#ffd36e','stroke-width':.8},ex=Object.assign({},st,{'stroke-opacity':.5});
+  if(d.h){const [a,b]=d.h,yv=Y(d.at),y0=Y(d.v),k=d.at<d.v?6:-6;
+    el('line',Object.assign({x1:X(a),y1:y0,x2:X(a),y2:yv+k},ex),o);el('line',Object.assign({x1:X(b),y1:y0,x2:X(b),y2:yv+k},ex),o);
+    el('line',Object.assign({x1:X(a),y1:yv,x2:X(b),y2:yv},st),o);tick(o,X(a),yv);tick(o,X(b),yv);
+    const t=el('text',{x:(X(a)+X(b))/2,y:yv-4,class:'dimt','text-anchor':'middle'},o);t.textContent=d.label||frac(b-a);
+  }else{const [a,b]=d.v,xv=X(d.at),x0=X(d.u),k=d.at<d.u?-6:6;
+    el('line',Object.assign({x1:x0,y1:Y(a),x2:xv+k,y2:Y(a)},ex),o);el('line',Object.assign({x1:x0,y1:Y(b),x2:xv+k,y2:Y(b)},ex),o);
+    el('line',Object.assign({x1:xv,y1:Y(a),x2:xv,y2:Y(b)},st),o);tick(o,xv,Y(a));tick(o,xv,Y(b));
+    const cy=(Y(a)+Y(b))/2,t=el('text',{x:xv-4,y:cy,class:'dimt','text-anchor':'middle',transform:`rotate(-90 ${xv-4} ${cy})`},o);t.textContent=d.label||frac(b-a);}
+}
+function callout(o,X,Y,n){
+  const [pu,pv]=n.p,[tu,tv]=n.t;
+  el('circle',{cx:X(pu),cy:Y(pv),r:2.4,fill:'#e9f2ff'},o);
+  el('polyline',{points:`${X(pu)},${Y(pv)} ${X(tu)-4},${Y(tv)} ${X(tu)},${Y(tv)}`,fill:'none',stroke:'#e9f2ff','stroke-width':.7,'stroke-opacity':.8},o);
+  n.text.split('\n').forEach((s,i)=>{const t=el('text',{x:X(tu)+4,y:Y(tv)+4+i*15,class:'lbl'},o);t.textContent=s;});
+}
+
+/* ---------- isometric (rot: 0 front-right, 1 back-right, 2 back-left, 3 front-left) ---------- */
+function rot(k,x,y){return k===0?[x,y]:k===1?[y,-x]:k===2?[-x,-y]:[-y,x];}
+function iso(host,o){
+  let list=P.filter(p=>(meatOn()||!p.meat)&&(o.skins||!p.skin)&&!(o.skins&&p.inner)).map(p=>{const b=p.b,e=o.exp?p.ex:[0,0,0];
+    const a=rot(o.rot,b[0]+e[0],b[2]+e[1]),c=rot(o.rot,b[1]+e[0],b[3]+e[1]);
+    const B=[Math.min(a[0],c[0]),Math.max(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[1],c[1]),b[4]+e[2],b[5]+e[2]];
+    const H=(p.holes||[]).map(h=>{const q=rot(o.rot,h.c[0]+e[0],h.c[1]+e[1]);let ax=h.ax;if(o.rot%2&&ax!=='z')ax=ax==='x'?'y':'x';return {C:[q[0],q[1],h.c[2]+e[2]],ax,r:h.r,st:h.st};});
+    return Object.assign({},p,{B,H});});
+  const c=1/Math.SQRT2,s=1/Math.sqrt(6),pr=(x,y,z)=>[(x+y)*c,(-x+y+2*z)*s];
+  list.forEach(p=>{const b=p.B,pts=[];for(const x of[b[0],b[1]])for(const y of[b[2],b[3]])for(const z of[b[4],b[5]])pts.push(pr(x,y,z));
+    p.bb=[Math.min(...pts.map(q=>q[0])),Math.max(...pts.map(q=>q[0])),Math.min(...pts.map(q=>q[1])),Math.max(...pts.map(q=>q[1]))];});
+  const e=1e-6,rel=(A,B)=>{const a=A.B,b=B.B;
+    if(a[1]<=b[0]+e)return -1;if(b[1]<=a[0]+e)return 1;if(a[3]<=b[2]+e)return 1;if(b[3]<=a[2]+e)return -1;
+    if(a[5]<=b[4]+e)return -1;if(b[5]<=a[4]+e)return 1;return 0;};
+  const n=list.length,adj=list.map(()=>[]),indeg=new Array(n).fill(0);
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=list[i],B=list[j];
+    if(A.bb[1]<=B.bb[0]||B.bb[1]<=A.bb[0]||A.bb[3]<=B.bb[2]||B.bb[3]<=A.bb[2])continue;
+    const r=rel(A,B);if(r<0){adj[i].push(j);indeg[j]++;}else if(r>0){adj[j].push(i);indeg[i]++;}}
+  const k=p=>{const b=p.B;return (b[0]+b[1])-(b[2]+b[3])+(b[4]+b[5]);};
+  const order=[],done=new Array(n).fill(false);let ready=list.map((_,i)=>i).filter(i=>!indeg[i]);
+  while(order.length<n){
+    if(!ready.length){let best=-1;for(let i=0;i<n;i++)if(!done[i]&&(best<0||k(list[i])<k(list[best])))best=i;ready=[best];}
+    ready.sort((a,b)=>k(list[a])-k(list[b]));const i=ready.shift();if(done[i])continue;done[i]=true;order.push(i);
+    adj[i].forEach(j=>{if(!done[j]&&--indeg[j]===0)ready.push(j);});}
+  let U0=1e9,U1=-1e9,V0=1e9,V1=-1e9;list.forEach(p=>{U0=Math.min(U0,p.bb[0]);U1=Math.max(U1,p.bb[1]);V0=Math.min(V0,p.bb[2]);V1=Math.max(V1,p.bb[3]);});
+  const SC=11,pad=2;U0-=pad;U1+=pad;V0-=pad;V1+=pad;
+  const svg=el('svg',{viewBox:`0 0 ${(U1-U0)*SC} ${(V1-V0)*SC}`,role:'img','aria-label':o.aria});
+  const X=u=>(u-U0)*SC,Y=v=>(V1-v)*SC,pt=(x,y,z)=>{const q=pr(x,y,z);return X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1);};
+  for(const i of order){const p=list[i],b=p.B,m=MATS[p.mat];
+    const faces=[[[b[0],b[2],b[4]],[b[1],b[2],b[4]],[b[1],b[2],b[5]],[b[0],b[2],b[5]],1],
+                 [[b[1],b[2],b[4]],[b[1],b[3],b[4]],[b[1],b[3],b[5]],[b[1],b[2],b[5]],.78],
+                 [[b[0],b[2],b[5]],[b[1],b[2],b[5]],[b[1],b[3],b[5]],[b[0],b[3],b[5]],1.18]];
+    const g=el('g',Object.assign(attrs(p,m),{stroke:p.meat?'#e58c8c':'#e9f2ff','stroke-width':.7,'stroke-linejoin':'round'}),svg);
+    if(m.dash)g.setAttribute('stroke-dasharray','4 3');
+    faces.forEach(f=>{const fill=m.clear?rgba(m.c.slice(0,3).concat([m.c[3]*f[4]])):shade(m.c,f[4]);
+      el('polygon',{points:f.slice(0,4).map(q=>pt(...q)).join(' '),fill},g);
+      if(m.pat)el('polygon',{points:f.slice(0,4).map(q=>pt(...q)).join(' '),fill:'url(#'+m.pat+')',stroke:'none'},g);});
+    p.H.forEach(h=>{let f=null;
+      if(h.ax==='y'&&Math.abs(h.C[1]-b[2])<.01)f=(cc,ss)=>pt(h.C[0]+cc,b[2],h.C[2]+ss);
+      else if(h.ax==='x'&&Math.abs(h.C[0]-b[1])<.01)f=(cc,ss)=>pt(b[1],h.C[1]+cc,h.C[2]+ss);
+      else if(h.ax==='z'&&Math.abs(h.C[2]-b[5])<.01)f=(cc,ss)=>pt(h.C[0]+cc,h.C[1]+ss,b[5]);
+      if(!f)return;const ring=r=>{const a=[];for(let t=0;t<36;t++){const q=t/36*Math.PI*2;a.push(f(Math.cos(q)*r,Math.sin(q)*r));}return a.join(' ');};
+      if(h.st==='fan'){el('polygon',{points:ring(h.r),fill:'none',stroke:'#9ec2ec'},g);el('polygon',{points:ring(h.r*.3),fill:'#1d2c44',stroke:'#9ec2ec'},g);}
+      else{el('polygon',{points:ring(h.r),fill:'#0b2a50'},g);el('polygon',{points:ring(h.r),fill:'url(#cloth)',stroke:'none'},g);}});
+  }
+  host.replaceChildren(svg);
+}
+
+/* ---------- overlays ---------- */
+const airflow=(o,X,Y)=>{
+  [5.4375,6.3125,7.1875].forEach((z,i)=>{
+    const ex=31.75+(i-1)*.9;
+    el('path',{d:`M${X(-1.6)} ${Y(z)} L${X(2.3)} ${Y(z)} C ${X(5+i*2.2)} ${Y(z)}, ${X(4+i*4)} ${Y(z+6)}, ${X(6+i*4)} ${Y(16+i*2)} S ${X(17.5)} ${Y(ex)}, ${X(24)} ${Y(ex)}`,fill:'none',stroke:'#7fe3ff','stroke-width':1.6,'stroke-dasharray':'7 5','marker-end':'url(#arw)'},o);});
+};
+const boltS=(o,X,Y)=>{
+  el('rect',{x:X(.375),y:Y(35.6875),width:X(.8125)-X(.375),height:Y(35.3125)-Y(35.6875),fill:'#0b2a50',stroke:'#ffd36e','stroke-dasharray':'3 2'},o);
+  el('rect',{x:X(.4375),y:Y(35.625),width:X(.875)-X(.4375),height:Y(35.375)-Y(35.625),fill:solid(MATS.brass.c),stroke:'#e9f2ff'},o);
+  el('line',{x1:X(1.625),y1:Y(36.6),x2:X(1.625),y2:Y(35.3),stroke:'#ffd36e','stroke-dasharray':'5 3'},o);
+};
+const boltF=(o,X,Y)=>{
+  el('line',{x1:X(CX),y1:Y(36.6),x2:X(CX),y2:Y(35.3),stroke:'#ffd36e','stroke-dasharray':'5 3'},o);
+  el('rect',{x:X(9.125),y:Y(35.625),width:X(9.625)-X(9.125),height:Y(35.375)-Y(35.625),fill:'none',stroke:'#e9f2ff','stroke-dasharray':'3 2'},o);
+};
+const skipSide=p=>['skinS','fpost','bpost','srail','cleat'].includes(p.id);
+
+/* ---------- render ---------- */
+function renderAll(){
+  iso(document.getElementById('i-fr'),{rot:0,skins:1,aria:'3D view from the front right'});
+  iso(document.getElementById('i-bl'),{rot:2,skins:1,aria:'3D view from the back left showing the fan'});
+  iso(document.getElementById('i-cut'),{rot:3,skins:0,aria:'3D view from the front left with skins removed'});
+  iso(document.getElementById('i-exp'),{rot:0,skins:1,exp:1,aria:'Exploded 3D view'});
+
+  ortho(document.getElementById('v-front'),'front',{bounds:[-9,47,-6,41],aria:'Front elevation, glass in',
+    dims:[{h:[0,W],v:0,at:-3.2},{v:[0,36],u:0,at:-3.4},
+      {h:[1.75,17],v:36,at:39.2,label:'15 1/4" window'},{v:[0,19.375],u:W,at:21.4,label:'19 3/8 block top'},{v:[5.25,8.25],u:W,at:24.2,label:'3 slots'}],
+    notes:[{p:[CX,36],t:[27,39],text:'Keyhole on top: the lock sits\ninside the front top rail'},{p:[5,35.5],t:[27,36.2],text:'Glass handle, flush with the top,\nfinger groove on its front'},
+      {p:[11,27],t:[27,31.5],text:'Glass 15 3/4 sq = the door.\nLifts straight up and out'},{p:[13,18.6],t:[27,23.5],text:'Block: glass lands in\nits top groove'},
+      {p:[17.8,14],t:[27,18.5],text:'Front post, 1/8 glass groove\n3/8 from the front'},{p:[10,12],t:[27,13.5],text:'Lower front panel'},
+      {p:[13,6.75],t:[27,9],text:'3 intake slots, 1/2 tall,\ncheesecloth behind'},
+      {p:[13,3.5],t:[27,4.6],text:'Kick strip'},{p:[13,.75],t:[27,.6],text:'Bottom rail'}]});
+
+  ortho(document.getElementById('v-open'),'front',{bounds:[-9,47,-6,41.5],aria:'Front elevation, glass out',skip:p=>['glass','handle'].includes(p.id),
+    dims:[{h:[1.75,17],v:34.25,at:40,label:'15 1/4" opening'},{v:[19.375,34.25],u:W,at:21.4,label:'14 7/8 opening'},
+      {v:[0,27],u:0,at:-3.4,label:'27 to dowels'},{v:[8.625,24.6],u:2.75,at:-6.8,label:'16" slab'},
+      {h:[CX-5.25,CX-1.75],v:24.6,at:31.6,label:'3 1/2'},{h:[CX-1.75,CX+1.75],v:24.6,at:31.6,label:'3 1/2'},{h:[CX+1.75,CX+5.25],v:24.6,at:31.6,label:'3 1/2'}],
+    notes:[{p:[16.5,27],t:[27,34],text:'Front dowel; 3 more\nbehind it, 4" apart'},{p:[CX+5.25,25.7],t:[27,28.5],text:'Stainless S-hook'},
+      {p:[CX+5.25,16],t:[27,20],text:'16" slab, wide face\ntoward the window'},{p:[13,18.6],t:[27,15.5],text:'Block'},{p:[5,12],t:[27,11.5],text:'Lower front panel'},
+      {p:[10,6.75],t:[27,7.6],text:'3 slots with cheesecloth'},{p:[14,1.62],t:[27,2],text:'Floor'}]});
+
+  ortho(document.getElementById('v-back'),'back',{bounds:[-9,47,-6,41.5],aria:'Back elevation with fan',
+    dims:[{h:[0,W],v:0,at:-3.2},{v:[0,36],u:0,at:-3.4},{v:[0,31.75],u:W,at:21.4,label:'31 3/4 to fan center'},{h:[0,CX],v:31.75,at:40,label:'9 3/8 (centered)'}],
+    notes:[{p:[CX,33.6],t:[27,36.5],text:'Fan 4 3/4 sq, blowing out'},{p:[CX+1.4,31.75],t:[27,32],text:'Ø4 1/2 hole behind it,\ncheesecloth inside'},
+      {p:[4,15],t:[27,16],text:'Back skin: 1/4 pine'}]});
+
+  ortho(document.getElementById('v-top'),'top',{bounds:[-7,47,-7,25.5],aria:'Top plan',
+    dims:[{h:[0,W],v:-.375,at:-4.6},{v:[0,21],u:W,at:21.6,label:'21"'},{v:[0,DF],u:W,at:24.6,label:'22 1/8 with fan'}],
+    notes:[{p:[CX,1.625],t:[28,4],text:'Keyhole & flush escutcheon'},{p:[5,.44],t:[28,0],text:'Glass handle, flush'},
+      {p:[8,14],t:[28,14],text:'Top panel: 1/4 pine, flat'},{p:[CX,21.6],t:[28,21.8],text:'Fan'}],
+    tags:[[CX,-6.4,'FRONT']]});
+
+  ortho(document.getElementById('v-left'),'left',{bounds:[-4,48,-10,41.5],aria:'Left side elevation',
+    dims:[{h:[1.125,DF],v:0,at:-3.8,label:'21"'},{h:[0,DF],v:0,at:-7,label:'22 1/8 with fan'},{v:[0,36],u:DF,at:24.8},
+      {h:[DF-4.375,DF],v:27,at:40,label:'4 3/8'},{h:[DF-8.375,DF-4.375],v:27,at:40,label:'4'},{h:[DF-12.375,DF-8.375],v:27,at:40,label:'4'},{h:[DF-16.375,DF-12.375],v:27,at:40,label:'4'}],
+    notes:[{p:[12,15],t:[28,15],text:'Side skin: 1/4 eucalyptus'},{p:[DF-12.375,27],t:[28,29.5],text:'Dowels & cleat\n(hidden, dashed)'},
+      {p:[DF-.44,30],t:[28,23],text:'Glass in its groove\n(hidden)'},{p:[DF-.44,35.6],t:[28,38.5],text:'Flat top, handle flush'},
+      {p:[.5,31.75],t:[28,34],text:'Fan'},{p:[10,3.4],t:[28,4],text:'Pan (hidden)'}],
+    tags:[[DF,-9.6,'FRONT →','end'],[0,-9.6,'← BACK','start']]});
+
+  ortho(document.getElementById('v-right'),'right',{bounds:[-10,48,-7,41.5],aria:'Right side elevation',
+    dims:[{h:[0,21],v:0,at:-3.8,label:'21"'},{v:[0,36],u:0,at:-3.4},{v:[0,27.5625],u:0,at:-6.6,label:'27 9/16 cleat top'},{v:[0,31.75],u:DF,at:24.6,label:'31 3/4 fan center'}],
+    notes:[{p:[10,15],t:[28,15],text:'Side skin: 1/4 eucalyptus'},{p:[10,26.75],t:[28,27.5],text:'Cleat, 4 notches (hidden)'},
+      {p:[21.6,31.75],t:[28,33.5],text:'Fan'}],
+    tags:[[0,-6.4,'← FRONT','start'],[21,-6.4,'BACK →','end']]});
+
+  ortho(document.getElementById('v-sec'),'sec',{bounds:[-9.5,53,-6,41.5],aria:'Section through the middle showing airflow',extra:[airflow],
+    dims:[{v:[0,5.25],u:0,at:-3.4},{v:[0,19.375],u:0,at:-6.6,label:'19 3/8 block top'},
+      {v:[0,27],u:DF,at:24.8,label:'27 to dowels'},{v:[0,31.75],u:DF,at:27.8,label:'31 3/4 to fan'},{v:[0,8.625],u:DF,at:30.8,label:'8 5/8 slab bottom'},
+      {h:[0,4.375],v:27,at:40.2},{h:[4.375,8.375],v:27,at:40.2},{h:[8.375,12.375],v:27,at:40.2},{h:[12.375,16.375],v:27,at:40.2}],
+    notes:[{p:[.44,35.5],t:[34,38.6],text:'Handle, held down by the lock bolt'},{p:[21.6,32.6],t:[34,35],text:'Fan pulls air out'},
+      {p:[16.375,27],t:[34,30.6],text:'Dowels in cleat notches'},{p:[12.4,19],t:[34,24],text:'Air rises along the slabs,\nthen crosses to the fan'},
+      {p:[.44,26],t:[34,19],text:'Glass sits in post grooves\nand the block groove'},{p:[1.75,13],t:[34,13.5],text:'Lower front panel'},{p:[1.75,6.75],t:[34,9.2],text:'Air in: 3 low slots on the front'},
+      {p:[15,3.4],t:[34,4.6],text:'Drip pan'},{p:[10.4,.75],t:[34,.8],text:'Floor rib'}],
+    tags:[[0,-5.4,'FRONT','start'],[21,-5.4,'BACK','end']]});
+
+  ortho(document.getElementById('d-hang'),'plan',{cut:27.5,s:15,bounds:[-5,46,-5,23.5],aria:'Hanging plan from above',
+    dims:[{h:[1.75,CX-5.25],v:3.875,at:-2.6,label:'2 3/8'},{h:[CX-5.25,CX-1.75],v:3.875,at:-2.6,label:'3 1/2'},{h:[CX-1.75,CX+1.75],v:3.875,at:-2.6,label:'3 1/2'},{h:[CX+1.75,CX+5.25],v:3.875,at:-2.6,label:'3 1/2'},
+      {v:[1.625,4.375],u:17,at:20.8,label:'2 3/4'},{v:[4.375,8.375],u:17,at:20.8},{v:[8.375,12.375],u:17,at:20.8},{v:[12.375,16.375],u:17,at:20.8}],
+    notes:[{p:[16,16.375],t:[25,18.5],text:'Dowel (3/8), resting in notches'},{p:[CX+5.25,12.8],t:[25,14],text:'Slab, wide face to the window'},
+      {p:[CX+1.75,8.375],t:[25,9.5],text:'Hooks: 1 3/4 and 5 1/4\neach side of center'},{p:[1,6],t:[25,4.5],text:'Cleat (cut)'},
+      {p:[6,.44],t:[25,1],text:'Glass (cut)'},{p:[CX,20.875],t:[25,21.5],text:'Back'}],
+    tags:[[CX,-4.4,'FRONT']]});
+
+  ortho(document.getElementById('d-lock'),'sec',{s:48,bounds:[-1.5,10,32.6,37.2],aria:'Lock side section',extra:[boltS],skip:p=>skipSide(p)||p.b[2]>7.5,
+    dims:[{v:[34.5,36],u:.0625,at:-.9,label:'1 1/2'}],
+    notes:[{p:[1.625,36.02],t:[3.6,36.75],text:'Key from the top through\na flush escutcheon'},{p:[1.9,35.5],t:[3.6,35.3],text:'Lock body in a notch on top\nof the front top rail'},
+      {p:[.65,35.5],t:[3.6,34.4],text:'Bolt throws forward 3/8 into a\n7/16 mortise in the handle'},{p:[.19,35.5],t:[3.6,33.5],text:'Finger groove 1/2 × 1/4'},
+      {p:[.44,34.7],t:[3.6,33.0],text:'Glass siliconed 3/8 into the handle'}],tags:[[-1.3,36.9,'FRONT','start']]});
+
+  ortho(document.getElementById('d-lockf'),'secF',{cut:1.2,s:36,bounds:[4.5,20.5,33.2,37.6],aria:'Lock seen from the front, cut behind the handle',extra:[boltF],skip:p=>p.meat||['fan','skinB','dowel','cleat'].includes(p.id),
+    dims:[{h:[8.3125,10.4375],v:35.25,at:33.75,label:'2 1/8 notch'},{v:[35.25,35.75],u:8.3125,at:7.4,label:'1/2'}],
+    notes:[{p:[CX,36.02],t:[11.8,37.2],text:'Flush escutcheon: key goes in here'},{p:[10.1,35.5],t:[12.6,36.5],text:'Lock body in the rail notch'},
+      {p:[CX+.3,35.5],t:[12.6,34.4],text:'Bolt points toward you (dashed)'}]});
+
+  ortho(document.getElementById('d-groove'),'plan',{cut:28,s:60,bounds:[-.8,9.3,-1.5,2.9],aria:'Glass groove plan section',skip:p=>p.meat,
+    dims:[{h:[1.4375,1.75],v:1.625,at:2.4,label:'5/16'},{v:[0,.375],u:.25,at:-.45,label:'3/8'},{h:[.25,1.75],v:0,at:-.85,label:'1 1/2 post'}],
+    notes:[{p:[.125,1.3],t:[3.2,2.65],text:'Side skin 1/4'},{p:[.8,1.0],t:[3.2,2.3],text:'Front post 1 1/2 × 1 5/8'},
+      {p:[1.53,.44],t:[3.2,1.45],text:'Groove 1/8 wide × 5/16 deep,\n3/8 behind the front face'},{p:[3,.44],t:[3.2,-.35],text:'Glass, with 1/16 play each side\nso it slides freely'}],
+    tags:[[1,-1.35,'FRONT','start']]});
+
+  ortho(document.getElementById('d-blk2'),'sec',{s:36,bounds:[-3,10.5,15.8,22.6],aria:'Block and glass section',skip:p=>skipSide(p)||p.b[2]>2.3,
+    dims:[{v:[17.875,19.375],u:0,at:-1.1,label:'1 1/2'},{v:[19.125,19.375],u:.375,at:-2.3,label:'1/4'}],
+    notes:[{p:[.44,21.4],t:[3.6,21.9],text:'Glass 15 3/4 square'},{p:[.44,19.25],t:[3.6,20.6],text:'Glass sits 1/4 deep in a\n1/8 groove on top of the block'},
+      {p:[1.2,18.4],t:[3.6,18.8],text:'Block 1 1/2 × 1 5/8,\nbottom edge 17 7/8 up'},{p:[1.75,16.8],t:[3.6,16.9],text:'Lower front panel, glued\nbehind the block'}]});
+  ortho(document.getElementById('d-block'),'sec',{s:36,bounds:[-3,10.5,-.6,10.4],aria:'Intake slots section',skip:p=>skipSide(p)||p.id==='pan'||p.b[2]>2.3,
+    dims:[{v:[0,5.25],u:0,at:-1.1},{v:[5.25,8.25],u:0,at:-1.1,label:'3"'}],
+    notes:[{p:[1.75,9.0],t:[3.6,9.3],text:'Lower front panel'},
+      {p:[1.75,8.0],t:[3.6,8.4],text:'Slots 1/2 tall (×3)'},{p:[1.75,7.375],t:[3.6,7.4],text:'Slats 3/4 tall (×2)'},
+      {p:[1.89,6.25],t:[3.6,6.2],text:'Cheesecloth stapled\nbehind the slots'},
+      {p:[1.75,3.5],t:[3.6,3.6],text:'Kick strip 3 1/2'},{p:[4,1.62],t:[3.6,1.15],text:'Floor 1/4'},{p:[.8,.75],t:[3.6,.35],text:'Bottom rail'}]});
+
+  legend();
+}
+
+function drawCleat(){
+  const s=32,u0=-1.6,u1=27,v0=-1.6,v1=4.4,X=u=>(u-u0)*s,Y=v=>(v1-v)*s;
+  const svg=el('svg',{viewBox:`0 0 ${(u1-u0)*s} ${(v1-v0)*s}`,role:'img','aria-label':'Cleat notch layout'});
+  const N=[2.75,6.75,10.75,14.75],w=7/16,d=.75,H=1.625;
+  let path=`M${X(0)} ${Y(0)} L${X(0)} ${Y(H)}`;
+  N.forEach(n=>{path+=` L${X(n-w/2)} ${Y(H)} L${X(n-w/2)} ${Y(H-d)} L${X(n+w/2)} ${Y(H-d)} L${X(n+w/2)} ${Y(H)}`;});
+  path+=` L${X(17.5)} ${Y(H)} L${X(17.5)} ${Y(0)}Z`;
+  el('path',{d:path,fill:solid(MATS.rip.c),stroke:'#e9f2ff','stroke-width':1.2,'data-p':'cleat','data-n':'Dowel cleat','data-m':MATS.rip.n,'data-s':'1 1/2 × 1 5/8 × 17 1/2'},svg);
+  el('circle',{cx:X(6.75),cy:Y(H-d+.1875),r:.1875*s,fill:solid(MATS.dowel.c),stroke:'#e9f2ff'},svg);
+  const o=el('g',{},svg);
+  [[0,2.75],[2.75,6.75],[6.75,10.75],[10.75,14.75],[14.75,17.5]].forEach(([a,b])=>dim(o,X,Y,{h:[a,b],v:H,at:3.2}));
+  dim(o,X,Y,{v:[0,H],u:17.5,at:18.4,label:'1 5/8'});dim(o,X,Y,{v:[H-d,H],u:0,at:-.8,label:'3/4'});
+  callout(o,X,Y,{p:[10.75,1.3],t:[20,2.4],text:'Notch 7/16 wide × 3/4 deep'});
+  callout(o,X,Y,{p:[6.75,1.06],t:[20,1.1],text:'3/8 dowel drops in'});
+  callout(o,X,Y,{p:[14,.5],t:[20,-.2],text:'Top edge 27 9/16 up'});
+  const t=el('text',{x:X(0),y:Y(-1),class:'tiny'},o);t.textContent='FRONT END';
+  const t2=el('text',{x:X(17.5),y:Y(-1),class:'tiny','text-anchor':'end'},o);t2.textContent='BACK END';
+  document.getElementById('d-cleat').replaceChildren(svg);
+}
+function rips(){
+  const R=[['R1',[['Front post',36],['Front post',36],['Side rail',17.5]]],['R2',[['Back post',36],['Back post',36],['Side rail',17.5]]],
+    ['R3',[['Side rail',17.5],['Side rail',17.5],['Cleat',17.5],['Cleat',17.5],['15 1/4 rail',15.25]]],['R4',[['Block',15.25],['F top rail',15.25],['B bottom',15.25],['B top',15.25],['Rib',15.25]]],
+    ['R5',[['Handle stock',24],['spare',71]]]];
+  const sc=9,W2=96*sc+90,H=R.length*44+20;const svg=el('svg',{viewBox:`0 0 ${W2} ${H}`,role:'img','aria-label':'Rip cutting layout'});
+  R.forEach(([n,cuts],i)=>{const y=12+i*44,x0=80;
+    const t=el('text',{x:6,y:y+20,class:'lbl'},svg);t.textContent=n+' · 2×4 #'+(Math.floor(i/2)+1);
+    el('rect',{x:x0,y,width:96*sc,height:30,fill:'#2a4f7d',stroke:'#9ec2ec'},svg);
+    let x=x0;cuts.forEach(([nm,l])=>{const sp=nm==='spare';
+      el('rect',{x,y,width:l*sc,height:30,fill:sp?'#2a4f7d':solid(MATS.rip.c),stroke:sp?'#9ec2ec':'#e9f2ff','stroke-dasharray':sp?'4 3':''},svg);
+      const a=el('text',{x:x+l*sc/2,y:y+13,'text-anchor':'middle',class:'lbl','font-size':'12'},svg);a.textContent=nm;
+      const b=el('text',{x:x+l*sc/2,y:y+26,'text-anchor':'middle',class:'dimt'},svg);b.textContent=sp?'offcut':frac(l);x+=l*sc+.125*sc;});
+  });
+  document.getElementById('v-rips').replaceChildren(svg);
+}
+function sheets(){
+  const SH=[
+    {n:'Eucalyptus #1 · 24 × 48',w:48,h:24,m:'euc',pcs:[{x:0,y:0,w:36,h:20.75,l:'Left side skin 20 3/4 × 36'},{x:36.125,y:0,w:10.375,h:15.25,l:'Floor A',s:'15 1/4 × 10 3/8'},
+      {x:0,y:20.875,w:16.75,h:.75},{x:0,y:21.75,w:16.75,h:.75}],sub:{t:'vent slats 16 3/4 × 3/4 (×2)',x:17.5,y:22.6}},
+    {n:'Eucalyptus #2 · 24 × 48',w:48,h:24,m:'euc',pcs:[{x:0,y:0,w:36,h:20.75,l:'Right side skin 20 3/4 × 36'},{x:36.125,y:0,w:9.875,h:16.75,l:'Lower front',s:'16 3/4 × 9 7/8'}]},
+    {n:'Pine · 36 × 36',w:36,h:36,m:'pine',pcs:[{x:0,y:0,w:18.75,h:36,l:'Back skin 18 3/4 × 36',hole:[9.375,4.25,2.25]},{x:18.875,y:0,w:15.25,h:19.875,l:'Top',s:'15 1/4 × 19 7/8'},
+      {x:18.875,y:20.0,w:16.75,h:3.5,l:'Kick strip 16 3/4 × 3 1/2'},{x:18.875,y:23.625,w:15.25,h:10.375,l:'Floor B',s:'15 1/4 × 10 3/8'}]}];
+  const sc=8.5,gap=30,maxW=900;let x=10,y=10,rowH=0,W2=0;const pos=[];
+  SH.forEach(s=>{const w=s.w*sc,h=s.h*sc+28;if(x+w>maxW){x=10;y+=rowH+gap;rowH=0;}pos.push([x,y]);x+=w+gap;rowH=Math.max(rowH,h);W2=Math.max(W2,x);});
+  const svg=el('svg',{viewBox:`0 0 ${Math.max(W2,maxW)} ${y+rowH+10}`,role:'img','aria-label':'Panel cutting layouts'});
+  SH.forEach((s,i)=>{const [ox,oy]=pos[i];const t=el('text',{x:ox,y:oy+14,class:'lbl'},svg);t.textContent=s.n;const y0=oy+22;
+    el('rect',{x:ox,y:y0,width:s.w*sc,height:s.h*sc,fill:'#2a4f7d',stroke:'#9ec2ec','stroke-dasharray':'4 3'},svg);
+    s.pcs.forEach(p=>{el('rect',{x:ox+p.x*sc,y:y0+p.y*sc,width:p.w*sc,height:p.h*sc,fill:solid(MATS[s.m].c),stroke:'#e9f2ff'},svg);
+      if(p.hole)el('circle',{cx:ox+(p.x+p.hole[0])*sc,cy:y0+(p.y+p.hole[1])*sc,r:p.hole[2]*sc,fill:'#0b2a50',stroke:'#ffd36e','stroke-dasharray':'4 3'},svg);
+      if(p.l){const q=el('text',{x:ox+(p.x+p.w/2)*sc,y:y0+(p.y+p.h/2)*sc+(p.s?-2:5),'text-anchor':'middle',class:'lbl'},svg);q.textContent=p.l;}
+      if(p.s){const q=el('text',{x:ox+(p.x+p.w/2)*sc,y:y0+(p.y+p.h/2)*sc+14,'text-anchor':'middle',class:'dimt'},svg);q.textContent=p.s;}});
+    if(s.sub){const q=el('text',{x:ox+s.sub.x*sc,y:y0+s.sub.y*sc,class:'dimt'},svg);q.textContent=s.sub.t;}});
+  document.getElementById('v-sheets').replaceChildren(svg);
+}
+function legend(){const L=document.getElementById('legend');L.replaceChildren();
+  ['rip','euc','pine','glass','cloth','dowel','steel','brass','meat'].forEach(k=>{const s=document.createElement('span');const i=document.createElement('i');
+    i.style.background=MATS[k].clear?rgba(MATS[k].c):solid(MATS[k].c);s.appendChild(i);s.appendChild(document.createTextNode(MATS[k].n));L.appendChild(s);});}
+
+renderAll();drawCleat();rips();sheets();
+document.getElementById('tMeat').addEventListener('change',renderAll);
+const ro=document.getElementById('readout');let cur=null;
+function hl(id,t){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));cur=id;
+  if(!id){ro.textContent='Hover or tap any part to see its name and size';return;}
+  document.querySelectorAll('[data-p="'+id+'"]').forEach(e=>{if(e.tagName==='g')e.querySelectorAll('polygon').forEach(q=>q.classList.add('hl'));else e.classList.add('hl');});
+  ro.textContent=t.dataset.n+' · '+t.dataset.m+' · '+t.dataset.s;}
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-p]');if(t){if(t.dataset.p!==cur)hl(t.dataset.p,t);}else if(cur&&e.pointerType==='mouse')hl(null);});
+})();
+</script>
+
+<link rel="stylesheet" href="print.css"><script>document.querySelectorAll("h2 small").forEach(e=>e.textContent=e.textContent.replace(" · hover parts",""));</script><script>
+/* print copy only: draw the hatch and cloth textures as plain lines (SVG patterns get turned into pictures in PDFs) */
+(function(){
+  const NS='http://www.w3.org/2000/svg';let n=0;
+  const ST={cut:{s:'#e9f2ff',o:.8,w:1},cloth:{s:'#9ec2ec',o:.7,w:.6}};
+  document.querySelectorAll('[fill="url(#cut)"],[fill="url(#cloth)"]').forEach(el=>{
+    const kind=el.getAttribute('fill').indexOf('cloth')>=0?'cloth':'cut';
+    const svg=el.ownerSVGElement;if(!svg)return;
+    let bb;try{bb=el.getBBox();}catch(e){return;}
+    if(!bb.width||!bb.height){el.remove();return;}
+    let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.insertBefore(defs,svg.firstChild);}
+    const id='vh'+(n++),cp=document.createElementNS(NS,'clipPath');cp.setAttribute('id',id);
+    const sh=el.cloneNode(false);['fill','stroke','pointer-events','class','style','transform'].forEach(a=>sh.removeAttribute(a));
+    cp.appendChild(sh);defs.appendChild(cp);
+    const g=document.createElementNS(NS,'g');g.setAttribute('clip-path','url(#'+id+')');
+    if(el.getAttribute('transform'))g.setAttribute('transform',el.getAttribute('transform'));
+    const x0=bb.x-1,y0=bb.y-1,x1=bb.x+bb.width+1,y1=bb.y+bb.height+1;let d='';
+    if(kind==='cut'){const st=5*Math.SQRT2;for(let c=Math.floor((x0-y1)/st)*st;c<=x1-y0;c+=st)d+='M'+(y0+c).toFixed(2)+' '+y0.toFixed(2)+'L'+(y1+c).toFixed(2)+' '+y1.toFixed(2);}
+    else{for(let x=Math.floor((x0-2)/4)*4+2;x<=x1;x+=4)d+='M'+x+' '+y0.toFixed(2)+'V'+y1.toFixed(2);
+         for(let y=Math.floor((y0-2)/4)*4+2;y<=y1;y+=4)d+='M'+x0.toFixed(2)+' '+y+'H'+x1.toFixed(2);}
+    const t=ST[kind],pa=document.createElementNS(NS,'path');
+    pa.setAttribute('d',d);pa.setAttribute('fill','none');pa.setAttribute('stroke',t.s);pa.setAttribute('stroke-opacity',t.o);pa.setAttribute('stroke-width',t.w);
+    g.appendChild(pa);el.replaceWith(g);
+  });
+  document.documentElement.dataset.vec=n;
+})();
+</script></body></html>
