@@ -1,0 +1,242 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head><body>
+<script type="module">
+// Concept art: Surf & kite (stylized low-poly). Nothing here is from a built game.
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1600, H = +q.get('h') || 900, S = +q.get('s') || 2;
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(S); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 3000);
+
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const C = (h) => new THREE.Color(h);
+const flat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({color, flatShading: true, roughness: 0.75}, extra));
+
+// ---------- sky ----------
+{
+  const g = new THREE.SphereGeometry(1500, 48, 24), p = g.attributes.position, c = [];
+  const top = C('#3d9bd3'), mid = C('#8fd0ea'), hor = C('#ffe0b5');
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i) / 1500; let cc;
+    if (y < 0.0) cc = hor.clone(); else if (y < 0.16) cc = hor.clone().lerp(mid, y / 0.16); else cc = mid.clone().lerp(top, Math.min(1, (y - 0.16) / 0.55));
+    c.push(cc.r, cc.g, cc.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.BackSide, fog: false})));
+}
+scene.fog = new THREE.Fog(0xd8eef0, 160, 1100);
+scene.add(new THREE.HemisphereLight(0xd6f1ff, 0x2b6f74, 1.35));
+const sun = new THREE.DirectionalLight(0xfff0d2, 2.6); sun.position.set(90, 85, 120); scene.add(sun);
+
+// ---------- ocean ----------
+{
+  const g = new THREE.PlaneGeometry(2400, 2400, 160, 160); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, c = [], near = C('#16a0a3'), deep = C('#0a5a7c');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x - 10, z - 20);
+    const amp = 0.35 * Math.max(0.25, 1 - d / 900);
+    p.setY(i, -0.12 + amp * (Math.sin(x * 0.11 + z * 0.06) * 0.6 + Math.sin(x * 0.043 - z * 0.17) * 0.5) + (rnd() - 0.5) * 0.12 * amp);
+    const cc = near.clone().lerp(deep, Math.min(1, d / 420)); cc.offsetHSL(0, 0, (rnd() - 0.5) * 0.035); c.push(cc.r, cc.g, cc.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: 0.32})));
+}
+
+// ---------- the wave ----------
+const X0 = -86, X1 = 44;
+const Hx = (x) => 6.0 * (1 - 0.42 * smooth(-6, 30, x)) * (1 - smooth(30, 44, x)) * (0.5 + 0.5 * smooth(-86, -40, x));
+const curl = (x) => smooth(12, -10, x);
+function profA(x, s) { // back slope, crest, then the lip throwing forward
+  const h = Hx(x), c = curl(x);
+  if (s < 0.42) { const t = s / 0.42; return [-3.4 * h * (1 - t), h * Math.pow(0.5 - 0.5 * Math.cos(Math.PI * t), 1.25), 0]; }
+  const t = (s - 0.42) / 0.58, sweep = lerp(0.32, 3.12, c), a = t * sweep, R = 0.42 * h, d = 0.72 * R;
+  return [R * Math.sin(a) + d * a, h - R + R * Math.cos(a), t];
+}
+function profB(x, t) { // the face, from the trough up into the crest
+  const h = Hx(x), c = curl(x), F = lerp(2.3, 1.35, c) * h, k = lerp(1.5, 2.2, c);
+  return [F * Math.pow(1 - t, k), 0.97 * h * Math.pow(t, 1.6)];
+}
+function sheet(fn, nx, ns, colorFn) {
+  const pos = [], col = [], idx = [];
+  for (let i = 0; i <= nx; i++) {
+    const x = lerp(X0, X1, i / nx);
+    for (let j = 0; j <= ns; j++) {
+      const s = j / ns, r = fn(x, s), jit = (rnd() - 0.5) * 0.06 * Hx(x) * (s > 0.05 && s < 0.95 ? 1 : 0);
+      pos.push(x + (rnd() - 0.5) * 0.25, r[1] + jit, r[0] + jit * 0.5);
+      const cc = colorFn(x, s, r); col.push(cc.r, cc.g, cc.b);
+    }
+  }
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ns; j++) {
+    const a = i * (ns + 1) + j, b = a + ns + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: 0.28, side: THREE.DoubleSide}));
+}
+const backC = C('#0e7182'), crestC = C('#2fc1bb'), lipC = C('#8ff0e3'), foamC = C('#f5fcff');
+scene.add(sheet(profA, 220, 56, (x, s, r) => {
+  const h = Math.max(0.01, Hx(x)), c = curl(x);
+  if (s < 0.42) return backC.clone().lerp(crestC, clamp(r[1] / h, 0, 1));
+  const t = r[2]; let cc = crestC.clone().lerp(lipC, Math.min(1, t * 1.4));
+  const foam = c > 0.25 ? smooth(0.62, 0.9, t) * smooth(0.25, 0.7, c) : smooth(0.6, 1, t) * 0.5;
+  return cc.lerp(foamC, foam);
+}));
+const troughC = C('#0b5c6c'), faceC = C('#1a9ea4'), glowC = C('#6fe2d4');
+scene.add(sheet(profB, 220, 40, (x, s, r) => {
+  const h = Math.max(0.01, Hx(x)), y = r[1] / h;
+  return y < 0.55 ? troughC.clone().lerp(faceC, y / 0.55) : faceC.clone().lerp(glowC, (y - 0.55) / 0.45);
+}));
+
+// whitewater where the lip lands, and the broken part on the left
+const foamM = flat(0xf2fbff, {roughness: 0.9, emissive: 0xa9c6cc, emissiveIntensity: 0.55}), foamM2 = flat(0xdff5f6, {roughness: 0.9, emissive: 0x9fbcc2, emissiveIntensity: 0.5}), foamFlat = new THREE.MeshBasicMaterial({color: 0xe6f8f8, transparent: true, opacity: 0.45});
+const ico = new THREE.IcosahedronGeometry(1, 0);
+function blob(x, y, z, r, m) { const b = new THREE.Mesh(ico, m || (rnd() < 0.5 ? foamM : foamM2)); b.position.set(x, y, z); b.scale.set(r * (0.8 + rnd() * 0.5), r * (0.6 + rnd() * 0.4), r * (0.8 + rnd() * 0.5)); b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene.add(b); }
+for (let x = X0; x < 10; x += 0.32) {
+  const c = curl(x); if (c < 0.35) continue;
+  const tip = profA(x, 1), h = Hx(x);
+  for (let k = 0; k < 3; k++) blob(x + rnd() * 0.5, tip[1] * 0.25 + rnd() * 0.45, tip[0] + 0.1 + rnd() * 1.4, (0.16 + rnd() * 0.26) * (0.6 + c * 0.6));
+  if (false) { const f = new THREE.Mesh(new THREE.CircleGeometry(0.3 + rnd() * 0.5, 5), foamFlat); f.rotation.x = -Math.PI / 2; f.position.set(x + rnd(), 0.06 + rnd() * 0.05, tip[0] + 1.2 + rnd() * 3.5 * c); scene.add(f); }
+  if (x < -34) for (let k = 0; k < 5; k++) { const s = rnd(); const pA = profB(x, s); blob(x + rnd(), pA[1] * 0.9 + rnd() * 0.6, pA[0] + rnd() * 2, 0.6 + rnd() * 1.0); }
+}
+// foam streaks on the face
+for (let n = 0; n < 70; n++) {
+  const x = lerp(-28, 26, rnd()), t0 = 0.55 + rnd() * 0.35, len = 0.08 + rnd() * 0.18, pts = [];
+  for (let k = 0; k <= 6; k++) { const t = t0 - len * k / 6, pB = profB(x + k * 0.15, t); pts.push(new THREE.Vector3(x + k * 0.15, pB[1] + 0.03, pB[0] + 0.04)); }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: 0xe8fbff, transparent: true, opacity: 0.55})));
+}
+// spray off the crest near the barrel
+const sprayM = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.85});
+const tet = new THREE.TetrahedronGeometry(0.09, 0);
+for (let n = 0; n < 380; n++) {
+  const x = lerp(-34, 8, rnd()), c = curl(x); if (rnd() > c) continue;
+  const tip = profA(x, 0.42 + 0.58 * (0.2 + rnd() * 0.5)), sp = new THREE.Mesh(tet, sprayM);
+  sp.position.set(x + (rnd() - 0.5), tip[1] + rnd() * 1.6, tip[0] + (rnd() - 0.5) * 1.5); sp.scale.setScalar(0.6 + rnd() * 1.6); scene.add(sp);
+}
+
+// ---------- people ----------
+const skin = flat(0xc68a62), suit = flat(0x1e2a33), vest = flat(0xff7a3d), hair = flat(0x2b1d14);
+function limb(a, b, r, m, parent) { // capsule from a to b
+  const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), len = va.distanceTo(vb);
+  const g = new THREE.CapsuleGeometry(r, Math.max(0.01, len - 2 * r), 3, 6), mesh = new THREE.Mesh(g, m);
+  mesh.position.copy(va).add(vb).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize());
+  parent.add(mesh); return mesh;
+}
+function surfer(boardColor, stripeColor, vestMat) {
+  const g = new THREE.Group();
+  const board = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), flat(boardColor, {roughness: 0.4})); board.scale.set(1.05, 0.045, 0.27); g.add(board);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.02, 0.05), flat(stripeColor)); stripe.position.y = 0.04; g.add(stripe);
+  // crouched stance, front foot toward +x, chest turned toward +z
+  const fl = [0.42, 0.06, 0.0], fr = [-0.38, 0.06, 0.04];
+  const kl = [0.55, 0.55, 0.22], kr = [-0.28, 0.5, 0.26];
+  const hip = [0.06, 0.92, 0.12], hipL = [0.16, 0.9, 0.12], hipR = [-0.04, 0.9, 0.12];
+  limb(fl, kl, 0.075, suit, g); limb(fr, kr, 0.075, suit, g); limb(kl, hipL, 0.085, suit, g); limb(kr, hipR, 0.085, suit, g);
+  const chest = [0.16, 1.42, 0.2];
+  limb(hip, chest, 0.16, vestMat || vest, g);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), skin); head.position.set(0.2, 1.68, 0.22); g.add(head);
+  const hr = new THREE.Mesh(new THREE.IcosahedronGeometry(0.135, 1), hair); hr.scale.set(1, 0.6, 1); hr.position.set(0.18, 1.74, 0.2); g.add(hr);
+  const shL = [0.22, 1.45, 0.06], shR = [0.12, 1.45, 0.34];
+  limb(shL, [0.62, 1.32, -0.02], 0.055, suit, g); limb([0.62, 1.32, -0.02], [0.95, 1.18, -0.05], 0.05, skin, g);
+  limb(shR, [-0.2, 1.36, 0.46], 0.055, suit, g); limb([-0.2, 1.36, 0.46], [-0.5, 1.12, 0.5], 0.05, skin, g);
+  return g;
+}
+// main surfer in the pocket, riding toward the shoulder (+x)
+{
+  const x = 3.0, t = 0.5, p0 = profB(x, t), p1 = profB(x, t + 0.04);
+  const s = surfer(0xfaf6ee, 0xe2483d);
+  const slope = Math.atan2(p1[1] - p0[1], p0[0] - p1[0]); // face angle
+  s.position.set(x, p0[1] + 0.05, p0[0] + 0.05);
+  s.rotation.set(-slope * 0.85, 0.18, 0.12);
+  s.scale.setScalar(1.35); scene.add(s);
+  // spray fan behind the bottom turn
+  for (let n = 0; n < 90; n++) { const sp = new THREE.Mesh(tet, sprayM); const u = rnd(); sp.position.set(x - 0.8 - u * 2.2, p0[1] + 0.2 + u * 1.4 + rnd() * 0.5, p0[0] + 0.3 + (rnd() - 0.5) * 0.8); sp.scale.setScalar(0.5 + rnd() * 1.5); scene.add(sp); }
+}
+// kitesurfer out on the shoulder, kite up in the sky
+{
+  const k = new THREE.Group();
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.38), flat(0x26323b, {roughness: 0.5})); k.add(board);
+  const fl = [0.35, 0.05, 0], fr = [-0.35, 0.05, 0];
+  limb(fl, [0.42, 0.5, 0.18], 0.07, suit, k); limb(fr, [-0.25, 0.55, 0.2], 0.07, suit, k);
+  limb([0.42, 0.5, 0.18], [0.1, 0.92, 0.0], 0.08, suit, k); limb([-0.25, 0.55, 0.2], [0.0, 0.92, 0.0], 0.08, suit, k);
+  limb([0.05, 0.92, 0.0], [-0.25, 1.42, -0.05], 0.15, flat(0x2a9df4), k);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), skin); head.position.set(-0.32, 1.68, -0.06); k.add(head);
+  const helm = new THREE.Mesh(new THREE.IcosahedronGeometry(0.145, 1), flat(0xffd23f)); helm.scale.set(1, 0.7, 1); helm.position.set(-0.32, 1.74, -0.06); k.add(helm);
+  limb([-0.2, 1.4, -0.12], [0.25, 1.62, -0.3], 0.05, suit, k); limb([-0.2, 1.4, 0.05], [0.25, 1.62, 0.1], 0.05, suit, k);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.6, 6), flat(0x222222)); bar.rotation.x = Math.PI / 2; bar.position.set(0.28, 1.64, -0.1); k.add(bar);
+  k.position.set(6, 0.25, 20); k.rotation.set(0.0, 0.9, -0.3); k.scale.setScalar(1.15); scene.add(k);
+  for (let n = 0; n < 60; n++) { const sp = new THREE.Mesh(tet, sprayM); const u = rnd(); sp.position.set(6 + u * 2.4, 0.3 + rnd() * 0.9 * (1 - u), 20 - u * 1.6 + (rnd() - 0.5)); sp.scale.setScalar(0.6 + rnd()); scene.add(sp); }
+  // kite: an arched canopy with a red leading edge
+  const kite = new THREE.Group(), segs = 18, pos = [], idx = [], cols = [];
+  const canopy = C('#ffcf3a'), band = C('#ffffff'), edge = C('#ef3b3b');
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs * 2 - 1, ang = u * 1.15, chord = 2.2 * (1 - 0.55 * u * u);
+    const cx = Math.sin(ang) * 6.0, cy = Math.cos(ang) * 6.0 - 6.0;
+    for (let j = 0; j <= 4; j++) {
+      const v = j / 4; pos.push(cx, cy - 0.15 * Math.sin(v * Math.PI), -v * chord);
+      const cc = (j === 0 ? edge : (Math.abs(u) < 0.12 ? band : canopy)).clone().multiplyScalar(1 - 0.18 * v - 0.12 * Math.abs(u)); cols.push(cc.r, cc.g, cc.b);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < 4; j++) { const a = i * 5 + j, b = a + 5; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const kg = new THREE.BufferGeometry(); kg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); kg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); kg.setIndex(idx); kg.computeVertexNormals();
+  kite.add(new THREE.Mesh(kg, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide})));
+  kite.position.set(-12.5, 14.2, 18); kite.rotation.set(0.45, 0.55, 0.22); kite.scale.setScalar(1.1); scene.add(kite);
+  kite.updateMatrixWorld(true);
+  const tipL = new THREE.Vector3(Math.sin(-1.15) * 6, Math.cos(-1.15) * 6 - 6, -0.2).applyMatrix4(kite.matrixWorld);
+  const tipR = new THREE.Vector3(Math.sin(1.15) * 6, Math.cos(1.15) * 6 - 6, -0.2).applyMatrix4(kite.matrixWorld);
+  k.updateMatrixWorld(true);
+  const barL = new THREE.Vector3(0.28, 1.64, -0.38).applyMatrix4(k.matrixWorld), barR = new THREE.Vector3(0.28, 1.64, 0.18).applyMatrix4(k.matrixWorld);
+  const lm = new THREE.LineBasicMaterial({color: 0x3a3a3a, transparent: true, opacity: 0.7});
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([barL, tipL]), lm));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([barR, tipR]), lm));
+}
+
+// ---------- island and headland ----------
+function mountain(x, z, r, h, colLow, colHigh, segs = 10) {
+  const g = new THREE.ConeGeometry(r, h, segs, 5, true), p = g.attributes.position, c = [];
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), f = 1 - (y + h / 2) / h;
+    p.setX(i, p.getX(i) * (1 + (rnd() - 0.5) * 0.25 * f)); p.setZ(i, p.getZ(i) * (1 + (rnd() - 0.5) * 0.25 * f)); p.setY(i, y + (rnd() - 0.5) * h * 0.06);
+    const cc = C(colLow).lerp(C(colHigh), 1 - f); c.push(cc.r, cc.g, cc.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: 0.9})); m.position.set(x, h / 2 - 2, z); scene.add(m); return m;
+}
+mountain(-620, -330, 230, 200, '#2f7a40', '#22553a', 11);
+mountain(-760, -200, 170, 140, '#4a9555', '#33683f', 9);
+mountain(-520, -420, 120, 70, '#5aa25c', '#3f7d47', 8);
+{ const sand = new THREE.Mesh(new THREE.CylinderGeometry(260, 280, 1.2, 24), flat(0xe9d4a8)); sand.position.set(-600, -0.4, -300); sand.scale.set(0.6, 1, 1.3); scene.add(sand); }
+// rocky point with palms on the right
+mountain(-150, -250, 22, 9, '#6b6255', '#4e473f', 7);
+{ const sand = new THREE.Mesh(new THREE.CylinderGeometry(30, 34, 0.8, 16), flat(0xead6aa)); sand.position.set(-142, -0.3, -240); sand.scale.set(1.2, 1, 0.8); scene.add(sand); }
+function palm(x, z, h, lean) {
+  const g = new THREE.Group(); let px = 0, py = 0;
+  const trunkM = flat(0x7a5a3a), leafM = flat(0x2f9150, {side: THREE.DoubleSide});
+  for (let i = 0; i < 6; i++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.32 - i * 0.03, 0.36 - i * 0.03, h / 6, 6), trunkM); const nx = px + lean * (i + 1) * 0.12; seg.position.set((px + nx) / 2, py + h / 12, 0); seg.rotation.z = -lean * 0.12 * 3; g.add(seg); px = nx; py += h / 6; }
+  for (let f = 0; f < 7; f++) { const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.7, 4.2, 4), leafM); leaf.scale.set(1, 1, 0.18); leaf.position.set(px, py, 0); const a = f / 7 * Math.PI * 2; leaf.rotation.set(Math.cos(a) * 1.9, a, Math.sin(a) * 1.9); leaf.translateY(2.0); g.add(leaf); }
+  g.position.set(x, 0, z); scene.add(g);
+}
+palm(-128, -236, 9, 1.2); palm(-136, -240, 11, 0.6); palm(-144, -238, 8.5, -0.8); palm(-152, -244, 10, 0.9); palm(-160, -246, 7.5, -0.5);
+
+// ---------- clouds ----------
+const cloudM = new THREE.MeshStandardMaterial({color: 0xffffff, flatShading: true, roughness: 1, emissive: 0x9fb9c8, emissiveIntensity: 0.35});
+function cloud(x, y, z, s) { for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), cloudM); b.position.set(x + (rnd() - 0.5) * 3.2 * s, y + rnd() * 0.8 * s, z + (rnd() - 0.5) * 1.2 * s); b.scale.set(s * (1 + rnd()), s * (0.55 + rnd() * 0.35), s * (0.8 + rnd() * 0.4)); scene.add(b); } }
+cloud(-420, 110, -120, 16); cloud(-520, 140, -380, 12); cloud(-700, 170, 60, 18); cloud(-380, 80, 120, 10);
+
+// ---------- camera ----------
+camera.position.set(31, 10.5, 27); camera.lookAt(-5, 2.8, 4);
+renderer.render(scene, camera);
+window.__done = true;
+</script>
+</body></html>

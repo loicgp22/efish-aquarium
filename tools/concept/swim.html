@@ -1,0 +1,177 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head><body>
+<script type="module">
+// Concept art: Swimming game (third-person underwater camera following a see-through target). Nothing here is from a built game.
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1600, H = +q.get('h') || 900, S = +q.get('s') || 2;
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(S); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 600);
+
+let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const lerp = (a, b, t) => a + (b - a) * t;
+const C = (h) => new THREE.Color(h);
+const flat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({color, flatShading: true, roughness: 0.8}, extra));
+
+// water colour: gradient dome + fog
+{
+  const g = new THREE.SphereGeometry(400, 32, 16), p = g.attributes.position, c = [];
+  const top = C('#5fd0e6'), mid = C('#167fa3'), bot = C('#06304c');
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 400; const cc = y > 0 ? mid.clone().lerp(top, Math.min(1, y * 1.6)) : mid.clone().lerp(bot, Math.min(1, -y * 2.2)); c.push(cc.r, cc.g, cc.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.BackSide, fog: false})));
+}
+scene.fog = new THREE.FogExp2(0x157a9c, 0.026);
+scene.add(new THREE.HemisphereLight(0xbff4ff, 0x1d4f5e, 1.6));
+const sunL = new THREE.DirectionalLight(0xe8fbff, 1.8); sunL.position.set(-20, 60, 10); scene.add(sunL);
+
+// the surface seen from below
+{
+  const g = new THREE.PlaneGeometry(400, 400, 80, 80); g.rotateX(Math.PI / 2);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 16 + Math.sin(p.getX(i) * 0.3) * 0.35 + Math.cos(p.getZ(i) * 0.27) * 0.35 + (rnd() - 0.5) * 0.3);
+  g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x9eeaf6, emissive: 0x6fd6ea, emissiveIntensity: 0.65, flatShading: true, side: THREE.DoubleSide, roughness: 0.4})));
+}
+// light shafts
+{
+  const m = new THREE.MeshBasicMaterial({color: 0xc8f7ff, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false});
+  for (let i = 0; i < 11; i++) {
+    const w = 0.8 + rnd() * 2.2, sh = new THREE.Mesh(new THREE.PlaneGeometry(w, 34), m);
+    sh.position.set(lerp(-26, 26, rnd()), 2, lerp(-4, 46, rnd()));
+    sh.rotation.set(0, rnd() * Math.PI, 0.32 + (rnd() - 0.5) * 0.1); scene.add(sh);
+  }
+}
+
+// seafloor
+{
+  const g = new THREE.PlaneGeometry(300, 300, 120, 120); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, c = [], sand = C('#e3cd96'), dark = C('#b59c6a');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = -5 + Math.sin(x * 0.18 + z * 0.05) * 0.5 + Math.sin(z * 0.22) * 0.35 + (rnd() - 0.5) * 0.25 - Math.max(0, (z - 30) * 0.08);
+    p.setY(i, y); const cc = sand.clone().lerp(dark, (Math.sin(x * 0.4) * 0.5 + 0.5) * 0.35 + rnd() * 0.15); c.push(cc.r, cc.g, cc.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: 1})));
+}
+const floorY = (x, z) => -5 + Math.sin(x * 0.18 + z * 0.05) * 0.5 + Math.sin(z * 0.22) * 0.35 - Math.max(0, (z - 30) * 0.08);
+
+// rocks and reef
+const rockM = [flat(0x7c7468), flat(0x6a6e5c), flat(0x8a7f6c)];
+const hashN = (x, y, z, s) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + s * 4.1) * 43758.5453; return v - Math.floor(v); };
+function rock(x, z, r) { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, sd = rnd() * 100; for (let i = 0; i < p.count; i++) { const px = p.getX(i), py = p.getY(i), pz = p.getZ(i); const k = 1 + (hashN(Math.round(px * 100) / 100, Math.round(py * 100) / 100, Math.round(pz * 100) / 100, sd) - 0.5) * 0.35; p.setXYZ(i, px * k, py * k * 0.7, pz * k); } g.computeVertexNormals(); const m = new THREE.Mesh(g, rockM[Math.floor(rnd() * 3)]); m.position.set(x, floorY(x, z) + r * 0.25, z); m.rotation.y = rnd() * 6; scene.add(m); return m; }
+const coralCols = [0xff7a7a, 0xff9f43, 0xb07cff, 0xffd36e, 0xff5fa2, 0x4fd1a5];
+function branchCoral(x, z, s, color) {
+  const m = flat(color, {roughness: 0.7}), g = new THREE.Group(), y0 = floorY(x, z);
+  function br(px, py, pz, dir, len, r, depth) {
+    const end = new THREE.Vector3(px, py, pz).add(dir.clone().multiplyScalar(len));
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r, len, 5), m);
+    cyl.position.set((px + end.x) / 2, (py + end.y) / 2, (pz + end.z) / 2); cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); g.add(cyl);
+    if (depth > 0) for (let k = 0; k < 2 + (rnd() < 0.4 ? 1 : 0); k++) { const nd = dir.clone().add(new THREE.Vector3((rnd() - 0.5) * 1.3, 0.35, (rnd() - 0.5) * 1.3)).normalize(); br(end.x, end.y, end.z, nd, len * 0.72, r * 0.7, depth - 1); }
+    else { const tip = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 1.2, 0), m); tip.position.copy(end); g.add(tip); }
+  }
+  br(0, 0, 0, new THREE.Vector3(0, 1, 0), 0.9 * s, 0.14 * s, 3); g.position.set(x, y0, z); scene.add(g);
+}
+function brainCoral(x, z, r, color) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2), flat(color, {roughness: 0.9})); m.position.set(x, floorY(x, z) - 0.05, z); m.scale.y = 0.75; scene.add(m); }
+function fanCoral(x, z, r, color) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 9, 0, Math.PI), flat(color, {side: THREE.DoubleSide, roughness: 0.8})); m.position.set(x, floorY(x, z), z); m.rotation.y = rnd() * 6; scene.add(m); }
+function seagrass(x, z, h, color) {
+  const m = flat(color, {side: THREE.DoubleSide, roughness: 0.8}), y0 = floorY(x, z);
+  for (let b = 0; b < 5; b++) { const pts = [], bx = x + (rnd() - 0.5) * 0.8, bz = z + (rnd() - 0.5) * 0.8, ph = rnd() * 6, hh = h * (0.6 + rnd() * 0.6);
+    const g = new THREE.BufferGeometry(), pos = [], idx = [];
+    for (let k = 0; k <= 8; k++) { const t = k / 8, sw = Math.sin(t * 2.4 + ph) * 0.6 * t; pos.push(bx + sw - 0.08, y0 + t * hh, bz, bx + sw + 0.08, y0 + t * hh, bz + 0.02); if (k < 8) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, m)); }
+}
+for (let i = 0; i < 70; i++) {
+  const x = lerp(-34, 34, rnd()), z = lerp(-6, 70, rnd()); if (Math.abs(x) < 3.5 && z < 18) continue;
+  const r = rnd();
+  if (r < 0.3) rock(x, z, 0.8 + rnd() * 2.2); else if (r < 0.55) branchCoral(x, z, 0.8 + rnd() * 1.2, coralCols[Math.floor(rnd() * coralCols.length)]);
+  else if (r < 0.72) brainCoral(x, z, 0.6 + rnd() * 1.1, coralCols[Math.floor(rnd() * coralCols.length)]); else if (r < 0.84) fanCoral(x, z, 0.8 + rnd() * 1.2, coralCols[Math.floor(rnd() * coralCols.length)]);
+  else seagrass(x, z, 2 + rnd() * 3, rnd() < 0.5 ? 0x3faa5a : 0x5fbf6a);
+}
+for (let i = 0; i < 6; i++) rock(lerp(-14, 14, rnd()), lerp(24, 40, rnd()), 2 + rnd() * 2.5);
+// a little reef in the near left foreground
+branchCoral(4.6, 12.0, 1.3, 0xff7a7a); branchCoral(6.2, 13.0, 1.0, 0xffd36e); brainCoral(5.3, 11.3, 0.8, 0xb07cff); fanCoral(7.0, 12.2, 1.2, 0xff5fa2);
+seagrass(3.9, 11.4, 2.4, 0x3faa5a); rock(7.8, 13.6, 1.4); brainCoral(3.4, 12.8, 0.6, 0x4fd1a5); seagrass(5.9, 11.7, 2.0, 0x5fbf6a);
+
+// fish
+function fishMesh(len, color, accent) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), flat(color, {roughness: 0.5, metalness: 0.2})); body.scale.set(len * 0.18, len * 0.22, len * 0.5); g.add(body);
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(len * 0.22, len * 0.35, 3), flat(accent || color)); tail.rotation.x = -Math.PI / 2; tail.scale.set(0.25, 1, 1); tail.position.z = -len * 0.62; g.add(tail);
+  return g;
+}
+// a school sweeping across the right side
+for (let i = 0; i < 70; i++) {
+  const t = rnd(), a = t * 2.2 - 0.6, R = 9 + (rnd() - 0.5) * 3.5;
+  const f = fishMesh(0.55 + rnd() * 0.2, 0x9fb7c9, 0x6f8ea6);
+  f.position.set(8 + Math.cos(a) * R * 0.7, 3 + (rnd() - 0.5) * 3.5 + Math.sin(a * 1.5) * 1.2, 22 + Math.sin(a) * R);
+  f.rotation.y = -a - 0.3 + (rnd() - 0.5) * 0.25; scene.add(f);
+}
+// reef fish
+const reef = [[0xffd23f, 0x2a7de1], [0x2a7de1, 0xffd23f], [0xff8a3d, 0xffffff], [0x9b6bff, 0xffd23f]];
+for (let i = 0; i < 18; i++) { const c = reef[Math.floor(rnd() * reef.length)], f = fishMesh(0.6 + rnd() * 0.5, c[0], c[1]); f.position.set(lerp(-16, 16, rnd()), -2.5 + rnd() * 2.5, lerp(10, 40, rnd())); f.rotation.y = rnd() * 6; scene.add(f); }
+// a turtle in the distance
+{
+  const t = new THREE.Group(), shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), flat(0x6b7a3a)); shell.scale.set(1.25, 0.45, 1.5); t.add(shell);
+  const skinM = flat(0x9aa86a); const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 0), skinM); head.position.set(0, 0.05, 1.7); t.add(head);
+  for (const sx of [-1, 1]) { const fl = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.5), skinM); fl.position.set(sx * 1.5, -0.05, 0.6); fl.rotation.set(0, sx * 0.5, sx * 0.25); t.add(fl); const bl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.35), skinM); bl.position.set(sx * 0.9, -0.1, -1.3); bl.rotation.y = -sx * 0.6; t.add(bl); }
+  t.position.set(-13, 6.5, 34); t.rotation.set(0.1, 0.9, 0.12); t.scale.setScalar(1.6); scene.add(t);
+}
+
+// the swimmer (freediver), seen from behind
+const suitM = flat(0x1f3550, {roughness: 0.6}), stripeM = flat(0x3fd0e0), finM = flat(0xffc83a, {roughness: 0.5, side: THREE.DoubleSide, emissive: 0x7a5a10, emissiveIntensity: 0.6}), skinM = flat(0xc9926a);
+function limb(a, b, r, m, parent) {
+  const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), len = va.distanceTo(vb);
+  const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.01, len - 2 * r), 3, 7), m);
+  mesh.position.copy(va).add(vb).multiplyScalar(0.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); parent.add(mesh); return mesh;
+}
+const diver = new THREE.Group();
+{
+  // body along +z (head forward)
+  limb([0, 0, -0.35], [0, 0.02, 0.45], 0.24, suitM, diver);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.9), stripeM); stripe.position.set(0, 0.22, 0.05); diver.add(stripe);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), suitM); head.position.set(0, 0.06, 0.8); diver.add(head);
+  const mask = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.08), flat(0x1a1a1a)); mask.position.set(0, 0.07, 0.95); diver.add(mask);
+  // arms reaching forward (streamline)
+  limb([0.16, 0.08, 0.4], [0.12, 0.12, 1.05], 0.065, suitM, diver); limb([0.12, 0.12, 1.05], [0.07, 0.12, 1.45], 0.055, skinM, diver);
+  limb([-0.16, 0.08, 0.4], [-0.12, 0.12, 1.05], 0.065, suitM, diver); limb([-0.12, 0.12, 1.05], [-0.07, 0.12, 1.45], 0.055, skinM, diver);
+  // legs in a scissor kick with long freediving fins (narrow at the foot, wide at the blade)
+  const finShape = new THREE.Shape(); finShape.moveTo(-0.09, 0); finShape.lineTo(0.09, 0); finShape.lineTo(0.17, -1.15); finShape.lineTo(-0.17, -1.15); finShape.lineTo(-0.09, 0);
+  const finGeo = new THREE.ShapeGeometry(finShape); finGeo.rotateX(-Math.PI / 2);  // lies flat, pointing back (-z)
+  finGeo.rotateX(Math.PI); // flip so it extends toward -z
+  for (const [sx, dy] of [[0.11, 0.26], [-0.11, -0.2]]) {
+    const hip = [sx, 0, -0.38], knee = [sx * 1.1, dy * 0.55, -0.95], ankle = [sx * 1.1, dy, -1.42];
+    limb(hip, knee, 0.1, suitM, diver); limb(knee, ankle, 0.08, suitM, diver);
+    const fin = new THREE.Mesh(finGeo, finM); fin.position.set(ankle[0], ankle[1], ankle[2]);
+    fin.rotation.x = dy > 0 ? -0.12 : 0.1; diver.add(fin);
+  }
+}
+diver.position.set(0.3, 1.15, 6.2); diver.rotation.set(0.02, -0.12, 0.12); diver.scale.setScalar(1.25); scene.add(diver);
+// bubbles from the diver
+const bubM = new THREE.MeshStandardMaterial({color: 0xeafcff, transparent: true, opacity: 0.55, roughness: 0.1, emissive: 0x9fdfee, emissiveIntensity: 0.4});
+for (let i = 0; i < 34; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.025 + rnd() * 0.05, 1), bubM); const u = i / 34; b.position.set(0.05 + (rnd() - 0.5) * (0.2 + u * 0.9), 1.5 + u * 6.5 + rnd() * 0.3, 7.2 + (rnd() - 0.5) * (0.2 + u * 0.8) - u * 0.6); scene.add(b); }
+
+// the see-through target the camera and swimmer follow, with a faint guide trail
+const target = new THREE.Vector3(-2.2, 1.2, 15.5);
+{
+  const glow = new THREE.MeshBasicMaterial({color: 0x7ff3ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false});
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.07, 8, 32), glow); ring.position.copy(target); ring.lookAt(0, 1.3, 7); scene.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.03, 6, 32), new THREE.MeshBasicMaterial({color: 0x7ff3ff, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false})); ring2.position.copy(target); ring2.lookAt(0, 1.3, 7); scene.add(ring2);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), new THREE.MeshBasicMaterial({color: 0xd8fdff, transparent: true, opacity: 0.8})); core.position.copy(target); scene.add(core);
+  const start = new THREE.Vector3(-0.2, 1.4, 8.3), mid = new THREE.Vector3(-1.0, 1.5, 11.8);
+  const curve = new THREE.QuadraticBezierCurve3(start, mid, target);
+  for (let i = 1; i < 14; i++) { const t = i / 14, p = curve.getPoint(t); const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), new THREE.MeshBasicMaterial({color: 0x9ff6ff, transparent: true, opacity: 0.25 + 0.5 * t, blending: THREE.AdditiveBlending, depthWrite: false})); d.position.copy(p); scene.add(d); }
+}
+
+// third-person camera: behind and above the swimmer, looking past them at the target
+camera.position.set(4.6, 3.5, -0.6); camera.lookAt(-0.6, 1.0, 10.5);
+renderer.render(scene, camera);
+window.__done = true;
+</script>
+</body></html>
