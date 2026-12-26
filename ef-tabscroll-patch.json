@@ -1,0 +1,31 @@
+{
+ "what": "E-Fish In Sea page, main code block (25 Dec, ~10:45 pm). Already live; kept here so a later paste of the block can re-apply it.",
+ "edits": [
+  {
+   "why": "Tab bar: go to the top of the chosen tab. The bar is sticky, so scrolling to the bar's own position kept the visitor where they were (Farm Guardians opened on the credits).",
+   "in": "function show(id,scrollTo) — replace the first part of the if(scrollTo){...} block",
+   "old": "if(scrollTo){var y=scrollTo.getBoundingClientRect().top+window.pageYOffset-topOff()-(scrollTo===bar?0:bar.offsetHeight+8);",
+   "new": "if(scrollTo){var tg=scrollTo;if(tg===bar){var S=secs.filter(function(s){return s.id===id;})[0];var mm=S?members(S).filter(function(m){return m.offsetHeight>0;}):[];tg=mm[0]||S||bar;}var y=tg.getBoundingClientRect().top+window.pageYOffset-topOff()-(tg===bar?0:bar.offsetHeight+8);"
+  },
+  {
+   "why": "Remember a link target so it can be kept in place when the lesson hub above it grows after loading.",
+   "in": "function show — right after window.scrollTo({top:Math.max(0,y),behavior:'smooth'});",
+   "insert": "window.efPin=(scrollTo!==bar)?{el:tg,off:topOff()+bar.offsetHeight+8,t:Date.now()}:null;"
+  },
+  {
+   "why": "Lesson hub script: after resizing the hub, put a pinned target below it back in view (for up to 6 s, unless the visitor scrolled).",
+   "old": "if(d.efHubH)f.style.height=Math.max(600,d.efHubH)+'px';",
+   "new": "if(d.efHubH){f.style.height=Math.max(600,d.efHubH)+'px';var P=window.efPin;if(P&&P.el&&Date.now()-P.t<6000&&(f.compareDocumentPosition(P.el)&4)){window.scrollTo({top:Math.max(0,P.el.getBoundingClientRect().top+window.pageYOffset-P.off)});}}"
+  },
+  {
+   "why": "Lesson hub script: any scrolling by the visitor drops the pin.",
+   "in": "right after var f=document.getElementById('efAqHub');if(!f)return;",
+   "insert": "['wheel','touchmove','keydown'].forEach(function(n){window.addEventListener(n,function(){window.efPin=null;},{passive:true});});"
+  },
+  {
+   "why": "Start here panel: the three 'dive' links go to the aquarium player, not to the top of the lesson hub (2,000 px above it).",
+   "old": "<a href=\"#ef-aq\">Dive in the Virtual Aquarium</a> (2x) and <a href=\"#ef-aq\">Virtual Aquarium</a> (Just play card)",
+   "new": "same links with href=\"#ef-aq-stage\"; Plan a lesson and Find your lesson stay #ef-aq"
+  }
+ ]
+}
