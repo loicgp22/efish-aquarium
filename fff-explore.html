@@ -9,6 +9,12 @@
 #fff-explore a.card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
 #fff-explore a.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(11,61,76,.14)}
 #fff-explore .card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#dfe9e6}
+#fff-explore .card img.fish{object-fit:contain;background:#e9f2f4;padding:6% 5%;box-sizing:border-box}
+/* page layout (26 Dec): hero title readable over the water, intro button right under the heading, bigger intro text */
+.fe-block-4da3dd68245485bfa69b{text-shadow:0 2px 14px rgba(4,28,40,.5)}
+.fe-block-4861c922cd14062faefa p{font-size:17px!important;line-height:1.6!important;color:#33464c!important}
+@media (min-width:768px){.fe-64a331f9d4f2f048b7fbb32b{grid-template-rows:repeat(7,minmax(calc(var(--container-width) * var(--row-height-scaling-factor)),auto))!important}.fe-block-0c4cfdbbf53de3e2a8ac{grid-area:6/2/8/6!important}}
+@media (max-width:767px){.fe-64a331f9d4f2f048b7fbb32b{grid-template-rows:repeat(13,minmax(24px,auto))!important}.fe-block-4861c922cd14062faefa{grid-area:5/2/12/10!important}.fe-block-0c4cfdbbf53de3e2a8ac{grid-area:12/2/14/6!important}}
 #fff-explore .card .tx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 #fff-explore .card b{font-size:20px;line-height:1.2}
 #fff-explore .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5;flex:1}
@@ -21,10 +27,9 @@
 <h2>Know it, cook it, support the people who catch it</h2>
 <p class="lead">Look a fish up before you buy it, find a recipe for it, and see which groups to back.</p>
 <div class="grid">
-<a class="card" href="/index"><img src="https://images.squarespace-cdn.com/content/64a331cd8e3e8c5dc376c666/30cd638b-32aa-4cb4-81b9-7905b2229948/ff-EuropeanSardine.jpg?format=1000w" alt="A European sardine, 3D render" loading="lazy"><span class="tx"><b>Fish Index</b><p>128 species rated good choice, think first or avoid, with how to recognize each one, when it's in season and what to buy instead.</p><span class="go">Look up a fish →</span></span></a>
+<a class="card" href="/index"><img src="https://images.squarespace-cdn.com/content/64a331cd8e3e8c5dc376c666/30cd638b-32aa-4cb4-81b9-7905b2229948/ff-EuropeanSardine.jpg?format=1000w" alt="A European sardine, 3D render" loading="lazy" class="fish"><span class="tx"><b>Fish Index</b><p>128 species rated good choice, think first or avoid, with how to recognize each one, when it's in season and what to buy instead.</p><span class="go">Look up a fish →</span></span></a>
 <a class="card" href="/seafood-recipes"><img src="https://images.squarespace-cdn.com/content/64a331cd8e3e8c5dc376c666/3cc33b13-34d3-4ade-92c2-729252a6f045/dish-p-paella.jpg?format=1000w" alt="Seafood paella, 3D render" loading="lazy"><span class="tx"><b>Seafood Recipes</b><p>151 recipes for the fish in the index, from quick weeknight dinners to paella.</p><span class="go">Find a recipe →</span></span></a>
-<a class="card" href="/support-for-communities"><img src="https://images.squarespace-cdn.com/content/64a331cd8e3e8c5dc376c666/24014114-0e7f-4539-8507-bf9a1a3a715f/dish-p-kenkey-with-sardine.jpg?format=1000w" alt="Kenkey with sardine, 3D render" loading="lazy"><span class="tx"><b>Support for Communities</b><p>Groups that look after fishing communities and their seas, from New England to West Africa. Donations go straight to them.</p><span class="go">See who to support →</span></span></a>
+<a class="card" href="/support-for-communities"><img src="https://loicgp22.github.io/efish-aquarium/img/fff-hero-village.jpg" alt="A fishing village beach with painted pirogues, 3D render" loading="lazy"><span class="tx"><b>Support for Communities</b><p>Groups that look after fishing communities and their seas, from New England to West Africa. Donations go straight to them.</p><span class="go">See who to support →</span></span></a>
 </div>
 <div class="more"><a href="/e-fish-in-sea">Games &amp; classroom activities: E-Fish In Sea</a><a href="https://www.instagram.com/fishfriendlyfood/" target="_blank" rel="noopener">@fishfriendlyfood on Instagram</a></div>
 </div></section>
-<script>(function(){var s=document.getElementById('fff-explore');if(!s)return;var fe=s.closest('.fluid-engine');if(fe&&fe.children.length===1){fe.style.gridTemplateRows='none';fe.style.gridAutoRows='auto';fe.style.rowGap='0px';}})();</script>
