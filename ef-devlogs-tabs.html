@@ -27,11 +27,15 @@
 </style>
 <script id="ef-tabs-js">(function(){
   // One activity at a time: the pills under the title and a bar that stays at the top switch between them, instead of one long page.
-  var order=[['ef-ta','Tarifa & almadraba'],['ef-aq','Virtual Aquarium'],['ef-trawler','Trawler'],['ef-light','Light Island'],['ef-farm','Farm Guardians'],['ef-more','More games'],['ef-make','Hands-on'],['ef-devlogs','Dev logs']];
+  var order=[['ef-start','Start here'],['ef-ta','Tarifa & almadraba'],['ef-aq','Lessons + Aquarium'],['ef-trawler','Trawler'],['ef-light','Light Island'],['ef-farm','Farm Guardians'],['ef-more','Coming soon'],['ef-make','Crafts & camp'],['ef-devlogs','Dev logs']];
+  // who it's for, how long, what it runs on: one line under each activity's title
+  var META={'ef-ta':'Ages 10+ · English and Spanish · Phone, tablet or computer · Free, no sign-up','ef-aq':'Ages 6–9, 10–13 and 14+ · Lesson plans and worksheets print · Phone, tablet or computer · Free, no sign-up','ef-trawler':'1 to 30 players · A season takes 10 to 20 minutes · Phone, tablet, computer or smartboard · Free, no sign-up','ef-light':'Browser, Mac, Windows and Android · Free open beta, no ads','ef-farm':'Ages 10+ · Five short levels · Phone, tablet or computer · Free, no sign-up','ef-more':'Not playable yet · Follow along in the dev logs','ef-make':'Ages 6–14 · Run by an adult · Mostly free materials · Print by age'};
   var alias={'ef-learn':'ef-aq','ef-aquarium':'ef-aq'};
   var group={'ef-ta':['ef-ta','ef-tarifa','ef-alm']};   // sections that belong to one tab
   function init(){
     var secs=order.map(function(o){return document.getElementById(o[0])}).filter(Boolean);
+    secs.forEach(function(s){var t=META[s.id];if(!t||s.querySelector('.ef-meta'))return;var h=s.querySelector('h2');var p=document.createElement('p');p.className='ef-meta';p.textContent=t;if(h)h.insertAdjacentElement('afterend',p);else s.insertBefore(p,s.firstChild);});
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#ef-start-"]');if(!a)return;var c=document.getElementById(a.getAttribute('href').slice(1));if(!c)return;document.querySelectorAll('#ef-start .hl').forEach(function(x){x.classList.remove('hl')});c.classList.add('hl');setTimeout(function(){c.classList.remove('hl')},2200);});
     var members=function(s){return (group[s.id]||[s.id]).map(function(i){return document.getElementById(i)}).filter(Boolean);};
     if(secs.length<2||document.getElementById('ef-tabs'))return;
     var bar=document.createElement('nav');bar.id='ef-tabs';bar.setAttribute('aria-label','E-Fish In Sea activities');
@@ -49,7 +53,7 @@
       [].forEach.call(row.children,function(b){var on=b.dataset.t===id;b.classList.toggle('on',on);if(on&&b.scrollIntoView)row.scrollTo({left:b.offsetLeft-row.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});});
       [].forEach.call(document.querySelectorAll('.jump a[href^="#ef-"]'),function(a){var o=owner(a.getAttribute('href').slice(1));a.classList.toggle('on',!!o&&o.sec.id===id);});
       try{window.dispatchEvent(new Event('resize'));}catch(e){}
-      if(scrollTo){var y=scrollTo.getBoundingClientRect().top+window.pageYOffset-topOff()-(scrollTo===bar?0:bar.offsetHeight+8);window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
+      if(scrollTo){/* a tab button or a link to a whole section: go to the top of that tab, not to the bar (the bar is sticky, so its own position is wherever the visitor already is) */var tg=scrollTo;if(tg===bar){var S=secs.filter(function(s){return s.id===id;})[0];var mm=S?members(S).filter(function(m){return m.offsetHeight>0;}):[];tg=mm[0]||S||bar;}var y=tg.getBoundingClientRect().top+window.pageYOffset-topOff()-(tg===bar?0:bar.offsetHeight+8);window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
     }
     row.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;show(b.dataset.t,bar);try{history.replaceState(null,'','#'+b.dataset.t);}catch(_){}} );
     document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#ef-"]');if(!a)return;var o=owner(a.getAttribute('href').slice(1));if(!o)return;e.preventDefault();show(o.sec.id,o.el===o.sec?bar:o.el);try{history.replaceState(null,'','#'+o.el.id);}catch(_){}});
