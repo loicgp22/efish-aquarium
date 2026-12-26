@@ -34,14 +34,14 @@
 </div>
 <script>(function(){
   // the hub sizes itself; a page link like /e-fish-in-sea#ef-aq&place=caribbean&age=mid&tab=ws opens that lesson, and picking a place updates the page link
-  var f=document.getElementById('efAqHub');if(!f)return;
+  var f=document.getElementById('efAqHub');if(!f)return;['wheel','touchmove','keydown'].forEach(function(n){window.addEventListener(n,function(){window.efPin=null;},{passive:true});});
   var m=(location.hash||'').match(/place=[a-z-]+(&age=[a-z]+)?(&tab=[a-z]+)?/);
   if(m)f.src='https://loicgp22.github.io/efish-aquarium/learn.html#'+m[0];
   // a link that names a tab goes straight down to it once the hub is ready, unless the visitor has already started scrolling
   var go=!!(m&&m[2]);if(go)['wheel','touchmove','keydown'].forEach(function(n){window.addEventListener(n,function(){go=false;},{once:true,passive:true});});
   window.addEventListener('message',function(e){
     if(e.origin!=='https://loicgp22.github.io'||e.source!==f.contentWindow)return;var d=e.data||{};
-    if(d.efHubH)f.style.height=Math.max(600,d.efHubH)+'px';
+    if(d.efHubH){f.style.height=Math.max(600,d.efHubH)+'px';/* the hub grows after it loads: keep a link target below it (like the aquarium) in place */var P=window.efPin;if(P&&P.el&&Date.now()-P.t<6000&&(f.compareDocumentPosition(P.el)&4)){window.scrollTo({top:Math.max(0,P.el.getBoundingClientRect().top+window.pageYOffset-P.off)});}}
     if(d.efHubGo&&go){go=false;var bar=document.getElementById('ef-tabs');window.scrollTo({top:f.getBoundingClientRect().top+window.pageYOffset+d.efHubGo-(bar?bar.getBoundingClientRect().height:0)-14,behavior:'smooth'});}
     if(d.efHub&&d.efHub.place){var q='place='+d.efHub.place+(d.efHub.age?'&age='+d.efHub.age:'')+(d.efHub.age&&d.efHub.tab?'&tab='+d.efHub.tab:'');var sec=document.getElementById('ef-aq');if(sec&&getComputedStyle(sec).display!=='none'){try{history.replaceState(null,'','#ef-aq&'+q);}catch(_){}}}
   });
