@@ -1,0 +1,34 @@
+[
+[
+".ffp .hero.photo{background:linear-gradient(180deg,rgba(11,61,76,.35),rgba(11,61,76,.88)),var(--img) center/cover}",
+".ffp .hero .wrap.has-pic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end}\n.ffp .hero .pic{width:clamp(200px,28vw,340px);aspect-ratio:4/3;border-radius:18px;background:#eef5f6 center/cover no-repeat;border:3px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(0,0,0,.28)}\n.ffp .hero .pic.fish{background-size:90% auto}\n@media(max-width:760px){.ffp .hero .wrap.has-pic{grid-template-columns:1fr}.ffp .hero .pic{width:100%;max-width:360px}}"
+],
+[
+"var h='<div class=\"hero'+(r.img?' photo\" style=\"--img:url(\\''+r.img+'?format=1500w\\')':'')+'\"><div class=\"wrap\"><div class=\"crumbs\"><a href=\"/seafood-recipes\">Seafood Recipes</a> / Recipe</div><h1>'+esc(r.t)+'</h1><p class=\"sub\">An original Fish Friendly Food recipe.</p><div class=\"chips\">'+chipsFor(r.sp)+'</div></div></div>';",
+"var h='<div class=\"hero\"><div class=\"wrap'+(r.img?' has-pic':'')+'\"><div><div class=\"crumbs\"><a href=\"/seafood-recipes\">Seafood Recipes</a> / Recipe</div><h1>'+esc(r.t)+'</h1>'+(D[m[1]]?'<p class=\"sub\">'+esc(D[m[1]])+'</p>':'')+'<div class=\"chips\">'+chipsFor(r.sp)+'</div></div>'+(r.img?'<div class=\"pic\" role=\"img\" aria-label=\"'+esc(r.t)+', 3D render\" style=\"background-image:url(\\''+r.img+'?format=750w\\')\"></div>':'')+'</div></div>';"
+],
+[
+"var ing=blocks[0]?texts(blocks[0]):[], st=blocks[1]?texts(blocks[1]):[];",
+"var ing=blocks[0]?texts(blocks[0]):[], st=[]; blocks.slice(1).forEach(function(b){st=st.concat(texts(b).filter(function(x){return x.split(/\\s+/).length>3}))});"
+],
+[
+"var h='<div class=\"hero\"><div class=\"wrap\"><div class=\"crumbs\"><a href=\"/index\">Fish Index</a> / Recipes</div><h1>Recipes for '+esc(s.n||g.id)+'</h1>",
+"var h='<div class=\"hero\"><div class=\"wrap'+(s.img?' has-pic':'')+'\"><div><div class=\"crumbs\"><a href=\"/index\">Fish Index</a> / Recipes</div><h1>Recipes for '+esc(s.n||g.id)+'</h1>"
+],
+[
+"(s.post?'<a class=\"chip\" href=\"'+s.post+'\">Full profile</a>':'')+'</div></div></div>';",
+"(s.post?'<a class=\"chip\" href=\"'+s.post+'\">Full profile</a>':'')+'</div></div>'+(s.img?'<div class=\"pic fish\" role=\"img\" aria-label=\"'+esc(s.n)+', 3D model\" style=\"background-image:url(\\''+s.img+'?format=750w\\')\"></div>':'')+'</div></div>';"
+],
+[
+"d.innerHTML='<div class=\"hero\"'+(s.img?' style=\"background:linear-gradient(180deg,rgba(11,61,76,.4),rgba(11,61,76,.9)),url(\\''+s.img+'?format=1500w\\') center/cover\"':'')+'><div class=\"wrap\"><div class=\"crumbs\">",
+"d.innerHTML='<div class=\"hero\"><div class=\"wrap'+(s.img?' has-pic':'')+'\"><div><div class=\"crumbs\">"
+],
+[
+"'+recs+'</div></div></div><div class=\"main\" style=\"padding-bottom:0\">",
+"'+recs+'</div></div>'+(s.img?'<div class=\"pic fish\" role=\"img\" aria-label=\"'+esc(s.n)+', 3D model\" style=\"background-image:url(\\''+s.img+'?format=750w\\')\"></div>':'')+'</div></div><div class=\"main\" style=\"padding-bottom:0\">"
+],
+[
+"var p=location.pathname.replace(/\\/$/,'');",
+"var p=location.pathname.replace(/\\/$/,'');\nvar D={\"tom-yum-goong\":\"Thailand's hot and sour prawn soup.\",\"paella\":\"Valencia's rice dish, made here with seafood in one wide pan.\",\"fish-tacos\":\"Battered fish in warm tortillas, Baja California style.\",\"summer-salad\":\"A cold salad for hot days, built around anchovies.\",\"pan-fried-anchovies\":\"Fresh anchovies fried fast, the way tapas bars do them.\",\"chermoula-grilled-anchovies\":\"Anchovies in a Moroccan herb and spice marinade, then grilled.\",\"tuna-poke-bowl\":\"Hawaiian-style raw tuna over rice.\",\"seared-tuna-steaks\":\"Tuna seared on the outside and left rare in the middle.\",\"tuna-tartare\":\"Raw tuna, chopped fine and dressed just before serving.\",\"cajun-shrimp-jambalaya\":\"A Louisiana one-pot rice dish with shrimp.\",\"baked-dorada-with-herbs\":\"Gilthead bream baked whole with herbs.\",\"caldeirada-de-peixe\":\"A Portuguese fish stew cooked in layers.\",\"grey-mullet-escabeche\":\"Fried fish kept in a spiced vinegar marinade and eaten cold.\",\"prawn-and-avocado-salad\":\"A light salad of prawns and avocado.\",\"king-prawn-linguine\":\"Linguine with king prawns.\",\"pulpo-a-la-gallega\":\"Galician octopus with paprika, olive oil and coarse salt.\",\"grilled-octopus\":\"Octopus simmered until tender, then charred on the grill.\",\"oysters-with-mignonette\":\"Raw oysters with a sharp shallot and vinegar sauce.\",\"oysters-rockefeller\":\"Oysters baked under a green herb topping, New Orleans style.\",\"grilled-red-mullet\":\"Red mullet grilled whole.\",\"red-mullet-with-salsa\":\"Red mullet with a fresh salsa.\",\"kenkey-with-sardine\":\"Ghanaian fermented corn dough with fried sardines.\",\"fried-stuffed-sardines\":\"Sardines opened flat, stuffed and fried.\",\"spider-crab-bisque\":\"A smooth, rich soup made with spider crab.\",\"spider-crab-stuffed-peppers\":\"Peppers filled with spider crab.\",\"simple-crab-dip\":\"A quick crab dip for bread or crackers.\",\"squid-ink-pasta\":\"A black pasta sauce made with squid and its ink.\",\"grilled-squid\":\"Squid cooked fast over high heat.\"};"
+]
+]
