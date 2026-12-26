@@ -142,7 +142,7 @@ function layout(w) {
   const rows = BANDS.map(() => []);
   for (const n of eco.nodes) rows[bandOf(eco.level[n], n)].push(n);
   const small = w < 640, cap = small ? 5 : clamp(Math.floor(w / 105), 6, 10);
-  const r = clamp(Math.floor(w / cap / 2.7), small ? 15 : 18, 30), lineH = r * 2 + (small ? 34 : 40), bandGap = 18;
+  const r = clamp(Math.floor(w / cap / 2.7), small ? 15 : 18, 30), lineH = r * 2 + (small ? 44 : 50), bandGap = 18;   // room for two-line names
   const pos = {}, bands = []; let y = 26;
   rows.forEach((row, bi) => {
     if (!row.length) return;
@@ -175,7 +175,7 @@ function drawWeb() {
   const nodes = eco.nodes.map(n => {
     const [x, y] = pos[n], dim = focus && !linked.has(n);
     return `<g class="nd${n === focus ? ' sel' : ''}${dim ? ' dim' : ''}" data-k="${esc(n)}" transform="translate(${x},${y})" tabindex="0" role="button" aria-label="${esc(DATA.name(n))}">
-      <circle r="${r + 2}" class="bg"/>${svgIcon(n, r * 0.92)}<text class="nl" y="${r + 14}" text-anchor="middle">${esc(short(DATA.name(n), w < 640 ? 11 : 16))}</text></g>`;
+      <circle r="${r + 2}" class="bg"/>${svgIcon(n, r * 0.92)}${nodeLabel(DATA.name(n), w < 640 ? 11 : 16, r)}</g>`;
   }).join('');
   box.innerHTML = `<svg width="${w}" height="${L.h}" viewBox="0 0 ${w} ${L.h}">
     <defs>${['', 'g', 'o'].map(k => `<marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ah${k}"/></marker>`).join('')}</defs>
@@ -184,6 +184,14 @@ function drawWeb() {
     const go = () => { S.sel = S.sel === g.dataset.k ? null : g.dataset.k; drawWeb(); webSide(); };
     g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
   });
+}
+// a long name goes on two lines (split at the space nearest the middle) instead of being cut off
+function nodeLabel(name, max, r) {
+  const s = String(name).replace(/\s*\(.*\)/, ''), words = s.split(' ');
+  if (s.length <= max || words.length < 2) return `<text class="nl" y="${r + 14}" text-anchor="middle">${esc(short(s, max + 3))}</text>`;
+  let a = s, b = '', m = 1e9;
+  for (let i = 1; i < words.length; i++) { const x = words.slice(0, i).join(' '), y = words.slice(i).join(' '), k = Math.max(x.length, y.length); if (k < m) { m = k; a = x; b = y; } }
+  return `<text class="nl" y="${r + 14}" text-anchor="middle"><tspan x="0">${esc(short(a, max + 3))}</tspan><tspan x="0" dy="11.5">${esc(short(b, max + 3))}</tspan></text>`;
 }
 function short(s, n) { s = String(s).replace(/\s*\(.*\)/, ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 function chains(limit = 3) {
