@@ -209,6 +209,36 @@ body.teacher .fun{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="hud.css">
+<style id="mapfix">
+/* map picker fixes (27 Dec): the open place's name sits above the other pins, flips inward at the map's edges,
+   and on short landscape phones the place info sits beside the map so "Dive in" is visible without scrolling */
+#mapInner .pin:hover,#mapInner .pin.sel{z-index:5}
+.pin span{transform:translateX(calc(-50% + var(--tx,0px)))}
+.pin.lb span{top:calc(100% + 6px)}
+.pin span.wrap{white-space:normal;text-align:center;line-height:1.25}
+#contChips.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+@media (orientation:landscape) and (max-height:540px){
+  #map{padding:10px}
+  #map .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,30%);column-gap:14px;align-items:start;padding:12px 16px}
+  #map .panel>*{grid-column:1/-1}
+  #map .step{font-size:11px}
+  #map h2{font-size:20px;margin-bottom:2px}
+  #map .legend{margin-top:2px;font-size:12px}
+  #contChips{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #contChips::-webkit-scrollbar{display:none}
+  #contChips button{flex:none;padding:5px 9px;font-size:11px;letter-spacing:.06em}
+  #map #mapWrap{grid-column:1;grid-row:4;margin-top:8px;justify-self:center;width:100%;max-width:calc((100dvh - 186px) * 2.4)}
+  #map #pinInfo{grid-column:2;grid-row:4;margin-top:8px;flex-direction:column;align-items:stretch;gap:8px;min-height:0}
+  #map #pinInfo .txt{min-width:0}
+  #map #pinInfo .txt .mute{font-size:13px!important;line-height:1.35;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+  #map #pinInfo button{width:100%}
+}
+@media (orientation:landscape) and (max-height:360px){
+  #map .legend{display:none}
+  #map #mapWrap{max-width:calc((100dvh - 150px) * 2.4)}
+  #map #pinInfo .txt .mute{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+}
+</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -364,7 +394,7 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); addEventListener('resize', () => { if (!$('map').classList.contains('hide')) { chipsHint(); const sel = document.querySelector('#mapInner .pin.sel'); if (sel) tipSide(sel); } }); resize();
 
 // ---------------- model loading
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -951,18 +981,33 @@ function openMap(m) {
     b.onclick = () => { mapCont = c; chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); zoomMap(c); };
     chips.appendChild(b);
   }
-  setTimeout(() => zoomMap(mapCont), 0);
+  setTimeout(() => { zoomMap(mapCont); chipsHint(); }, 0);
+  chips.onscroll = chipsHint;
   for (const r of REGIONS) {
     const b = document.createElement('button'); b.className = 'pin' + (r.fresh ? ' fresh' : '');
     b.style.left = ((r.lon + 180) / 360 * 100) + '%'; b.style.top = ((1 - (r.lat + 70) / 150) * 100) + '%';
     b.innerHTML = `<span>${esc(r.name)}</span>`; b.setAttribute('aria-label', r.name); b.dataset.k = r.key;
-    b.onclick = () => { wrap.querySelectorAll('.pin').forEach(p => p.classList.remove('sel')); b.classList.add('sel'); pinInfo(r); };
+    b.onclick = () => { wrap.querySelectorAll('.pin').forEach(p => p.classList.remove('sel')); b.classList.add('sel'); tipSide(b); pinInfo(r); };
+    b.onmouseenter = () => tipSide(b);
     wrap.appendChild(b);
   }
   $('pinInfo').innerHTML = `<div class="txt mute">Tap a pin to see what lives there.</div>${m === 'quiz' ? '<button id="pWorld">Whole world instead</button>' : ''}`;
   if (m === 'quiz') $('pWorld').onclick = () => { $('map').classList.add('hide'); quizTopics(null); };
   $('map').classList.remove('hide');
 }
+// keep a pin's name label inside the map: below the pin near the top edge, slid sideways near the edges,
+// wrapped onto two lines if it is wider than the map (the open pin draws it 1.35x)
+function tipSide(b) {
+  const sp = b.querySelector('span'), W = $('mapWrap').getBoundingClientRect(), P = b.getBoundingClientRect(); if (!sp) return;
+  const k = 1.35, cx = P.left + P.width / 2;
+  sp.classList.remove('wrap'); sp.style.width = ''; sp.style.setProperty('--tx', '0px');
+  if (sp.offsetWidth * k > W.width - 8) { sp.classList.add('wrap'); sp.style.width = ((W.width - 8) / k) + 'px'; }
+  const w = sp.offsetWidth * k, idealL = cx - w / 2, L = Math.min(Math.max(idealL, W.left + 4), W.right - 4 - w);
+  sp.style.setProperty('--tx', ((L - idealL) / k) + 'px');
+  b.classList.toggle('lb', P.top + P.height / 2 - W.top < (sp.offsetHeight + 12) * k);
+}
+// fade the right end of the place chips while more of them are hidden off to the side
+function chipsHint() { const c = $('contChips'); c.classList.toggle('more', c.scrollLeft + c.clientWidth < c.scrollWidth - 2); }
 function pinInfo(r) {
   const list = SPECIES.filter(s => (s.regions || []).includes(r.key));
   const animals = list.filter(s => !SCENERY_MOVES.has(s.move));
