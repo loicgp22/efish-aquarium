@@ -1,0 +1,3251 @@
+[
+  {
+    "name": "Atlantic Cod",
+    "file": "AtlanticCod",
+    "latin": "Gadus morhua",
+    "lengthMeters": 1.0,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2528,
+    "scales": "cycloid (small, smooth-edged)",
+    "idFeatures": [
+      "3 rounded dorsal fins",
+      "2 anal fins",
+      "single chin barbel",
+      "pale curved lateral line",
+      "square (truncate) tail",
+      "upper jaw overhangs lower",
+      "olive-brown with spots, pale belly",
+      "one gill cover per side",
+      "small cycloid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Atlantic Mackerel",
+    "file": "AtlanticMackerel",
+    "latin": "Scomber scombrus",
+    "lengthMeters": 0.35,
+    "regions": [
+      "north-atlantic",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2572,
+    "scales": "cycloid (tiny, skin feels smooth)",
+    "idFeatures": [
+      "2 widely separated dorsal fins",
+      "5 finlets above and 5 below the tail stalk",
+      "deeply forked tail",
+      "2 small keels on the tail stalk",
+      "20-30 wavy black bars on a blue-green back",
+      "silver-white belly",
+      "streamlined torpedo body",
+      "one gill cover per side",
+      "very small cycloid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "European Sardine",
+    "file": "EuropeanSardine",
+    "latin": "Sardina pilchardus",
+    "lengthMeters": 0.2,
+    "regions": [
+      "mediterranean",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2348,
+    "scales": "cycloid (large, easily lost)",
+    "idFeatures": [
+      "single dorsal fin in the middle of the back",
+      "pelvic fins below the dorsal fin",
+      "forked tail",
+      "row of dark spots along the upper side",
+      "blue-green back, bright silver sides",
+      "sharp keeled belly",
+      "large eye",
+      "one gill cover per side",
+      "large, loose cycloid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "European Anchovy",
+    "file": "EuropeanAnchovy",
+    "latin": "Engraulis encrasicolus",
+    "lengthMeters": 0.15,
+    "regions": [
+      "mediterranean",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2348,
+    "scales": "cycloid (large, easily lost)",
+    "idFeatures": [
+      "pointed snout that overhangs the lower jaw",
+      "very long mouth reaching behind the eye",
+      "single small dorsal fin mid-body",
+      "broad silver stripe along each side",
+      "forked tail",
+      "slender, round body",
+      "one gill cover per side",
+      "large cycloid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Great Barracuda",
+    "file": "GreatBarracuda",
+    "latin": "Sphyraena barracuda",
+    "lengthMeters": 1.2,
+    "regions": [
+      "caribbean",
+      "indian-ocean",
+      "coral-triangle"
+    ],
+    "habitat": "marine",
+    "triangles": 2468,
+    "scales": "cycloid (small)",
+    "idFeatures": [
+      "long, round, torpedo body",
+      "lower jaw sticks out past the upper jaw",
+      "large fang-like teeth",
+      "2 small, widely separated dorsal fins",
+      "dark bars on the upper sides",
+      "black blotches on the lower rear side",
+      "forked tail with white tips",
+      "one gill cover per side",
+      "small cycloid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Mahi Mahi",
+    "file": "MahiMahi",
+    "latin": "Coryphaena hippurus",
+    "lengthMeters": 1.0,
+    "regions": [
+      "caribbean",
+      "coral-triangle",
+      "indian-ocean",
+      "south-atlantic",
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2436,
+    "scales": "cycloid (tiny)",
+    "idFeatures": [
+      "steep, blunt forehead (bull males)",
+      "one very long dorsal fin from head almost to tail",
+      "long anal fin on the rear half",
+      "deeply forked tail",
+      "gold-yellow sides with blue-green back",
+      "small blue spots",
+      "flattened (compressed) body",
+      "one gill cover per side",
+      "tiny cycloid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Atlantic Bluefin Tuna",
+    "file": "AtlanticBluefinTuna",
+    "latin": "Thunnus thynnus",
+    "lengthMeters": 2.0,
+    "regions": [
+      "north-atlantic",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2708,
+    "scales": "cycloid (tiny; a corselet of larger scales behind the head)",
+    "idFeatures": [
+      "2 dorsal fins close together",
+      "8-10 yellow finlets above and 7-9 below the tail stalk",
+      "short pectoral fins",
+      "stiff crescent-shaped tail",
+      "keel on each side of the tail stalk",
+      "very deep, round torpedo body",
+      "dark navy back, silver belly with pale spots",
+      "one gill cover per side",
+      "tiny cycloid scales, bigger ones on the 'corselet' behind the head"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Great White Shark",
+    "file": "GreatWhiteShark",
+    "latin": "Carcharodon carcharias",
+    "lengthMeters": 4.5,
+    "regions": [
+      "north-atlantic",
+      "north-pacific",
+      "south-atlantic",
+      "indian-ocean",
+      "coral-triangle",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2188,
+    "scales": "placoid (dermal denticles: tiny tooth-like scales)",
+    "idFeatures": [
+      "5 gill slits on each side (no gill cover)",
+      "large triangular first dorsal fin",
+      "tiny second dorsal and anal fins",
+      "crescent tail with nearly equal lobes",
+      "keel on each side of the tail stalk",
+      "conical, pointed snout",
+      "mouth underneath the head",
+      "black eye with no visible white",
+      "grey back with a sharp line to a white belly",
+      "long pectoral fins with dark tips underneath",
+      "placoid scales (skin teeth / denticles)"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Red Mullet",
+    "file": "RedMullet",
+    "latin": "Mullus barbatus",
+    "lengthMeters": 0.2,
+    "regions": [
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2412,
+    "scales": "ctenoid (large, with tiny teeth on the rear edge)",
+    "idFeatures": [
+      "2 long barbels under the chin",
+      "steep, almost vertical head profile",
+      "eyes set high on the head",
+      "2 separate dorsal fins",
+      "forked tail",
+      "pink-red body with a paler belly",
+      "small mouth low on the head",
+      "one gill cover per side",
+      "large ctenoid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Gilthead Bream",
+    "file": "GiltheadBream",
+    "latin": "Sparus aurata",
+    "lengthMeters": 0.35,
+    "regions": [
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2420,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "gold band between the eyes",
+      "dark blotch at the top of the gill cover",
+      "deep, oval, flattened body",
+      "one long dorsal fin (spiny front, soft back)",
+      "forked tail with a dark edge",
+      "silver-grey with faint lengthwise lines",
+      "one gill cover per side",
+      "ctenoid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Clownfish (Ocellaris)",
+    "file": "Clownfish",
+    "latin": "Amphiprion ocellaris",
+    "lengthMeters": 0.09,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2548,
+    "scales": "ctenoid (small)",
+    "idFeatures": [
+      "3 white bars (head, middle, tail stalk) edged in black",
+      "bright orange body",
+      "orange fins with black edges",
+      "rounded tail",
+      "notched dorsal fin (spiny + soft)",
+      "short, oval body",
+      "one gill cover per side",
+      "small ctenoid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Blue Tang",
+    "file": "BlueTang",
+    "latin": "Paracanthurus hepatus",
+    "lengthMeters": 0.25,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2436,
+    "scales": "ctenoid (tiny)",
+    "idFeatures": [
+      "royal blue body",
+      "black 'palette' marking with a blue window",
+      "bright yellow tail",
+      "sharp spine ('scalpel') on the tail stalk",
+      "deep, flat, oval body",
+      "long dorsal and anal fins edged in black",
+      "small mouth",
+      "one gill cover per side",
+      "tiny ctenoid scales"
+    ],
+    "body": ""
+  },
+  {
+    "name": "Arctic Char",
+    "file": "ArcticChar",
+    "latin": "Salvelinus alpinus",
+    "lengthMeters": 0.6,
+    "regions": [
+      "arctic",
+      "european-rivers"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "pale pink-cream spots on a dark back",
+      "bright red-orange belly when spawning",
+      "small adipose fin near the tail",
+      "lives farther north than any other freshwater fish"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Greenland Shark",
+    "file": "GreenlandShark",
+    "latin": "Somniosus microcephalus",
+    "lengthMeters": 4.5,
+    "regions": [
+      "arctic",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2052,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "two small dorsal fins of similar size",
+      "no anal fin",
+      "short, rounded snout",
+      "may live over 250 years: the longest-living vertebrate known"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Polar Cod",
+    "file": "PolarCod",
+    "latin": "Boreogadus saida",
+    "lengthMeters": 0.25,
+    "regions": [
+      "arctic"
+    ],
+    "habitat": "marine",
+    "triangles": 2480,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "3 dorsal fins and 2 anal fins, like its cousin the Atlantic cod",
+      "deeply notched tail",
+      "tiny chin barbel",
+      "lives under the Arctic sea ice"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Capelin",
+    "file": "Capelin",
+    "latin": "Mallotus villosus",
+    "lengthMeters": 0.18,
+    "regions": [
+      "arctic",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "small, slim, olive-green and silver",
+      "small adipose fin",
+      "long anal fin",
+      "a key food for whales, seabirds and cod"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Atlantic Wolffish",
+    "file": "AtlanticWolffish",
+    "latin": "Anarhichas lupus",
+    "lengthMeters": 1.2,
+    "regions": [
+      "arctic",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2380,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "big head with fang-like front teeth",
+      "one long dorsal fin from head to tail",
+      "dark vertical bars",
+      "no pelvic fins"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Greenland Halibut",
+    "file": "GreenlandHalibut",
+    "latin": "Reinhardtius hippoglossoides",
+    "lengthMeters": 0.8,
+    "regions": [
+      "arctic",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2316,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "flatfish with both eyes on the right side",
+      "upper eye sits on the top edge of the head",
+      "dark on both sides (most flatfish have a white underside)",
+      "lives in deep, cold water"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "Haddock",
+    "file": "Haddock",
+    "latin": "Melanogrammus aeglefinus",
+    "lengthMeters": 0.6,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2472,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "black lateral line (cod's is pale)",
+      "dark 'thumbprint' blotch above the pectoral fin",
+      "3 dorsal fins, the first tall and pointed",
+      "small chin barbel"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Atlantic Herring",
+    "file": "AtlanticHerring",
+    "latin": "Clupea harengus",
+    "lengthMeters": 0.3,
+    "regions": [
+      "north-atlantic",
+      "arctic"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "single dorsal fin in the middle of the back",
+      "blue-green back and bright silver sides",
+      "forked tail",
+      "lives in huge schools"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Striped Bass",
+    "file": "StripedBass",
+    "latin": "Morone saxatilis",
+    "lengthMeters": 1.0,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "both",
+    "triangles": 2404,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "7-8 dark stripes along silver sides",
+      "2 separate dorsal fins, the first spiny",
+      "swims up rivers from the sea to spawn",
+      "Massachusetts' state saltwater fish"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Bluefish",
+    "file": "Bluefish",
+    "latin": "Pomatomus saltatrix",
+    "lengthMeters": 0.8,
+    "regions": [
+      "north-atlantic",
+      "mediterranean",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2452,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "blue-green back, silver below",
+      "black spot at the base of the pectoral fin",
+      "sharp, triangular teeth",
+      "forked tail"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Atlantic Salmon",
+    "file": "AtlanticSalmon",
+    "latin": "Salmo salar",
+    "lengthMeters": 0.8,
+    "regions": [
+      "north-atlantic",
+      "european-rivers",
+      "arctic"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "small black X-shaped spots, mostly above the lateral line",
+      "small adipose fin",
+      "slightly forked tail",
+      "born in rivers, grows up at sea, returns to spawn"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Winter Flounder",
+    "file": "WinterFlounder",
+    "latin": "Pseudopleuronectes americanus",
+    "lengthMeters": 0.4,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2316,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "right-eyed flatfish: both eyes on the right side",
+      "small mouth",
+      "white blind side, brown camouflaged top side",
+      "lies flat on the sea floor"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "Spiny Dogfish",
+    "file": "SpinyDogfish",
+    "latin": "Squalus acanthias",
+    "lengthMeters": 1.0,
+    "regions": [
+      "north-atlantic",
+      "north-pacific",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2036,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "a sharp spine in front of each of its 2 dorsal fins",
+      "no anal fin",
+      "small white spots on a grey back",
+      "small shark that travels in large schools"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Monkfish (Goosefish)",
+    "file": "Monkfish",
+    "latin": "Lophius americanus",
+    "lengthMeters": 1.2,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2420,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "huge, wide mouth full of needle-like teeth",
+      "a fishing-lure spine on top of its head",
+      "flat, broad body that lies on the sea floor",
+      "ambushes prey with its lure"
+    ],
+    "body": "catfish"
+  },
+  {
+    "name": "Atlantic Halibut",
+    "file": "AtlanticHalibut",
+    "latin": "Hippoglossus hippoglossus",
+    "lengthMeters": 2.0,
+    "regions": [
+      "north-atlantic",
+      "arctic"
+    ],
+    "habitat": "marine",
+    "triangles": 2316,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "the biggest flatfish: can reach over 2 m",
+      "right-eyed: both eyes on the right side",
+      "dark green-brown on top, white underneath",
+      "lateral line arches over the pectoral fin"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "Basking Shark",
+    "file": "BaskingShark",
+    "latin": "Cetorhinus maximus",
+    "lengthMeters": 8.0,
+    "regions": [
+      "north-atlantic",
+      "mediterranean",
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2100,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "second-largest fish in the world",
+      "huge gill slits that nearly circle the head",
+      "swims with its mouth wide open to filter plankton",
+      "pointed snout and crescent tail"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Dusky Grouper",
+    "file": "DuskyGrouper",
+    "latin": "Epinephelus marginatus",
+    "lengthMeters": 1.2,
+    "regions": [
+      "mediterranean",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "big mouth with a jutting lower jaw",
+      "dark brown with pale blotches",
+      "rounded tail with a pale edge",
+      "starts life female and can change to male"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Swordfish",
+    "file": "Swordfish",
+    "latin": "Xiphias gladius",
+    "lengthMeters": 3.0,
+    "regions": [
+      "mediterranean",
+      "north-atlantic",
+      "indian-ocean",
+      "caribbean",
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2408,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "long, flat, sword-like bill",
+      "tall, stiff first dorsal fin",
+      "no pelvic fins and no scales as an adult",
+      "crescent tail with a big keel"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "John Dory",
+    "file": "JohnDory",
+    "latin": "Zeus faber",
+    "lengthMeters": 0.5,
+    "regions": [
+      "mediterranean",
+      "north-atlantic",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2388,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "big black 'thumbprint' spot with a pale ring on each side",
+      "very flat, deep body",
+      "long spiny threads on the dorsal fin",
+      "huge mouth that shoots forward"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Mediterranean Moray",
+    "file": "MediterraneanMoray",
+    "latin": "Muraena helena",
+    "lengthMeters": 1.3,
+    "regions": [
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2284,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "long, snake-like body with no pectoral fins",
+      "dark brown with yellow-white spots",
+      "sharp teeth in an open mouth",
+      "hides in rocky crevices"
+    ],
+    "body": "eel"
+  },
+  {
+    "name": "Salema",
+    "file": "Salema",
+    "latin": "Sarpa salpa",
+    "lengthMeters": 0.35,
+    "regions": [
+      "mediterranean",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2348,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "10-11 golden-yellow stripes along the sides",
+      "grazes on seaweed",
+      "forked tail",
+      "swims in schools in shallow rocky water"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Ornate Wrasse",
+    "file": "OrnateWrasse",
+    "latin": "Thalassoma pavo",
+    "lengthMeters": 0.2,
+    "regions": [
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "bright green with a red-and-blue band behind the head (males)",
+      "blue lines on the head",
+      "long dorsal fin",
+      "one of the most colorful Mediterranean fish"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Red Lionfish",
+    "file": "RedLionfish",
+    "latin": "Pterois volitans",
+    "lengthMeters": 0.35,
+    "regions": [
+      "red-sea",
+      "coral-triangle",
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2436,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "red-and-white zebra stripes",
+      "long, venomous dorsal spines",
+      "huge fan-like pectoral fins",
+      "invasive in the Caribbean and the Mediterranean"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Humphead Wrasse",
+    "file": "HumpheadWrasse",
+    "latin": "Cheilinus undulatus",
+    "lengthMeters": 2.0,
+    "regions": [
+      "red-sea",
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "big bump on the forehead",
+      "thick lips",
+      "green with wavy lines on the face",
+      "one of the largest reef fish (up to 2 m), endangered"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Picasso Triggerfish",
+    "file": "PicassoTriggerfish",
+    "latin": "Rhinecanthus assasi",
+    "lengthMeters": 0.3,
+    "regions": [
+      "red-sea"
+    ],
+    "habitat": "marine",
+    "triangles": 2356,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "bold pattern of black, yellow and blue",
+      "a locking first dorsal spine (the 'trigger')",
+      "swims by waving its dorsal and anal fins",
+      "strong teeth for crushing shells"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Masked Butterflyfish",
+    "file": "MaskedButterflyfish",
+    "latin": "Chaetodon semilarvatus",
+    "lengthMeters": 0.23,
+    "regions": [
+      "red-sea"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "bright golden yellow",
+      "blue-grey 'mask' around the eye",
+      "thin orange vertical lines",
+      "deep, flat, disc-shaped body"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Bluespotted Ribbontail Ray",
+    "file": "BluespottedRibbontailRay",
+    "latin": "Taeniura lymma",
+    "lengthMeters": 0.7,
+    "regions": [
+      "red-sea",
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2036,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "oval disc with bright blue spots",
+      "blue stripes along the tail",
+      "venomous tail spine",
+      "rests on sand near reefs"
+    ],
+    "body": "ray"
+  },
+  {
+    "name": "Queen Angelfish",
+    "file": "QueenAngelfish",
+    "latin": "Holacanthus ciliaris",
+    "lengthMeters": 0.4,
+    "regions": [
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2356,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "blue 'crown' spot on the forehead",
+      "yellow-blue body edged in electric blue",
+      "bright yellow tail",
+      "long trailing tips on the dorsal and anal fins"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Stoplight Parrotfish",
+    "file": "StoplightParrotfish",
+    "latin": "Sparisoma viride",
+    "lengthMeters": 0.6,
+    "regions": [
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2356,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "beak of fused teeth for scraping algae off coral",
+      "yellow spot at the top of the gill cover",
+      "changes color and sex as it grows",
+      "its droppings help make white sand"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Nassau Grouper",
+    "file": "NassauGrouper",
+    "latin": "Epinephelus striatus",
+    "lengthMeters": 0.9,
+    "regions": [
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "5 dark brown vertical bars",
+      "black saddle spot on top of the tail stalk",
+      "dark 'tuning fork' line from snout to dorsal fin",
+      "critically endangered from fishing at spawning gatherings"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Red Snapper",
+    "file": "RedSnapper",
+    "latin": "Lutjanus campechanus",
+    "lengthMeters": 0.8,
+    "regions": [
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2380,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "pinkish-red all over",
+      "pointed snout and triangular head",
+      "red eye",
+      "long, continuous dorsal fin"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Tarpon",
+    "file": "Tarpon",
+    "latin": "Megalops atlanticus",
+    "lengthMeters": 2.0,
+    "regions": [
+      "caribbean",
+      "south-atlantic"
+    ],
+    "habitat": "both",
+    "triangles": 2340,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "huge, mirror-like silver scales",
+      "last dorsal ray stretched into a long thread",
+      "upturned mouth with a bony jaw",
+      "can gulp air from the surface"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Whale Shark",
+    "file": "WhaleShark",
+    "latin": "Rhincodon typus",
+    "lengthMeters": 12.0,
+    "regions": [
+      "caribbean",
+      "indian-ocean",
+      "coral-triangle"
+    ],
+    "habitat": "marine",
+    "triangles": 2068,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "the largest fish in the world (12 m or more)",
+      "white spots and pale stripes on a dark back",
+      "very wide, flat mouth at the front of the head",
+      "filters plankton, harmless to people"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Southern Stingray",
+    "file": "SouthernStingray",
+    "latin": "Hypanus americanus",
+    "lengthMeters": 1.5,
+    "regions": [
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2036,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "diamond-shaped disc",
+      "sharp, venomous spine on a whip-like tail",
+      "buries itself in sand with just its eyes showing",
+      "grey-brown on top, white underneath"
+    ],
+    "body": "ray"
+  },
+  {
+    "name": "Moorish Idol",
+    "file": "MoorishIdol",
+    "latin": "Zanclus cornutus",
+    "lengthMeters": 0.22,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2324,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "very tall, flat body",
+      "long white streamer from the dorsal fin",
+      "bold black, white and yellow bands",
+      "long, tube-like snout"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Blacktip Reef Shark",
+    "file": "BlacktipReefShark",
+    "latin": "Carcharhinus melanopterus",
+    "lengthMeters": 1.6,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean",
+      "red-sea"
+    ],
+    "habitat": "marine",
+    "triangles": 2076,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "black tips on the fins, especially the first dorsal",
+      "pale band along each side",
+      "short, rounded snout",
+      "patrols shallow reef flats"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Giant Trevally",
+    "file": "GiantTrevally",
+    "latin": "Caranx ignobilis",
+    "lengthMeters": 1.5,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean",
+      "red-sea"
+    ],
+    "habitat": "marine",
+    "triangles": 2468,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "steep forehead and deep body",
+      "hard bony scutes along the tail stalk",
+      "crescent tail",
+      "silver-grey hunter that works in packs"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Emperor Angelfish",
+    "file": "EmperorAngelfish",
+    "latin": "Pomacanthus imperator",
+    "lengthMeters": 0.4,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean",
+      "red-sea"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "blue body with thin yellow horizontal stripes",
+      "black 'mask' over the eyes",
+      "yellow tail",
+      "young ones look different: blue with white rings"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Reef Manta Ray",
+    "file": "ReefMantaRay",
+    "latin": "Mobula alfredi",
+    "lengthMeters": 4.0,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2052,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "huge triangular 'wings' (pectoral fins)",
+      "two head fins that unroll to funnel food",
+      "black on top, white belly with dark spots",
+      "filter feeds on plankton; no stinging spine"
+    ],
+    "body": "ray"
+  },
+  {
+    "name": "Mandarinfish",
+    "file": "MandarinFish",
+    "latin": "Synchiropus splendidus",
+    "lengthMeters": 0.06,
+    "regions": [
+      "coral-triangle"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "swirling blue, orange and green pattern",
+      "no scales: slimy skin",
+      "large first dorsal fin in males",
+      "tiny, shy reef fish"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Coelacanth",
+    "file": "Coelacanth",
+    "latin": "Latimeria chalumnae",
+    "lengthMeters": 1.8,
+    "regions": [
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2404,
+    "scales": "cosmoid (thick, ancient scales)",
+    "idFeatures": [
+      "fleshy, limb-like lobed fins",
+      "3-lobed tail with a small middle tassel",
+      "deep blue with white spots",
+      "a 'living fossil' once thought extinct"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Indo-Pacific Sailfish",
+    "file": "Sailfish",
+    "latin": "Istiophorus platypterus",
+    "lengthMeters": 3.0,
+    "regions": [
+      "indian-ocean",
+      "coral-triangle",
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2408,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "huge sail-like dorsal fin",
+      "long, round bill",
+      "blue bars and spots on the sides",
+      "one of the fastest fish in the ocean"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Indian Mackerel",
+    "file": "IndianMackerel",
+    "latin": "Rastrelliger kanagurta",
+    "lengthMeters": 0.3,
+    "regions": [
+      "indian-ocean",
+      "coral-triangle",
+      "red-sea"
+    ],
+    "habitat": "marine",
+    "triangles": 2572,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "5 finlets above and below the tail stalk",
+      "a row of dark spots along the upper side",
+      "a thin golden stripe along the side",
+      "an important food fish in South and Southeast Asia"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Yellowfin Tuna",
+    "file": "YellowfinTuna",
+    "latin": "Thunnus albacares",
+    "lengthMeters": 1.8,
+    "regions": [
+      "indian-ocean",
+      "caribbean",
+      "coral-triangle",
+      "south-atlantic",
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2740,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "very long yellow second dorsal and anal fins",
+      "bright yellow finlets",
+      "gold stripe along the side",
+      "torpedo body and crescent tail"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Chinook Salmon",
+    "file": "ChinookSalmon",
+    "latin": "Oncorhynchus tshawytscha",
+    "lengthMeters": 1.0,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "black spots on the back and on both lobes of the tail",
+      "black gums at the base of the teeth",
+      "small adipose fin",
+      "the largest Pacific salmon"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Sockeye Salmon",
+    "file": "SockeyeSalmon",
+    "latin": "Oncorhynchus nerka",
+    "lengthMeters": 0.7,
+    "regions": [
+      "north-pacific",
+      "nw-pacific"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "bright red body and green head when spawning",
+      "males grow a hump and a hooked jaw",
+      "small adipose fin",
+      "blue-silver at sea before turning red in rivers"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Pacific Halibut",
+    "file": "PacificHalibut",
+    "latin": "Hippoglossus stenolepis",
+    "lengthMeters": 2.0,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2316,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "giant right-eyed flatfish",
+      "diamond-shaped body with a crescent-shaped tail",
+      "dark mottled top, white underside",
+      "high-arching lateral line"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "Garibaldi",
+    "file": "Garibaldi",
+    "latin": "Hypsypops rubicundus",
+    "lengthMeters": 0.3,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "bright solid orange",
+      "California's state marine fish",
+      "males guard a nest in the kelp",
+      "young ones have bright blue spots"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Lingcod",
+    "file": "Lingcod",
+    "latin": "Ophiodon elongatus",
+    "lengthMeters": 1.2,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2476,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "huge mouth with sharp teeth",
+      "long dorsal fin with a deep notch in the middle",
+      "mottled brown and green blotches",
+      "some have blue-green flesh"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Copper Rockfish",
+    "file": "CopperRockfish",
+    "latin": "Sebastes caurinus",
+    "lengthMeters": 0.5,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2428,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "copper-orange with pale blotches",
+      "spiny head and dorsal fin",
+      "pale stripe along the rear half of the lateral line",
+      "can live 50 years"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Leopard Shark",
+    "file": "LeopardShark",
+    "latin": "Triakis semifasciata",
+    "lengthMeters": 1.5,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2052,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "dark saddles and spots like a leopard",
+      "two dorsal fins of similar size",
+      "lives in shallow bays and kelp forests",
+      "harmless to people"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Pacific Saury",
+    "file": "PacificSaury",
+    "latin": "Cololabis saira",
+    "lengthMeters": 0.35,
+    "regions": [
+      "nw-pacific",
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2520,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long, slim body with a small pointed beak",
+      "dorsal and anal fins far back, followed by finlets",
+      "blue back, silver belly",
+      "a favorite autumn fish in Japan (sanma)"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Japanese Amberjack",
+    "file": "JapaneseAmberjack",
+    "latin": "Seriola quinqueradiata",
+    "lengthMeters": 1.0,
+    "regions": [
+      "nw-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2404,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "yellow stripe from the eye to the tail",
+      "streamlined torpedo body",
+      "forked, yellow-tinted tail",
+      "farmed in Japan as hamachi (buri when grown)"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Red Sea Bream (Madai)",
+    "file": "RedSeaBream",
+    "latin": "Pagrus major",
+    "lengthMeters": 0.8,
+    "regions": [
+      "nw-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2380,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "pink-red body with tiny blue spots",
+      "deep, oval body",
+      "a symbol of good luck and celebration in Japan",
+      "forked tail with a dark edge"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Tiger Puffer (Fugu)",
+    "file": "TigerPuffer",
+    "latin": "Takifugu rubripes",
+    "lengthMeters": 0.6,
+    "regions": [
+      "nw-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2348,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "can puff up into a ball",
+      "big black spot ringed in white behind the pectoral fin",
+      "beak of fused teeth",
+      "contains a deadly toxin; only licensed chefs may prepare it"
+    ],
+    "body": "puffer"
+  },
+  {
+    "name": "Japanese Eel",
+    "file": "JapaneseEel",
+    "latin": "Anguilla japonica",
+    "lengthMeters": 0.8,
+    "regions": [
+      "nw-pacific"
+    ],
+    "habitat": "both",
+    "triangles": 2300,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "snake-like body",
+      "dorsal fin starts well behind the pectoral fins",
+      "spawns far out in the Pacific, grows up in rivers",
+      "endangered by overfishing of young 'glass eels'"
+    ],
+    "body": "eel"
+  },
+  {
+    "name": "Chum Salmon",
+    "file": "ChumSalmon",
+    "latin": "Oncorhynchus keta",
+    "lengthMeters": 0.8,
+    "regions": [
+      "nw-pacific",
+      "north-pacific"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "purple and green 'calico' bars when spawning",
+      "big teeth in breeding males",
+      "small adipose fin",
+      "found on both sides of the North Pacific"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Peruvian Anchoveta",
+    "file": "PeruvianAnchoveta",
+    "latin": "Engraulis ringens",
+    "lengthMeters": 0.2,
+    "regions": [
+      "humboldt"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "the world's biggest single-species fishery",
+      "silver stripe along the side",
+      "overhanging snout and very long mouth",
+      "feeds on plankton in the cold Humboldt Current"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Chilean Jack Mackerel",
+    "file": "ChileanJackMackerel",
+    "latin": "Trachurus murphyi",
+    "lengthMeters": 0.6,
+    "regions": [
+      "humboldt"
+    ],
+    "habitat": "marine",
+    "triangles": 2404,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "a row of bony scutes along the whole lateral line",
+      "dark spot on the gill cover",
+      "forked tail",
+      "huge schools across the South Pacific"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Orange Roughy",
+    "file": "OrangeRoughy",
+    "latin": "Hoplostethus atlanticus",
+    "lengthMeters": 0.5,
+    "regions": [
+      "humboldt",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2380,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "brick-red to orange body",
+      "big bony head with large eyes",
+      "can live over 100 years in the deep sea",
+      "slow growth makes it easy to overfish"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Snoek",
+    "file": "Snoek",
+    "latin": "Thyrsites atun",
+    "lengthMeters": 1.0,
+    "regions": [
+      "south-atlantic",
+      "humboldt"
+    ],
+    "habitat": "marine",
+    "triangles": 2540,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long, slender silver body",
+      "long, low spiny dorsal fin",
+      "small finlets near the tail",
+      "sharp, fang-like teeth"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Cape Hake",
+    "file": "CapeHake",
+    "latin": "Merluccius capensis",
+    "lengthMeters": 0.8,
+    "regions": [
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2420,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long, silvery grey body",
+      "short first dorsal fin, long second dorsal and anal fins",
+      "big mouth with sharp teeth",
+      "South Africa's most valuable fishery"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Blue Shark",
+    "file": "BlueShark",
+    "latin": "Prionace glauca",
+    "lengthMeters": 3.0,
+    "regions": [
+      "south-atlantic",
+      "north-atlantic",
+      "north-pacific",
+      "indian-ocean",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2052,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "bright indigo-blue back and white belly",
+      "very long, narrow pectoral fins",
+      "slender body with a long, pointed snout",
+      "crosses whole oceans"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Sand Tiger Shark",
+    "file": "SandTigerShark",
+    "latin": "Carcharias taurus",
+    "lengthMeters": 3.0,
+    "regions": [
+      "south-atlantic",
+      "north-atlantic",
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2100,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "ragged teeth that stick out even with the mouth closed",
+      "two dorsal fins of nearly equal size",
+      "brown spots on a sandy body",
+      "gulps air to float still in the water"
+    ],
+    "body": "shark"
+  },
+  {
+    "name": "Round Sardinella",
+    "file": "RoundSardinella",
+    "latin": "Sardinella aurita",
+    "lengthMeters": 0.25,
+    "regions": [
+      "south-atlantic",
+      "mediterranean",
+      "caribbean"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "the most important food fish for West African coastal communities",
+      "thin golden line along the side",
+      "single dorsal fin in the middle",
+      "forked tail"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Antarctic Toothfish",
+    "file": "AntarcticToothfish",
+    "latin": "Dissostichus mawsoni",
+    "lengthMeters": 1.8,
+    "regions": [
+      "southern-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2428,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "antifreeze proteins in its blood",
+      "two dorsal fins",
+      "large mouth and big eyes",
+      "top fish predator of the Ross Sea"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Patagonian Toothfish",
+    "file": "PatagonianToothfish",
+    "latin": "Dissostichus eleginoides",
+    "lengthMeters": 1.8,
+    "regions": [
+      "southern-ocean",
+      "humboldt"
+    ],
+    "habitat": "marine",
+    "triangles": 2428,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "sold in restaurants as 'Chilean sea bass'",
+      "lives 1-3 km deep",
+      "two dorsal fins",
+      "can live about 50 years"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Mackerel Icefish",
+    "file": "MackerelIcefish",
+    "latin": "Champsocephalus gunnari",
+    "lengthMeters": 0.5,
+    "regions": [
+      "southern-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2408,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "see-through blood with no red blood cells",
+      "pale, almost translucent body",
+      "long, duck-like snout",
+      "lives in water below 0 \u00b0C"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Antarctic Silverfish",
+    "file": "AntarcticSilverfish",
+    "latin": "Pleuragramma antarcticum",
+    "lengthMeters": 0.25,
+    "regions": [
+      "southern-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "small silver fish, the 'sardine' of Antarctica",
+      "eaten by penguins, seals and whales",
+      "lays its eggs under the sea ice",
+      "has no swim bladder: fat helps it float"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Lake Trout",
+    "file": "LakeTrout",
+    "latin": "Salvelinus namaycush",
+    "lengthMeters": 0.9,
+    "regions": [
+      "great-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "light cream spots all over a dark body",
+      "deeply forked tail (unlike other chars)",
+      "small adipose fin",
+      "lives in cold, deep lakes"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Walleye",
+    "file": "Walleye",
+    "latin": "Sander vitreus",
+    "lengthMeters": 0.7,
+    "regions": [
+      "great-lakes",
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2468,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "big, glassy eyes that see in dim water",
+      "2 separate dorsal fins, the first spiny",
+      "white tip on the lower lobe of the tail",
+      "sharp teeth"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Yellow Perch",
+    "file": "YellowPerch",
+    "latin": "Perca flavescens",
+    "lengthMeters": 0.3,
+    "regions": [
+      "great-lakes",
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2420,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "6-8 dark vertical bars on a yellow body",
+      "2 separate dorsal fins (spiny, then soft)",
+      "orange-red lower fins at spawning time",
+      "travels in schools"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Lake Sturgeon",
+    "file": "LakeSturgeon",
+    "latin": "Acipenser fulvescens",
+    "lengthMeters": 1.8,
+    "regions": [
+      "great-lakes",
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2408,
+    "scales": "scutes (bony plates)",
+    "idFeatures": [
+      "5 rows of bony plates (scutes) instead of scales",
+      "4 barbels under a pointed snout",
+      "shark-like tail with a longer upper lobe",
+      "can live over 150 years"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Sea Lamprey",
+    "file": "SeaLamprey",
+    "latin": "Petromyzon marinus",
+    "lengthMeters": 0.8,
+    "regions": [
+      "great-lakes",
+      "north-atlantic"
+    ],
+    "habitat": "both",
+    "triangles": 2340,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "round, sucking mouth full of teeth, but no jaws",
+      "7 gill openings in a row",
+      "no paired fins",
+      "invasive in the Great Lakes, where it feeds on lake trout"
+    ],
+    "body": "eel"
+  },
+  {
+    "name": "Smallmouth Bass",
+    "file": "SmallmouthBass",
+    "latin": "Micropterus dolomieu",
+    "lengthMeters": 0.5,
+    "regions": [
+      "great-lakes",
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2380,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "bronze-brown with faint vertical bars",
+      "mouth ends below the eye, not past it",
+      "dorsal fin joined with a shallow notch",
+      "red-orange eyes"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Muskellunge",
+    "file": "Muskellunge",
+    "latin": "Esox masquinongy",
+    "lengthMeters": 1.3,
+    "regions": [
+      "great-lakes",
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2408,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "dorsal and anal fins far back near the tail",
+      "duck-bill snout full of teeth",
+      "dark bars or spots on a light body",
+      "pointed tail lobes (a pike's are rounder)"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Round Goby",
+    "file": "RoundGoby",
+    "latin": "Neogobius melanostomus",
+    "lengthMeters": 0.15,
+    "regions": [
+      "great-lakes",
+      "european-rivers"
+    ],
+    "habitat": "both",
+    "triangles": 2404,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "black spot on the first dorsal fin",
+      "pelvic fins joined into a suction disc",
+      "frog-like face with eyes on top",
+      "invasive in the Great Lakes; native to the Black and Caspian seas"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Lake Whitefish",
+    "file": "LakeWhitefish",
+    "latin": "Coregonus clupeaformis",
+    "lengthMeters": 0.5,
+    "regions": [
+      "great-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "small head with an overhanging snout",
+      "humped back in big adults",
+      "small adipose fin",
+      "important food fish of the Great Lakes"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "American Paddlefish",
+    "file": "Paddlefish",
+    "latin": "Polyodon spathula",
+    "lengthMeters": 1.5,
+    "regions": [
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2372,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "long, paddle-shaped snout covered in sensors",
+      "huge mouth that filters plankton",
+      "smooth skin with almost no scales",
+      "shark-like tail"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Channel Catfish",
+    "file": "ChannelCatfish",
+    "latin": "Ictalurus punctatus",
+    "lengthMeters": 0.7,
+    "regions": [
+      "mississippi",
+      "great-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2476,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "8 barbels ('whiskers') around the mouth",
+      "deeply forked tail",
+      "adipose fin and smooth skin with no scales",
+      "scattered black spots on young fish"
+    ],
+    "body": "catfish"
+  },
+  {
+    "name": "Alligator Gar",
+    "file": "AlligatorGar",
+    "latin": "Atractosteus spatula",
+    "lengthMeters": 2.5,
+    "regions": [
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2408,
+    "scales": "ganoid (hard, diamond-shaped)",
+    "idFeatures": [
+      "broad, alligator-like snout with two rows of teeth",
+      "armor of hard, diamond-shaped scales",
+      "dorsal and anal fins far back near the tail",
+      "can breathe air"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Largemouth Bass",
+    "file": "LargemouthBass",
+    "latin": "Micropterus salmoides",
+    "lengthMeters": 0.6,
+    "regions": [
+      "mississippi",
+      "great-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2420,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "upper jaw reaches past the back of the eye",
+      "dark, blotchy stripe along the side",
+      "deep notch between the spiny and soft dorsal fins",
+      "the most popular sport fish in the US"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Bluegill",
+    "file": "Bluegill",
+    "latin": "Lepomis macrochirus",
+    "lengthMeters": 0.2,
+    "regions": [
+      "mississippi",
+      "great-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2380,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "dark blue-black 'ear' flap on the gill cover",
+      "round, flat body",
+      "orange-yellow breast",
+      "dark spot at the back of the dorsal fin"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Silver Carp",
+    "file": "SilverCarp",
+    "latin": "Hypophthalmichthys molitrix",
+    "lengthMeters": 0.9,
+    "regions": [
+      "mississippi"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "eyes set low on the head",
+      "upturned mouth",
+      "leaps out of the water when startled by boats",
+      "invasive in the Mississippi; native to China"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Arapaima (Pirarucu)",
+    "file": "Arapaima",
+    "latin": "Arapaima gigas",
+    "lengthMeters": 3.0,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2348,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "one of the biggest freshwater fish (up to 3 m)",
+      "red-edged scales toward the tail",
+      "dorsal and anal fins far back near the tail",
+      "comes up to breathe air every 10-20 minutes"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Red-bellied Piranha",
+    "file": "RedBelliedPiranha",
+    "latin": "Pygocentrus nattereri",
+    "lengthMeters": 0.3,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2420,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "red-orange belly",
+      "jutting lower jaw with razor-sharp triangular teeth",
+      "small adipose fin",
+      "deep, flat body"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Tambaqui",
+    "file": "Tambaqui",
+    "latin": "Colossoma macropomum",
+    "lengthMeters": 0.9,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2372,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "eats fruits and seeds that fall into flooded forests",
+      "dark belly and fins",
+      "teeth like human molars",
+      "a big cousin of the piranhas"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Electric Eel",
+    "file": "ElectricEel",
+    "latin": "Electrophorus electricus",
+    "lengthMeters": 2.0,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2244,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "can give a shock of up to 860 volts",
+      "no dorsal fin: a long anal fin ripples underneath",
+      "actually a knifefish, not a true eel",
+      "gulps air from the surface"
+    ],
+    "body": "eel"
+  },
+  {
+    "name": "Silver Arowana",
+    "file": "SilverArowana",
+    "latin": "Osteoglossum bicirrhosum",
+    "lengthMeters": 0.9,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2340,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "two barbels at the tip of the chin",
+      "upturned mouth",
+      "long dorsal and anal fins reaching the tail",
+      "can leap 2 m out of the water to catch insects"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Neon Tetra",
+    "file": "NeonTetra",
+    "latin": "Paracheirodon innesi",
+    "lengthMeters": 0.03,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "glowing blue-green stripe along the side",
+      "red stripe on the lower rear half",
+      "tiny: about 3 cm long",
+      "lives in dark blackwater streams"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Discus",
+    "file": "Discus",
+    "latin": "Symphysodon aequifasciatus",
+    "lengthMeters": 0.15,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2364,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "round, flat, disc-shaped body",
+      "wavy blue lines on brown-red",
+      "parents feed their babies with slime from their skin",
+      "9 dark vertical bars"
+    ],
+    "body": "disc"
+  },
+  {
+    "name": "Redtail Catfish",
+    "file": "RedtailCatfish",
+    "latin": "Phractocephalus hemioliopterus",
+    "lengthMeters": 1.3,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2444,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "bright red-orange tail",
+      "dark back with a white stripe along the belly",
+      "long whiskers",
+      "can grow to 1.3 m"
+    ],
+    "body": "catfish"
+  },
+  {
+    "name": "Ocellate River Stingray",
+    "file": "OcellateRiverStingray",
+    "latin": "Potamotrygon motoro",
+    "lengthMeters": 0.5,
+    "regions": [
+      "amazon"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2036,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "orange eye-spots ringed in black",
+      "round disc",
+      "venomous tail spine",
+      "one of the few rays that live only in fresh water"
+    ],
+    "body": "ray"
+  },
+  {
+    "name": "Nile Perch",
+    "file": "NilePerch",
+    "latin": "Lates niloticus",
+    "lengthMeters": 1.8,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2420,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "giant predator, up to 2 m long",
+      "humped back and dipped forehead",
+      "spiny and soft dorsal fins almost separate",
+      "brought into Lake Victoria, where it wiped out many native fish"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Nile Tilapia",
+    "file": "NileTilapia",
+    "latin": "Oreochromis niloticus",
+    "lengthMeters": 0.5,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2372,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "dark vertical stripes on the tail fin",
+      "one long dorsal fin, spiny in front",
+      "mothers carry eggs and babies in their mouths",
+      "one of the most farmed fish in the world"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "African Tigerfish",
+    "file": "AfricanTigerfish",
+    "latin": "Hydrocynus vittatus",
+    "lengthMeters": 0.8,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2412,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "huge, dagger-like teeth",
+      "black horizontal stripes on silver",
+      "red-orange fins",
+      "can catch birds in flight"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Elephantnose Fish",
+    "file": "ElephantnoseFish",
+    "latin": "Gnathonemus petersii",
+    "lengthMeters": 0.25,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2360,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long, trunk-like chin for probing the mud",
+      "makes weak electric fields to find food and 'talk'",
+      "dorsal and anal fins far back",
+      "two pale bars between the dorsal and anal fins"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Electric Yellow Cichlid",
+    "file": "ElectricYellowCichlid",
+    "latin": "Labidochromis caeruleus",
+    "lengthMeters": 0.1,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2340,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "bright lemon-yellow body",
+      "black edge on the dorsal fin",
+      "lives on the rocky shores of Lake Malawi",
+      "one of hundreds of cichlids found only in Lake Malawi"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Marbled Lungfish",
+    "file": "MarbledLungfish",
+    "latin": "Protopterus aethiopicus",
+    "lengthMeters": 1.5,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2252,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "thread-like paired fins",
+      "breathes air with lungs",
+      "survives droughts sealed in a mud cocoon",
+      "long, eel-like body"
+    ],
+    "body": "eel"
+  },
+  {
+    "name": "Electric Catfish",
+    "file": "ElectricCatfish",
+    "latin": "Malapterurus electricus",
+    "lengthMeters": 0.5,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2428,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "can give a shock of up to 350 volts",
+      "no dorsal fin, just a small adipose fin",
+      "6 barbels around the mouth",
+      "sausage-shaped body"
+    ],
+    "body": "catfish"
+  },
+  {
+    "name": "Mekong Giant Catfish",
+    "file": "MekongGiantCatfish",
+    "latin": "Pangasianodon gigas",
+    "lengthMeters": 2.7,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2372,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "one of the biggest freshwater fish (up to 3 m)",
+      "no barbels as an adult",
+      "eyes set low on the head",
+      "critically endangered"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Giant Barb",
+    "file": "GiantBarb",
+    "latin": "Catlocarpio siamensis",
+    "lengthMeters": 1.5,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "huge head and big scales",
+      "the largest member of the carp family",
+      "critically endangered",
+      "national fish of Cambodia"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Giant Freshwater Stingray",
+    "file": "GiantFreshwaterStingray",
+    "latin": "Urogymnus polylepis",
+    "lengthMeters": 2.0,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2036,
+    "scales": "placoid (tiny skin teeth)",
+    "idFeatures": [
+      "one of the biggest freshwater fish (disc up to 2 m wide)",
+      "round disc with a pointed snout",
+      "long, thin tail with a venomous spine",
+      "lives on sandy river bottoms"
+    ],
+    "body": "ray"
+  },
+  {
+    "name": "Siamese Fighting Fish (Betta)",
+    "file": "SiameseFightingFish",
+    "latin": "Betta splendens",
+    "lengthMeters": 0.06,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2348,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "long, flowing fins (in pet varieties)",
+      "males flare their gill covers to show off",
+      "breathes air from the surface",
+      "lives in rice paddies and slow streams"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Striped Snakehead",
+    "file": "StripedSnakehead",
+    "latin": "Channa striata",
+    "lengthMeters": 0.9,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "flat, snake-like head with big scales",
+      "very long dorsal and anal fins",
+      "breathes air and can survive in mud",
+      "farmed and eaten across Southeast Asia"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Clown Featherback",
+    "file": "ClownFeatherback",
+    "latin": "Chitala ornata",
+    "lengthMeters": 0.8,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2276,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "row of black, white-ringed eye-spots",
+      "humped back with a tiny feather-like dorsal fin",
+      "very long anal fin that ripples to swim",
+      "knife-shaped body"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Beluga Sturgeon",
+    "file": "BelugaSturgeon",
+    "latin": "Huso huso",
+    "lengthMeters": 4.0,
+    "regions": [
+      "european-rivers"
+    ],
+    "habitat": "both",
+    "triangles": 2408,
+    "scales": "scutes (bony plates)",
+    "idFeatures": [
+      "the biggest sturgeon: can pass 6 m",
+      "rows of bony scutes",
+      "4 flattened barbels under the snout",
+      "critically endangered, hunted for caviar"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Wels Catfish",
+    "file": "WelsCatfish",
+    "latin": "Silurus glanis",
+    "lengthMeters": 2.5,
+    "regions": [
+      "european-rivers"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2428,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "2 very long whiskers plus 4 short ones",
+      "tiny dorsal fin and a very long anal fin",
+      "huge mouth",
+      "Europe's biggest freshwater fish (over 2.5 m)"
+    ],
+    "body": "catfish"
+  },
+  {
+    "name": "Northern Pike",
+    "file": "NorthernPike",
+    "latin": "Esox lucius",
+    "lengthMeters": 1.0,
+    "regions": [
+      "european-rivers",
+      "great-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2408,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "duck-bill snout with many sharp teeth",
+      "pale, bean-shaped spots on a green body",
+      "dorsal and anal fins far back near the tail",
+      "ambush hunter that waits in the weeds"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "European Perch",
+    "file": "EuropeanPerch",
+    "latin": "Perca fluviatilis",
+    "lengthMeters": 0.35,
+    "regions": [
+      "european-rivers",
+      "baikal"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2420,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "5-8 dark vertical bars on a green-gold body",
+      "black spot at the rear of the spiny first dorsal fin",
+      "bright red-orange pelvic and anal fins",
+      "2 separate dorsal fins"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Common Carp",
+    "file": "CommonCarp",
+    "latin": "Cyprinus carpio",
+    "lengthMeters": 0.8,
+    "regions": [
+      "european-rivers",
+      "mississippi",
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2396,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "2 pairs of barbels at the corners of the mouth",
+      "long dorsal fin with a toothed spine in front",
+      "big golden-bronze scales",
+      "farmed in Europe and Asia for thousands of years"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Brown Trout",
+    "file": "BrownTrout",
+    "latin": "Salmo trutta",
+    "lengthMeters": 0.6,
+    "regions": [
+      "european-rivers"
+    ],
+    "habitat": "both",
+    "triangles": 2356,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "black and red spots with pale halos",
+      "red-orange tip on the adipose fin",
+      "square-ish tail",
+      "the sea-going form is called sea trout"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "European Eel",
+    "file": "EuropeanEel",
+    "latin": "Anguilla anguilla",
+    "lengthMeters": 0.8,
+    "regions": [
+      "european-rivers",
+      "mediterranean",
+      "north-atlantic"
+    ],
+    "habitat": "both",
+    "triangles": 2300,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "snake-like body with tiny scales",
+      "dorsal fin starts far behind the head",
+      "born in the Sargasso Sea; migrates thousands of km",
+      "critically endangered"
+    ],
+    "body": "eel"
+  },
+  {
+    "name": "Zander",
+    "file": "Zander",
+    "latin": "Sander lucioperca",
+    "lengthMeters": 0.8,
+    "regions": [
+      "european-rivers"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2468,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "glassy eyes and sharp fangs",
+      "dark saddles on a grey-green back",
+      "2 separate dorsal fins with spotted membranes",
+      "Europe's cousin of the walleye"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Grayling",
+    "file": "Grayling",
+    "latin": "Thymallus thymallus",
+    "lengthMeters": 0.4,
+    "regions": [
+      "european-rivers",
+      "baikal"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2372,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "huge sail-like dorsal fin, purple with red spots",
+      "small black spots near the head",
+      "small adipose fin",
+      "needs clean, cold, flowing water"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Baikal Omul",
+    "file": "BaikalOmul",
+    "latin": "Coregonus migratorius",
+    "lengthMeters": 0.4,
+    "regions": [
+      "baikal"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "found only in Lake Baikal",
+      "silver body with a small head",
+      "small adipose fin",
+      "the lake's most important food fish"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Golomyanka (Baikal Oilfish)",
+    "file": "Golomyanka",
+    "latin": "Comephorus baicalensis",
+    "lengthMeters": 0.2,
+    "regions": [
+      "baikal"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2348,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "see-through pinkish body, about 35% fat",
+      "huge, wing-like pectoral fins",
+      "no scales and no swim bladder",
+      "found only in Lake Baikal; gives birth to live young"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Siberian Sturgeon",
+    "file": "SiberianSturgeon",
+    "latin": "Acipenser baerii",
+    "lengthMeters": 1.5,
+    "regions": [
+      "baikal"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2408,
+    "scales": "scutes (bony plates)",
+    "idFeatures": [
+      "rows of bony scutes",
+      "4 barbels under the snout",
+      "lives in Siberian rivers and Lake Baikal",
+      "endangered in the wild"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Murray Cod",
+    "file": "MurrayCod",
+    "latin": "Maccullochella peelii",
+    "lengthMeters": 1.0,
+    "regions": [
+      "murray-darling"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2436,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "green-yellow with dark mottling",
+      "huge mouth",
+      "rounded tail and fins edged in white",
+      "Australia's largest freshwater fish"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Golden Perch",
+    "file": "GoldenPerch",
+    "latin": "Macquaria ambigua",
+    "lengthMeters": 0.5,
+    "regions": [
+      "murray-darling"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2396,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "golden-yellow body",
+      "small head and deep, humped back",
+      "rounded tail",
+      "swims long distances upstream after floods"
+    ],
+    "body": "heavy"
+  },
+  {
+    "name": "Australian Lungfish",
+    "file": "AustralianLungfish",
+    "latin": "Neoceratodus forsteri",
+    "lengthMeters": 1.5,
+    "regions": [
+      "murray-darling"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2316,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "paddle-shaped, flipper-like fins",
+      "big scales on a long body",
+      "breathes air with a single lung",
+      "one of the oldest living vertebrate species"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Alaska Pollock",
+    "file": "AlaskaPollock",
+    "latin": "Gadus chalcogrammus",
+    "lengthMeters": 0.9,
+    "regions": [
+      "north-pacific",
+      "nw-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2460,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "3 dorsal and 2 anal fins, like its cousin the cod",
+      "lower jaw sticks out a little; tiny or no chin barbel",
+      "olive-brown back with faint mottling",
+      "the world's biggest whitefish catch: fish sticks and imitation crab"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Saithe (Pollock)",
+    "file": "Saithe",
+    "latin": "Pollachius virens",
+    "lengthMeters": 1.1,
+    "regions": [
+      "north-atlantic",
+      "arctic"
+    ],
+    "habitat": "marine",
+    "triangles": 2468,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "dark green-black back",
+      "pale, straight lateral line",
+      "lower jaw sticks out; tiny chin barbel only on young fish",
+      "3 dorsal fins and 2 anal fins"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Blue Whiting",
+    "file": "BlueWhiting",
+    "latin": "Micromesistius poutassou",
+    "lengthMeters": 0.4,
+    "regions": [
+      "north-atlantic",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2444,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "3 dorsal fins with wide gaps between them",
+      "black spot at the base of the pectoral fin",
+      "lower jaw sticks out",
+      "caught in huge numbers, mostly for fishmeal and fish oil"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "European Hake",
+    "file": "EuropeanHake",
+    "latin": "Merluccius merluccius",
+    "lengthMeters": 1.0,
+    "regions": [
+      "north-atlantic",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2420,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long, slim silvery-grey body",
+      "short first dorsal fin, long second dorsal and anal fins",
+      "black inside of the mouth",
+      "Spain's favourite fish (merluza)"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Argentine Hake",
+    "file": "ArgentineHake",
+    "latin": "Merluccius hubbsi",
+    "lengthMeters": 0.9,
+    "regions": [
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2420,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long silvery body with a big head",
+      "short first dorsal fin, long second dorsal and anal fins",
+      "sharp teeth",
+      "Argentina's biggest fishery"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Skipjack Tuna",
+    "file": "SkipjackTuna",
+    "latin": "Katsuwonus pelamis",
+    "lengthMeters": 0.8,
+    "regions": [
+      "indian-ocean",
+      "coral-triangle",
+      "caribbean",
+      "south-atlantic",
+      "nw-pacific",
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2692,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "4-6 dark stripes along the lower sides and belly",
+      "no stripes or spots on the back",
+      "torpedo body with finlets",
+      "the most-caught tuna: most canned 'light' tuna"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Albacore Tuna",
+    "file": "Albacore",
+    "latin": "Thunnus alalunga",
+    "lengthMeters": 1.2,
+    "regions": [
+      "north-pacific",
+      "nw-pacific",
+      "mediterranean",
+      "south-atlantic",
+      "indian-ocean",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2692,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "extremely long pectoral fins that reach past the anal fin",
+      "thin white edge on the tail",
+      "dark blue back, silver belly",
+      "sold as 'white' tuna"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Bigeye Tuna",
+    "file": "BigeyeTuna",
+    "latin": "Thunnus obesus",
+    "lengthMeters": 2.0,
+    "regions": [
+      "indian-ocean",
+      "coral-triangle",
+      "caribbean",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2692,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "very big eyes",
+      "plump, deep body",
+      "yellow finlets edged in black",
+      "lives deeper than other tunas; prized for sashimi"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Chub Mackerel",
+    "file": "ChubMackerel",
+    "latin": "Scomber japonicus",
+    "lengthMeters": 0.5,
+    "regions": [
+      "nw-pacific",
+      "north-pacific",
+      "humboldt"
+    ],
+    "habitat": "marine",
+    "triangles": 2564,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "wavy dark lines on a green-blue back",
+      "small dark spots on the silvery lower sides",
+      "2 dorsal fins far apart, then 5 finlets",
+      "one of the biggest catches in the North Pacific"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Japanese Anchovy",
+    "file": "JapaneseAnchovy",
+    "latin": "Engraulis japonicus",
+    "lengthMeters": 0.15,
+    "regions": [
+      "nw-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "snout overhangs a very long mouth",
+      "silver stripe along the side",
+      "single small dorsal fin",
+      "dried as niboshi to make Japanese soup stock"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Pacific Sardine",
+    "file": "PacificSardine",
+    "latin": "Sardinops sagax",
+    "lengthMeters": 0.3,
+    "regions": [
+      "north-pacific",
+      "humboldt",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "a row of black spots along each side",
+      "blue-green back, silver sides",
+      "single dorsal fin in the middle",
+      "its booms and crashes made and broke California's Cannery Row"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Atlantic Menhaden",
+    "file": "AtlanticMenhaden",
+    "latin": "Brevoortia tyrannus",
+    "lengthMeters": 0.38,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "big head and a deep body",
+      "one big dark spot behind the gill cover, smaller spots behind it",
+      "filters plankton with comb-like gill rakers",
+      "used for fish oil, fishmeal and bait; a key food for striped bass, ospreys and whales"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "European Plaice",
+    "file": "EuropeanPlaice",
+    "latin": "Pleuronectes platessa",
+    "lengthMeters": 0.5,
+    "regions": [
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2316,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "bright orange spots on the brown top side",
+      "right-eyed: both eyes on the right side",
+      "bony bumps on the head between the eyes",
+      "a classic North Sea catch"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "Common Sole",
+    "file": "CommonSole",
+    "latin": "Solea solea",
+    "lengthMeters": 0.45,
+    "regions": [
+      "north-atlantic",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "oval body with a rounded snout",
+      "small eyes on the right side",
+      "black spot at the tip of the pectoral fin",
+      "a prized dish: 'Dover sole'"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "Turbot",
+    "file": "Turbot",
+    "latin": "Scophthalmus maximus",
+    "lengthMeters": 0.8,
+    "regions": [
+      "north-atlantic",
+      "mediterranean"
+    ],
+    "habitat": "marine",
+    "triangles": 2316,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "almost round body",
+      "left-eyed: both eyes on the left side",
+      "no scales: bony knobs on the top side instead",
+      "one of the most valuable flatfish; also farmed"
+    ],
+    "body": "flatfish"
+  },
+  {
+    "name": "European Sea Bass",
+    "file": "EuropeanSeaBass",
+    "latin": "Dicentrarchus labrax",
+    "lengthMeters": 0.9,
+    "regions": [
+      "mediterranean",
+      "north-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2420,
+    "scales": "ctenoid (rough-edged)",
+    "idFeatures": [
+      "silver body, darker grey back",
+      "2 separate dorsal fins, the first spiny",
+      "dark spot on the gill cover",
+      "widely farmed in the Mediterranean (branzino)"
+    ],
+    "body": "fusiform"
+  },
+  {
+    "name": "Sablefish (black cod)",
+    "file": "Sablefish",
+    "latin": "Anoplopoma fimbria",
+    "lengthMeters": 1.0,
+    "regions": [
+      "north-pacific"
+    ],
+    "habitat": "marine",
+    "triangles": 2404,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "slate-black to dark grey body",
+      "2 dorsal fins far apart",
+      "not a real cod",
+      "lives on deep muddy sea floors; very rich, buttery meat"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Coho Salmon",
+    "file": "CohoSalmon",
+    "latin": "Oncorhynchus kisutch",
+    "lengthMeters": 0.75,
+    "regions": [
+      "north-pacific",
+      "nw-pacific"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "small black spots on the back and upper tail lobe only",
+      "white gums at the base of the teeth",
+      "bright red sides when spawning",
+      "also called silver salmon"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Pink Salmon",
+    "file": "PinkSalmon",
+    "latin": "Oncorhynchus gorbuscha",
+    "lengthMeters": 0.6,
+    "regions": [
+      "north-pacific",
+      "nw-pacific",
+      "arctic"
+    ],
+    "habitat": "both",
+    "triangles": 2364,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "big oval black spots on the back and the whole tail",
+      "males grow a big hump when spawning",
+      "the smallest and most numerous Pacific salmon",
+      "lives just 2 years"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Striped Catfish (pangasius)",
+    "file": "Pangasius",
+    "latin": "Pangasianodon hypophthalmus",
+    "lengthMeters": 1.3,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2396,
+    "scales": "none (scaleless skin)",
+    "idFeatures": [
+      "shark-like shape with a tall dorsal fin",
+      "2 pairs of short barbels",
+      "dark stripe along the side when young",
+      "farmed in huge numbers in Vietnam; sold as basa or swai"
+    ],
+    "body": "catfish"
+  },
+  {
+    "name": "Milkfish",
+    "file": "Milkfish",
+    "latin": "Chanos chanos",
+    "lengthMeters": 1.0,
+    "regions": [
+      "coral-triangle",
+      "indian-ocean"
+    ],
+    "habitat": "both",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "shiny silver body",
+      "big, deeply forked tail",
+      "small toothless mouth: eats algae",
+      "national fish of the Philippines; farmed in ponds for centuries"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Indian Oil Sardine",
+    "file": "IndianOilSardine",
+    "latin": "Sardinella longiceps",
+    "lengthMeters": 0.2,
+    "regions": [
+      "indian-ocean"
+    ],
+    "habitat": "marine",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "faint golden line along the side",
+      "black spot at the back edge of the gill cover",
+      "longer head than other sardines",
+      "India's biggest single catch"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Hilsa",
+    "file": "Hilsa",
+    "latin": "Tenualosa ilisha",
+    "lengthMeters": 0.5,
+    "regions": [
+      "indian-ocean"
+    ],
+    "habitat": "both",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "deep silver body with a sharp keeled belly",
+      "dark blotch behind the gill cover",
+      "swims up rivers like the Ganges to spawn",
+      "national fish of Bangladesh"
+    ],
+    "body": "compressed"
+  },
+  {
+    "name": "Narrow-barred Spanish Mackerel",
+    "file": "NarrowBarredSpanishMackerel",
+    "latin": "Scomberomorus commerson",
+    "lengthMeters": 1.5,
+    "regions": [
+      "red-sea",
+      "indian-ocean",
+      "coral-triangle"
+    ],
+    "habitat": "marine",
+    "triangles": 2684,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "many thin, wavy dark bars down the sides",
+      "long body with finlets",
+      "sharp triangular teeth",
+      "a top-value catch around the Indian Ocean and Red Sea (kingfish)"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Grass Carp",
+    "file": "GrassCarp",
+    "latin": "Ctenopharyngodon idella",
+    "lengthMeters": 1.2,
+    "regions": [
+      "mississippi",
+      "european-rivers"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long olive body with big dark-edged scales (a net pattern)",
+      "no barbels",
+      "eats water plants",
+      "the most farmed fish in the world; invasive in the Mississippi"
+    ],
+    "body": "elongate"
+  },
+  {
+    "name": "Dagaa (Lake Victoria sardine)",
+    "file": "Dagaa",
+    "latin": "Rastrineobola argentea",
+    "lengthMeters": 0.09,
+    "regions": [
+      "african-lakes"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "tiny, slim, silvery fish",
+      "single dorsal fin set far back",
+      "caught at night with lamps",
+      "Lake Victoria's biggest catch by weight; sun-dried on the beaches"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Siamese Mud Carp (trey riel)",
+    "file": "SiameseMudCarp",
+    "latin": "Henicorhynchus siamensis",
+    "lengthMeters": 0.2,
+    "regions": [
+      "mekong"
+    ],
+    "habitat": "freshwater",
+    "triangles": 2332,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "small silvery carp",
+      "dark spot at the base of the tail",
+      "migrates in huge numbers out of Cambodia's Tonle Sap lake",
+      "Cambodia's most important food fish; made into prahok fish paste"
+    ],
+    "body": "streamlined"
+  },
+  {
+    "name": "Largehead Hairtail",
+    "file": "LargeheadHairtail",
+    "latin": "Trichiurus lepturus",
+    "lengthMeters": 1.2,
+    "regions": [
+      "nw-pacific",
+      "coral-triangle",
+      "indian-ocean",
+      "caribbean",
+      "south-atlantic"
+    ],
+    "habitat": "marine",
+    "triangles": 2300,
+    "scales": "cycloid (smooth-edged)",
+    "idFeatures": [
+      "long, flat, ribbon-like silver body",
+      "no tail fin: the body ends in a thin point",
+      "long fang-like teeth",
+      "one of the biggest catches in China and Korea"
+    ],
+    "body": "eel"
+  }
+]

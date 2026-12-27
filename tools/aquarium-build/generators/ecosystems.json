@@ -1,0 +1,5186 @@
+{
+ "places": {
+  "north-pacific": {
+   "nodes": [
+    "AlaskaPollock",
+    "Albacore",
+    "ChinookSalmon",
+    "ChubMackerel",
+    "CohoSalmon",
+    "CopperRockfish",
+    "DungenessCrab",
+    "Garibaldi",
+    "GreatWhiteShark",
+    "Lingcod",
+    "PacificHalibut",
+    "PacificSardine",
+    "PacificSaury",
+    "PinkSalmon",
+    "RedKingCrab",
+    "Sablefish",
+    "SnowCrab",
+    "SockeyeSalmon",
+    "baldeagle",
+    "brownbear",
+    "decomp",
+    "humpback",
+    "kelp",
+    "ochrestar",
+    "orca",
+    "phyto",
+    "purpleurchin",
+    "seaotter",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "kelp",
+     "purpleurchin"
+    ],
+    [
+     "purpleurchin",
+     "seaotter"
+    ],
+    [
+     "purpleurchin",
+     "ochrestar"
+    ],
+    [
+     "zoo",
+     "SockeyeSalmon"
+    ],
+    [
+     "PacificSaury",
+     "ChinookSalmon"
+    ],
+    [
+     "SockeyeSalmon",
+     "ChinookSalmon"
+    ],
+    [
+     "zoo",
+     "PacificSaury"
+    ],
+    [
+     "zoo",
+     "CopperRockfish"
+    ],
+    [
+     "PacificSaury",
+     "CopperRockfish"
+    ],
+    [
+     "CopperRockfish",
+     "Lingcod"
+    ],
+    [
+     "PacificSaury",
+     "Lingcod"
+    ],
+    [
+     "ChinookSalmon",
+     "orca"
+    ],
+    [
+     "seaotter",
+     "orca"
+    ],
+    [
+     "zoo",
+     "humpback"
+    ],
+    [
+     "PacificSaury",
+     "humpback"
+    ],
+    [
+     "SockeyeSalmon",
+     "brownbear"
+    ],
+    [
+     "ChinookSalmon",
+     "brownbear"
+    ],
+    [
+     "SockeyeSalmon",
+     "baldeagle"
+    ],
+    [
+     "Lingcod",
+     "GreatWhiteShark"
+    ],
+    [
+     "ChinookSalmon",
+     "GreatWhiteShark"
+    ],
+    [
+     "brownbear",
+     "decomp"
+    ],
+    [
+     "humpback",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "kelp"
+    ],
+    [
+     "zoo",
+     "Garibaldi"
+    ],
+    [
+     "zoo",
+     "AlaskaPollock"
+    ],
+    [
+     "phyto",
+     "PacificSardine"
+    ],
+    [
+     "zoo",
+     "PacificSardine"
+    ],
+    [
+     "zoo",
+     "ChubMackerel"
+    ],
+    [
+     "PacificSardine",
+     "ChubMackerel"
+    ],
+    [
+     "zoo",
+     "PinkSalmon"
+    ],
+    [
+     "PacificSaury",
+     "CohoSalmon"
+    ],
+    [
+     "zoo",
+     "CohoSalmon"
+    ],
+    [
+     "AlaskaPollock",
+     "Sablefish"
+    ],
+    [
+     "PacificSaury",
+     "Albacore"
+    ],
+    [
+     "PacificSardine",
+     "Albacore"
+    ],
+    [
+     "PacificSardine",
+     "humpback"
+    ],
+    [
+     "Albacore",
+     "GreatWhiteShark"
+    ],
+    [
+     "decomp",
+     "DungenessCrab"
+    ],
+    [
+     "zoo",
+     "DungenessCrab"
+    ],
+    [
+     "purpleurchin",
+     "RedKingCrab"
+    ],
+    [
+     "decomp",
+     "RedKingCrab"
+    ],
+    [
+     "decomp",
+     "SnowCrab"
+    ],
+    [
+     "zoo",
+     "SnowCrab"
+    ],
+    [
+     "DungenessCrab",
+     "seaotter"
+    ],
+    [
+     "RedKingCrab",
+     "seaotter"
+    ],
+    [
+     "DungenessCrab",
+     "Lingcod"
+    ],
+    [
+     "AlaskaPollock",
+     "PacificHalibut"
+    ],
+    [
+     "RedKingCrab",
+     "PacificHalibut"
+    ]
+   ],
+   "homes": [
+    [
+     "CopperRockfish",
+     "kelp"
+    ],
+    [
+     "Garibaldi",
+     "kelp"
+    ],
+    [
+     "Lingcod",
+     "kelp"
+    ]
+   ],
+   "fishery": "SockeyeSalmon",
+   "fisheries": [
+    "SockeyeSalmon",
+    "AlaskaPollock",
+    "Albacore",
+    "ChinookSalmon",
+    "ChubMackerel",
+    "CohoSalmon",
+    "DungenessCrab",
+    "PacificHalibut",
+    "PacificSardine",
+    "PacificSaury",
+    "PinkSalmon",
+    "RedKingCrab",
+    "Sablefish",
+    "SnowCrab"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Marine heatwave",
+    "text": "Warm water hits the kelp forest; sea stars die of a wasting disease, urchins boom.",
+    "effects": [
+     [
+      "kelp",
+      -0.6
+     ],
+     [
+      "ochrestar",
+      -0.9
+     ]
+    ]
+   }
+  },
+  "north-atlantic": {
+   "nodes": [
+    "Albacore",
+    "AmericanLobster",
+    "AtlanticBluefinTuna",
+    "AtlanticCod",
+    "AtlanticHerring",
+    "AtlanticMackerel",
+    "AtlanticMenhaden",
+    "BaskingShark",
+    "BlueCrab",
+    "BlueWhiting",
+    "Capelin",
+    "CommonSole",
+    "EuropeanHake",
+    "EuropeanPlaice",
+    "EuropeanSeaBass",
+    "GreatScallop",
+    "GreatWhiteShark",
+    "Monkfish",
+    "NorthernShrimp",
+    "NorwayLobster",
+    "Saithe",
+    "SeaScallop",
+    "StripedBass",
+    "Turbot",
+    "decomp",
+    "greenurchin",
+    "horseshoe",
+    "humpback",
+    "kelp",
+    "leatherback",
+    "moonjelly",
+    "oyster",
+    "phyto",
+    "puffin",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "AtlanticHerring"
+    ],
+    [
+     "zoo",
+     "Capelin"
+    ],
+    [
+     "zoo",
+     "AtlanticMackerel"
+    ],
+    [
+     "AtlanticHerring",
+     "AtlanticMackerel"
+    ],
+    [
+     "Capelin",
+     "AtlanticCod"
+    ],
+    [
+     "AtlanticHerring",
+     "AtlanticCod"
+    ],
+    [
+     "greenurchin",
+     "AtlanticCod"
+    ],
+    [
+     "kelp",
+     "greenurchin"
+    ],
+    [
+     "AtlanticHerring",
+     "puffin"
+    ],
+    [
+     "Capelin",
+     "puffin"
+    ],
+    [
+     "zoo",
+     "humpback"
+    ],
+    [
+     "Capelin",
+     "humpback"
+    ],
+    [
+     "AtlanticHerring",
+     "humpback"
+    ],
+    [
+     "AtlanticHerring",
+     "AtlanticBluefinTuna"
+    ],
+    [
+     "AtlanticMackerel",
+     "AtlanticBluefinTuna"
+    ],
+    [
+     "zoo",
+     "moonjelly"
+    ],
+    [
+     "moonjelly",
+     "leatherback"
+    ],
+    [
+     "zoo",
+     "BaskingShark"
+    ],
+    [
+     "AtlanticBluefinTuna",
+     "GreatWhiteShark"
+    ],
+    [
+     "phyto",
+     "oyster"
+    ],
+    [
+     "oyster",
+     "horseshoe"
+    ],
+    [
+     "AtlanticHerring",
+     "StripedBass"
+    ],
+    [
+     "horseshoe",
+     "StripedBass"
+    ],
+    [
+     "humpback",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ],
+    [
+     "humpback",
+     "phyto"
+    ],
+    [
+     "phyto",
+     "AtlanticMenhaden"
+    ],
+    [
+     "zoo",
+     "AtlanticMenhaden"
+    ],
+    [
+     "AtlanticMenhaden",
+     "StripedBass"
+    ],
+    [
+     "AtlanticMenhaden",
+     "humpback"
+    ],
+    [
+     "AtlanticHerring",
+     "Saithe"
+    ],
+    [
+     "Capelin",
+     "Saithe"
+    ],
+    [
+     "zoo",
+     "BlueWhiting"
+    ],
+    [
+     "BlueWhiting",
+     "EuropeanHake"
+    ],
+    [
+     "AtlanticHerring",
+     "EuropeanHake"
+    ],
+    [
+     "zoo",
+     "EuropeanPlaice"
+    ],
+    [
+     "zoo",
+     "CommonSole"
+    ],
+    [
+     "AtlanticHerring",
+     "Turbot"
+    ],
+    [
+     "AtlanticHerring",
+     "EuropeanSeaBass"
+    ],
+    [
+     "AtlanticMackerel",
+     "Albacore"
+    ],
+    [
+     "phyto",
+     "NorthernShrimp"
+    ],
+    [
+     "zoo",
+     "NorthernShrimp"
+    ],
+    [
+     "NorthernShrimp",
+     "AtlanticCod"
+    ],
+    [
+     "NorthernShrimp",
+     "EuropeanHake"
+    ],
+    [
+     "phyto",
+     "SeaScallop"
+    ],
+    [
+     "phyto",
+     "GreatScallop"
+    ],
+    [
+     "oyster",
+     "BlueCrab"
+    ],
+    [
+     "decomp",
+     "BlueCrab"
+    ],
+    [
+     "BlueCrab",
+     "StripedBass"
+    ],
+    [
+     "greenurchin",
+     "AmericanLobster"
+    ],
+    [
+     "BlueCrab",
+     "AmericanLobster"
+    ],
+    [
+     "SeaScallop",
+     "AmericanLobster"
+    ],
+    [
+     "decomp",
+     "NorwayLobster"
+    ],
+    [
+     "zoo",
+     "NorwayLobster"
+    ],
+    [
+     "NorwayLobster",
+     "Monkfish"
+    ]
+   ],
+   "homes": [
+    [
+     "AtlanticCod",
+     "kelp"
+    ]
+   ],
+   "fishery": "AtlanticCod",
+   "fisheries": [
+    "AtlanticCod",
+    "Albacore",
+    "AmericanLobster",
+    "AtlanticBluefinTuna",
+    "AtlanticHerring",
+    "AtlanticMackerel",
+    "AtlanticMenhaden",
+    "BlueCrab",
+    "BlueWhiting",
+    "Capelin",
+    "CommonSole",
+    "EuropeanHake",
+    "EuropeanPlaice",
+    "EuropeanSeaBass",
+    "GreatScallop",
+    "Monkfish",
+    "NorthernShrimp",
+    "NorwayLobster",
+    "Saithe",
+    "SeaScallop",
+    "StripedBass",
+    "Turbot"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Warming Gulf of Maine",
+    "text": "One of the fastest-warming seas: cold-water plankton and cod move north.",
+    "effects": [
+     [
+      "zoo",
+      -0.4
+     ],
+     [
+      "AtlanticCod",
+      -0.3
+     ]
+    ]
+   }
+  },
+  "arctic": {
+   "nodes": [
+    "ArcticChar",
+    "AtlanticHerring",
+    "AtlanticWolffish",
+    "Capelin",
+    "GreenlandHalibut",
+    "GreenlandShark",
+    "NorthernShrimp",
+    "PinkSalmon",
+    "PolarCod",
+    "Saithe",
+    "SnowCrab",
+    "decomp",
+    "orca",
+    "phyto",
+    "polarbear",
+    "puffin",
+    "ringedseal",
+    "seaice",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "PolarCod"
+    ],
+    [
+     "zoo",
+     "Capelin"
+    ],
+    [
+     "zoo",
+     "AtlanticHerring"
+    ],
+    [
+     "zoo",
+     "ArcticChar"
+    ],
+    [
+     "PolarCod",
+     "ArcticChar"
+    ],
+    [
+     "PolarCod",
+     "ringedseal"
+    ],
+    [
+     "ArcticChar",
+     "ringedseal"
+    ],
+    [
+     "ringedseal",
+     "polarbear"
+    ],
+    [
+     "ringedseal",
+     "GreenlandShark"
+    ],
+    [
+     "GreenlandHalibut",
+     "GreenlandShark"
+    ],
+    [
+     "PolarCod",
+     "GreenlandHalibut"
+    ],
+    [
+     "Capelin",
+     "GreenlandHalibut"
+    ],
+    [
+     "Capelin",
+     "puffin"
+    ],
+    [
+     "ringedseal",
+     "orca"
+    ],
+    [
+     "polarbear",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ],
+    [
+     "Capelin",
+     "Saithe"
+    ],
+    [
+     "AtlanticHerring",
+     "Saithe"
+    ],
+    [
+     "zoo",
+     "PinkSalmon"
+    ],
+    [
+     "phyto",
+     "NorthernShrimp"
+    ],
+    [
+     "zoo",
+     "NorthernShrimp"
+    ],
+    [
+     "decomp",
+     "SnowCrab"
+    ],
+    [
+     "zoo",
+     "SnowCrab"
+    ],
+    [
+     "NorthernShrimp",
+     "GreenlandHalibut"
+    ],
+    [
+     "NorthernShrimp",
+     "ringedseal"
+    ],
+    [
+     "SnowCrab",
+     "AtlanticWolffish"
+    ]
+   ],
+   "homes": [
+    [
+     "ringedseal",
+     "seaice"
+    ],
+    [
+     "polarbear",
+     "seaice"
+    ],
+    [
+     "PolarCod",
+     "seaice"
+    ]
+   ],
+   "fishery": "Capelin",
+   "fisheries": [
+    "Capelin",
+    "AtlanticHerring",
+    "GreenlandHalibut",
+    "NorthernShrimp",
+    "PinkSalmon",
+    "Saithe",
+    "SnowCrab"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Sea ice melts",
+    "text": "Less ice: less ice algae, fewer polar cod, and seals lose their pupping ice.",
+    "effects": [
+     [
+      "seaice",
+      -0.8
+     ]
+    ]
+   }
+  },
+  "mediterranean": {
+   "nodes": [
+    "Albacore",
+    "AtlanticBluefinTuna",
+    "BlueWhiting",
+    "CommonSole",
+    "DuskyGrouper",
+    "EuropeanAnchovy",
+    "EuropeanHake",
+    "EuropeanSardine",
+    "EuropeanSeaBass",
+    "GiltheadBream",
+    "GreatScallop",
+    "NorwayLobster",
+    "RedLionfish",
+    "RedMullet",
+    "Salema",
+    "Swordfish",
+    "Turbot",
+    "decomp",
+    "loggerhead",
+    "medurchin",
+    "monkseal",
+    "moonjelly",
+    "octopus",
+    "phyto",
+    "seagrass",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "seagrass",
+     "medurchin"
+    ],
+    [
+     "zoo",
+     "EuropeanSardine"
+    ],
+    [
+     "phyto",
+     "EuropeanSardine"
+    ],
+    [
+     "zoo",
+     "EuropeanAnchovy"
+    ],
+    [
+     "seagrass",
+     "Salema"
+    ],
+    [
+     "zoo",
+     "RedMullet"
+    ],
+    [
+     "RedMullet",
+     "RedLionfish"
+    ],
+    [
+     "Salema",
+     "RedLionfish"
+    ],
+    [
+     "medurchin",
+     "GiltheadBream"
+    ],
+    [
+     "RedMullet",
+     "octopus"
+    ],
+    [
+     "medurchin",
+     "octopus"
+    ],
+    [
+     "octopus",
+     "DuskyGrouper"
+    ],
+    [
+     "Salema",
+     "DuskyGrouper"
+    ],
+    [
+     "zoo",
+     "moonjelly"
+    ],
+    [
+     "moonjelly",
+     "loggerhead"
+    ],
+    [
+     "octopus",
+     "loggerhead"
+    ],
+    [
+     "EuropeanSardine",
+     "AtlanticBluefinTuna"
+    ],
+    [
+     "EuropeanAnchovy",
+     "AtlanticBluefinTuna"
+    ],
+    [
+     "octopus",
+     "Swordfish"
+    ],
+    [
+     "EuropeanSardine",
+     "Swordfish"
+    ],
+    [
+     "octopus",
+     "monkseal"
+    ],
+    [
+     "DuskyGrouper",
+     "monkseal"
+    ],
+    [
+     "seagrass",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "seagrass"
+    ],
+    [
+     "EuropeanSardine",
+     "EuropeanHake"
+    ],
+    [
+     "EuropeanAnchovy",
+     "EuropeanHake"
+    ],
+    [
+     "zoo",
+     "BlueWhiting"
+    ],
+    [
+     "zoo",
+     "CommonSole"
+    ],
+    [
+     "EuropeanSardine",
+     "Turbot"
+    ],
+    [
+     "EuropeanSardine",
+     "EuropeanSeaBass"
+    ],
+    [
+     "EuropeanAnchovy",
+     "Albacore"
+    ],
+    [
+     "decomp",
+     "NorwayLobster"
+    ],
+    [
+     "zoo",
+     "NorwayLobster"
+    ],
+    [
+     "NorwayLobster",
+     "octopus"
+    ],
+    [
+     "NorwayLobster",
+     "EuropeanHake"
+    ],
+    [
+     "phyto",
+     "GreatScallop"
+    ]
+   ],
+   "homes": [
+    [
+     "RedMullet",
+     "seagrass"
+    ],
+    [
+     "Salema",
+     "seagrass"
+    ],
+    [
+     "DuskyGrouper",
+     "seagrass"
+    ]
+   ],
+   "fishery": "AtlanticBluefinTuna",
+   "fisheries": [
+    "AtlanticBluefinTuna",
+    "Albacore",
+    "BlueWhiting",
+    "CommonSole",
+    "EuropeanAnchovy",
+    "EuropeanHake",
+    "EuropeanSardine",
+    "EuropeanSeaBass",
+    "GreatScallop",
+    "NorwayLobster",
+    "Swordfish",
+    "Turbot"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "RedLionfish",
+    "title": "Red Lionfish",
+    "text": "Lionfish arrive through the Suez Canal and eat small reef fish.",
+    "effects": []
+   }
+  },
+  "caribbean": {
+   "nodes": [
+    "BigeyeTuna",
+    "CaribbeanSpinyLobster",
+    "GreatBarracuda",
+    "LargeheadHairtail",
+    "NassauGrouper",
+    "QueenAngelfish",
+    "RedLionfish",
+    "RedSnapper",
+    "RoundSardinella",
+    "SkipjackTuna",
+    "StoplightParrotfish",
+    "Tarpon",
+    "WhaleShark",
+    "coral",
+    "decomp",
+    "diadema",
+    "greenturtle",
+    "hawksbill",
+    "manatee",
+    "mangrove",
+    "pelican",
+    "phyto",
+    "reefalgae",
+    "seagrass",
+    "sponge",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "reefalgae",
+     "diadema"
+    ],
+    [
+     "reefalgae",
+     "StoplightParrotfish"
+    ],
+    [
+     "sponge",
+     "QueenAngelfish"
+    ],
+    [
+     "sponge",
+     "hawksbill"
+    ],
+    [
+     "seagrass",
+     "greenturtle"
+    ],
+    [
+     "seagrass",
+     "manatee"
+    ],
+    [
+     "zoo",
+     "RoundSardinella"
+    ],
+    [
+     "StoplightParrotfish",
+     "NassauGrouper"
+    ],
+    [
+     "RoundSardinella",
+     "NassauGrouper"
+    ],
+    [
+     "RoundSardinella",
+     "RedSnapper"
+    ],
+    [
+     "RedSnapper",
+     "GreatBarracuda"
+    ],
+    [
+     "RoundSardinella",
+     "GreatBarracuda"
+    ],
+    [
+     "RoundSardinella",
+     "Tarpon"
+    ],
+    [
+     "RoundSardinella",
+     "pelican"
+    ],
+    [
+     "zoo",
+     "WhaleShark"
+    ],
+    [
+     "phyto",
+     "sponge"
+    ],
+    [
+     "phyto",
+     "coral"
+    ],
+    [
+     "StoplightParrotfish",
+     "RedLionfish"
+    ],
+    [
+     "coral",
+     "decomp"
+    ],
+    [
+     "RoundSardinella",
+     "SkipjackTuna"
+    ],
+    [
+     "RoundSardinella",
+     "BigeyeTuna"
+    ],
+    [
+     "RoundSardinella",
+     "LargeheadHairtail"
+    ],
+    [
+     "diadema",
+     "CaribbeanSpinyLobster"
+    ],
+    [
+     "decomp",
+     "CaribbeanSpinyLobster"
+    ],
+    [
+     "CaribbeanSpinyLobster",
+     "NassauGrouper"
+    ]
+   ],
+   "homes": [
+    [
+     "NassauGrouper",
+     "coral"
+    ],
+    [
+     "StoplightParrotfish",
+     "coral"
+    ],
+    [
+     "RedSnapper",
+     "mangrove"
+    ],
+    [
+     "Tarpon",
+     "mangrove"
+    ]
+   ],
+   "fishery": "NassauGrouper",
+   "fisheries": [
+    "NassauGrouper",
+    "BigeyeTuna",
+    "CaribbeanSpinyLobster",
+    "LargeheadHairtail",
+    "RedSnapper",
+    "RoundSardinella",
+    "SkipjackTuna"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "RedLionfish",
+    "title": "Red Lionfish",
+    "text": "Pacific lionfish, probably released from aquariums, have no predators here.",
+    "effects": []
+   }
+  },
+  "coral-triangle": {
+   "nodes": [
+    "BigeyeTuna",
+    "BlacktipReefShark",
+    "BlueTang",
+    "Clownfish",
+    "GiantTigerPrawn",
+    "GiantTrevally",
+    "HumpheadWrasse",
+    "IndianMackerel",
+    "LargeheadHairtail",
+    "MandarinFish",
+    "Milkfish",
+    "NarrowBarredSpanishMackerel",
+    "ReefMantaRay",
+    "SkipjackTuna",
+    "WhaleShark",
+    "anemone",
+    "coral",
+    "cots",
+    "decomp",
+    "dugong",
+    "giantclam",
+    "greenturtle",
+    "mangrove",
+    "phyto",
+    "reefalgae",
+    "seagrass",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "coral"
+    ],
+    [
+     "reefalgae",
+     "BlueTang"
+    ],
+    [
+     "zoo",
+     "MandarinFish"
+    ],
+    [
+     "zoo",
+     "Clownfish"
+    ],
+    [
+     "coral",
+     "cots"
+    ],
+    [
+     "cots",
+     "HumpheadWrasse"
+    ],
+    [
+     "giantclam",
+     "HumpheadWrasse"
+    ],
+    [
+     "phyto",
+     "giantclam"
+    ],
+    [
+     "seagrass",
+     "greenturtle"
+    ],
+    [
+     "seagrass",
+     "dugong"
+    ],
+    [
+     "zoo",
+     "IndianMackerel"
+    ],
+    [
+     "IndianMackerel",
+     "GiantTrevally"
+    ],
+    [
+     "BlueTang",
+     "GiantTrevally"
+    ],
+    [
+     "GiantTrevally",
+     "BlacktipReefShark"
+    ],
+    [
+     "IndianMackerel",
+     "BlacktipReefShark"
+    ],
+    [
+     "zoo",
+     "ReefMantaRay"
+    ],
+    [
+     "zoo",
+     "WhaleShark"
+    ],
+    [
+     "coral",
+     "decomp"
+    ],
+    [
+     "zoo",
+     "SkipjackTuna"
+    ],
+    [
+     "IndianMackerel",
+     "SkipjackTuna"
+    ],
+    [
+     "IndianMackerel",
+     "BigeyeTuna"
+    ],
+    [
+     "reefalgae",
+     "Milkfish"
+    ],
+    [
+     "phyto",
+     "Milkfish"
+    ],
+    [
+     "IndianMackerel",
+     "LargeheadHairtail"
+    ],
+    [
+     "IndianMackerel",
+     "NarrowBarredSpanishMackerel"
+    ],
+    [
+     "phyto",
+     "GiantTigerPrawn"
+    ],
+    [
+     "decomp",
+     "GiantTigerPrawn"
+    ],
+    [
+     "GiantTigerPrawn",
+     "GiantTrevally"
+    ]
+   ],
+   "homes": [
+    [
+     "Clownfish",
+     "anemone"
+    ],
+    [
+     "anemone",
+     "coral"
+    ],
+    [
+     "BlueTang",
+     "coral"
+    ],
+    [
+     "HumpheadWrasse",
+     "coral"
+    ],
+    [
+     "MandarinFish",
+     "coral"
+    ],
+    [
+     "GiantTigerPrawn",
+     "mangrove"
+    ]
+   ],
+   "fishery": "HumpheadWrasse",
+   "fisheries": [
+    "HumpheadWrasse",
+    "BigeyeTuna",
+    "GiantTigerPrawn",
+    "IndianMackerel",
+    "LargeheadHairtail",
+    "Milkfish",
+    "NarrowBarredSpanishMackerel",
+    "SkipjackTuna"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Coral bleaching",
+    "text": "Hot water makes corals expel their algae and turn white.",
+    "effects": [
+     [
+      "coral",
+      -0.7
+     ]
+    ]
+   }
+  },
+  "red-sea": {
+   "nodes": [
+    "BlacktipReefShark",
+    "EmperorAngelfish",
+    "GiantTrevally",
+    "HumpheadWrasse",
+    "IndianMackerel",
+    "MaskedButterflyfish",
+    "NarrowBarredSpanishMackerel",
+    "PicassoTriggerfish",
+    "RedLionfish",
+    "coral",
+    "cots",
+    "dugong",
+    "greenturtle",
+    "hawksbill",
+    "phyto",
+    "reefalgae",
+    "seagrass",
+    "sponge",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "coral"
+    ],
+    [
+     "coral",
+     "MaskedButterflyfish"
+    ],
+    [
+     "coral",
+     "cots"
+    ],
+    [
+     "cots",
+     "HumpheadWrasse"
+    ],
+    [
+     "reefalgae",
+     "PicassoTriggerfish"
+    ],
+    [
+     "sponge",
+     "EmperorAngelfish"
+    ],
+    [
+     "zoo",
+     "IndianMackerel"
+    ],
+    [
+     "IndianMackerel",
+     "RedLionfish"
+    ],
+    [
+     "IndianMackerel",
+     "BlacktipReefShark"
+    ],
+    [
+     "GiantTrevally",
+     "BlacktipReefShark"
+    ],
+    [
+     "IndianMackerel",
+     "GiantTrevally"
+    ],
+    [
+     "seagrass",
+     "dugong"
+    ],
+    [
+     "seagrass",
+     "greenturtle"
+    ],
+    [
+     "sponge",
+     "hawksbill"
+    ],
+    [
+     "phyto",
+     "sponge"
+    ],
+    [
+     "IndianMackerel",
+     "NarrowBarredSpanishMackerel"
+    ]
+   ],
+   "homes": [
+    [
+     "MaskedButterflyfish",
+     "coral"
+    ],
+    [
+     "EmperorAngelfish",
+     "coral"
+    ],
+    [
+     "RedLionfish",
+     "coral"
+    ]
+   ],
+   "fishery": "GiantTrevally",
+   "fisheries": [
+    "GiantTrevally",
+    "HumpheadWrasse",
+    "IndianMackerel",
+    "NarrowBarredSpanishMackerel"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Coral bleaching",
+    "text": "Red Sea corals are among the most heat-tolerant in the world, but not immune.",
+    "effects": [
+     [
+      "coral",
+      -0.4
+     ]
+    ]
+   }
+  },
+  "indian-ocean": {
+   "nodes": [
+    "Albacore",
+    "BigeyeTuna",
+    "BlueTang",
+    "Clownfish",
+    "GiantTigerPrawn",
+    "GiantTrevally",
+    "GreatWhiteShark",
+    "Hilsa",
+    "HumpheadWrasse",
+    "IndianMackerel",
+    "IndianOilSardine",
+    "LargeheadHairtail",
+    "Milkfish",
+    "MoorishIdol",
+    "NarrowBarredSpanishMackerel",
+    "ReefMantaRay",
+    "Sailfish",
+    "SkipjackTuna",
+    "WhaleShark",
+    "YellowfinTuna",
+    "anemone",
+    "coral",
+    "cots",
+    "decomp",
+    "dugong",
+    "greenturtle",
+    "phyto",
+    "reefalgae",
+    "seagrass",
+    "sponge",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "coral"
+    ],
+    [
+     "reefalgae",
+     "BlueTang"
+    ],
+    [
+     "sponge",
+     "MoorishIdol"
+    ],
+    [
+     "zoo",
+     "Clownfish"
+    ],
+    [
+     "coral",
+     "cots"
+    ],
+    [
+     "cots",
+     "HumpheadWrasse"
+    ],
+    [
+     "zoo",
+     "IndianMackerel"
+    ],
+    [
+     "IndianMackerel",
+     "YellowfinTuna"
+    ],
+    [
+     "IndianMackerel",
+     "Sailfish"
+    ],
+    [
+     "IndianMackerel",
+     "GiantTrevally"
+    ],
+    [
+     "zoo",
+     "ReefMantaRay"
+    ],
+    [
+     "zoo",
+     "WhaleShark"
+    ],
+    [
+     "seagrass",
+     "greenturtle"
+    ],
+    [
+     "seagrass",
+     "dugong"
+    ],
+    [
+     "YellowfinTuna",
+     "GreatWhiteShark"
+    ],
+    [
+     "phyto",
+     "sponge"
+    ],
+    [
+     "phyto",
+     "IndianOilSardine"
+    ],
+    [
+     "phyto",
+     "Hilsa"
+    ],
+    [
+     "zoo",
+     "Hilsa"
+    ],
+    [
+     "IndianOilSardine",
+     "SkipjackTuna"
+    ],
+    [
+     "IndianMackerel",
+     "BigeyeTuna"
+    ],
+    [
+     "IndianOilSardine",
+     "Albacore"
+    ],
+    [
+     "phyto",
+     "Milkfish"
+    ],
+    [
+     "IndianOilSardine",
+     "LargeheadHairtail"
+    ],
+    [
+     "IndianOilSardine",
+     "NarrowBarredSpanishMackerel"
+    ],
+    [
+     "IndianMackerel",
+     "NarrowBarredSpanishMackerel"
+    ],
+    [
+     "IndianOilSardine",
+     "YellowfinTuna"
+    ],
+    [
+     "phyto",
+     "GiantTigerPrawn"
+    ],
+    [
+     "decomp",
+     "GiantTigerPrawn"
+    ],
+    [
+     "GiantTigerPrawn",
+     "GiantTrevally"
+    ]
+   ],
+   "homes": [
+    [
+     "Clownfish",
+     "anemone"
+    ],
+    [
+     "BlueTang",
+     "coral"
+    ],
+    [
+     "MoorishIdol",
+     "coral"
+    ]
+   ],
+   "fishery": "YellowfinTuna",
+   "fisheries": [
+    "YellowfinTuna",
+    "Albacore",
+    "BigeyeTuna",
+    "GiantTigerPrawn",
+    "Hilsa",
+    "HumpheadWrasse",
+    "IndianMackerel",
+    "IndianOilSardine",
+    "LargeheadHairtail",
+    "Milkfish",
+    "NarrowBarredSpanishMackerel",
+    "SkipjackTuna"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Coral bleaching",
+    "text": "In 1998 most corals in the Maldives and Seychelles bleached.",
+    "effects": [
+     [
+      "coral",
+      -0.7
+     ]
+    ]
+   }
+  },
+  "nw-pacific": {
+   "nodes": [
+    "AlaskaPollock",
+    "Albacore",
+    "ChubMackerel",
+    "ChumSalmon",
+    "CohoSalmon",
+    "JapaneseAmberjack",
+    "JapaneseAnchovy",
+    "JapaneseEel",
+    "LargeheadHairtail",
+    "PacificSaury",
+    "PinkSalmon",
+    "RedKingCrab",
+    "RedSeaBream",
+    "SkipjackTuna",
+    "SnowCrab",
+    "SockeyeSalmon",
+    "TigerPuffer",
+    "brownbear",
+    "decomp",
+    "humpback",
+    "moonjelly",
+    "orca",
+    "phyto",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "PacificSaury"
+    ],
+    [
+     "zoo",
+     "moonjelly"
+    ],
+    [
+     "zoo",
+     "RedSeaBream"
+    ],
+    [
+     "PacificSaury",
+     "JapaneseAmberjack"
+    ],
+    [
+     "zoo",
+     "ChumSalmon"
+    ],
+    [
+     "moonjelly",
+     "ChumSalmon"
+    ],
+    [
+     "zoo",
+     "SockeyeSalmon"
+    ],
+    [
+     "RedSeaBream",
+     "TigerPuffer"
+    ],
+    [
+     "zoo",
+     "JapaneseEel"
+    ],
+    [
+     "ChumSalmon",
+     "orca"
+    ],
+    [
+     "PacificSaury",
+     "humpback"
+    ],
+    [
+     "zoo",
+     "humpback"
+    ],
+    [
+     "ChumSalmon",
+     "brownbear"
+    ],
+    [
+     "SockeyeSalmon",
+     "brownbear"
+    ],
+    [
+     "brownbear",
+     "decomp"
+    ],
+    [
+     "zoo",
+     "AlaskaPollock"
+    ],
+    [
+     "phyto",
+     "JapaneseAnchovy"
+    ],
+    [
+     "zoo",
+     "JapaneseAnchovy"
+    ],
+    [
+     "JapaneseAnchovy",
+     "ChubMackerel"
+    ],
+    [
+     "zoo",
+     "ChubMackerel"
+    ],
+    [
+     "JapaneseAnchovy",
+     "LargeheadHairtail"
+    ],
+    [
+     "JapaneseAnchovy",
+     "SkipjackTuna"
+    ],
+    [
+     "PacificSaury",
+     "SkipjackTuna"
+    ],
+    [
+     "PacificSaury",
+     "Albacore"
+    ],
+    [
+     "JapaneseAnchovy",
+     "Albacore"
+    ],
+    [
+     "zoo",
+     "PinkSalmon"
+    ],
+    [
+     "zoo",
+     "CohoSalmon"
+    ],
+    [
+     "JapaneseAnchovy",
+     "CohoSalmon"
+    ],
+    [
+     "JapaneseAnchovy",
+     "JapaneseAmberjack"
+    ],
+    [
+     "decomp",
+     "SnowCrab"
+    ],
+    [
+     "zoo",
+     "SnowCrab"
+    ],
+    [
+     "decomp",
+     "RedKingCrab"
+    ],
+    [
+     "zoo",
+     "RedKingCrab"
+    ]
+   ],
+   "homes": [],
+   "fishery": "PacificSaury",
+   "fisheries": [
+    "PacificSaury",
+    "AlaskaPollock",
+    "Albacore",
+    "ChubMackerel",
+    "ChumSalmon",
+    "CohoSalmon",
+    "JapaneseAmberjack",
+    "JapaneseAnchovy",
+    "JapaneseEel",
+    "LargeheadHairtail",
+    "PinkSalmon",
+    "RedKingCrab",
+    "RedSeaBream",
+    "SkipjackTuna",
+    "SnowCrab",
+    "SockeyeSalmon",
+    "TigerPuffer"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Warming Kuroshio",
+    "text": "Saury move offshore as the sea warms.",
+    "effects": [
+     [
+      "PacificSaury",
+      -0.5
+     ]
+    ]
+   }
+  },
+  "humboldt": {
+   "nodes": [
+    "ChileanJackMackerel",
+    "ChubMackerel",
+    "PacificSardine",
+    "PatagonianToothfish",
+    "PeruvianAnchoveta",
+    "WhitelegShrimp",
+    "decomp",
+    "guanay",
+    "humboldtpenguin",
+    "humpback",
+    "orca",
+    "phyto",
+    "sealion",
+    "squid",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "phyto",
+     "PeruvianAnchoveta"
+    ],
+    [
+     "zoo",
+     "PeruvianAnchoveta"
+    ],
+    [
+     "PeruvianAnchoveta",
+     "ChileanJackMackerel"
+    ],
+    [
+     "zoo",
+     "ChileanJackMackerel"
+    ],
+    [
+     "PeruvianAnchoveta",
+     "squid"
+    ],
+    [
+     "ChileanJackMackerel",
+     "squid"
+    ],
+    [
+     "PeruvianAnchoveta",
+     "humboldtpenguin"
+    ],
+    [
+     "PeruvianAnchoveta",
+     "guanay"
+    ],
+    [
+     "PeruvianAnchoveta",
+     "sealion"
+    ],
+    [
+     "squid",
+     "sealion"
+    ],
+    [
+     "squid",
+     "PatagonianToothfish"
+    ],
+    [
+     "zoo",
+     "humpback"
+    ],
+    [
+     "sealion",
+     "orca"
+    ],
+    [
+     "guanay",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ],
+    [
+     "PeruvianAnchoveta",
+     "ChubMackerel"
+    ],
+    [
+     "zoo",
+     "ChubMackerel"
+    ],
+    [
+     "phyto",
+     "PacificSardine"
+    ],
+    [
+     "zoo",
+     "PacificSardine"
+    ],
+    [
+     "phyto",
+     "WhitelegShrimp"
+    ],
+    [
+     "decomp",
+     "WhitelegShrimp"
+    ],
+    [
+     "WhitelegShrimp",
+     "ChileanJackMackerel"
+    ]
+   ],
+   "homes": [],
+   "fishery": "PeruvianAnchoveta",
+   "fisheries": [
+    "PeruvianAnchoveta",
+    "ChileanJackMackerel",
+    "ChubMackerel",
+    "PacificSardine",
+    "PatagonianToothfish",
+    "WhitelegShrimp"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "El Niño",
+    "text": "Warm water stops the upwelling that feeds plankton. Anchoveta crash.",
+    "effects": [
+     [
+      "phyto",
+      -0.7
+     ]
+    ]
+   }
+  },
+  "south-atlantic": {
+   "nodes": [
+    "Albacore",
+    "ArgentineHake",
+    "BigeyeTuna",
+    "CapeHake",
+    "GreatWhiteShark",
+    "LargeheadHairtail",
+    "OrangeRoughy",
+    "PacificSardine",
+    "RoundSardinella",
+    "SkipjackTuna",
+    "Snoek",
+    "YellowfinTuna",
+    "africanpenguin",
+    "decomp",
+    "furseal",
+    "humpback",
+    "kelp",
+    "leatherback",
+    "moonjelly",
+    "phyto",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "decomp",
+     "kelp"
+    ],
+    [
+     "zoo",
+     "RoundSardinella"
+    ],
+    [
+     "phyto",
+     "RoundSardinella"
+    ],
+    [
+     "RoundSardinella",
+     "CapeHake"
+    ],
+    [
+     "RoundSardinella",
+     "Snoek"
+    ],
+    [
+     "RoundSardinella",
+     "africanpenguin"
+    ],
+    [
+     "RoundSardinella",
+     "furseal"
+    ],
+    [
+     "CapeHake",
+     "furseal"
+    ],
+    [
+     "furseal",
+     "GreatWhiteShark"
+    ],
+    [
+     "zoo",
+     "humpback"
+    ],
+    [
+     "RoundSardinella",
+     "YellowfinTuna"
+    ],
+    [
+     "moonjelly",
+     "leatherback"
+    ],
+    [
+     "zoo",
+     "moonjelly"
+    ],
+    [
+     "zoo",
+     "OrangeRoughy"
+    ],
+    [
+     "humpback",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ],
+    [
+     "RoundSardinella",
+     "ArgentineHake"
+    ],
+    [
+     "phyto",
+     "PacificSardine"
+    ],
+    [
+     "zoo",
+     "PacificSardine"
+    ],
+    [
+     "PacificSardine",
+     "africanpenguin"
+    ],
+    [
+     "RoundSardinella",
+     "SkipjackTuna"
+    ],
+    [
+     "RoundSardinella",
+     "BigeyeTuna"
+    ],
+    [
+     "PacificSardine",
+     "Albacore"
+    ],
+    [
+     "RoundSardinella",
+     "LargeheadHairtail"
+    ]
+   ],
+   "homes": [],
+   "fishery": "CapeHake",
+   "fisheries": [
+    "CapeHake",
+    "Albacore",
+    "ArgentineHake",
+    "BigeyeTuna",
+    "LargeheadHairtail",
+    "OrangeRoughy",
+    "PacificSardine",
+    "RoundSardinella",
+    "SkipjackTuna",
+    "Snoek",
+    "YellowfinTuna"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Sardines move east",
+    "text": "Sardines shift away from penguin colonies.",
+    "effects": [
+     [
+      "RoundSardinella",
+      -0.4
+     ]
+    ]
+   }
+  },
+  "southern-ocean": {
+   "nodes": [
+    "AntarcticSilverfish",
+    "AntarcticToothfish",
+    "MackerelIcefish",
+    "adelie",
+    "decomp",
+    "humpback",
+    "krill",
+    "leopardseal",
+    "orca",
+    "phyto",
+    "seaice"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "krill"
+    ],
+    [
+     "krill",
+     "AntarcticSilverfish"
+    ],
+    [
+     "krill",
+     "MackerelIcefish"
+    ],
+    [
+     "krill",
+     "adelie"
+    ],
+    [
+     "AntarcticSilverfish",
+     "adelie"
+    ],
+    [
+     "adelie",
+     "leopardseal"
+    ],
+    [
+     "krill",
+     "leopardseal"
+    ],
+    [
+     "krill",
+     "humpback"
+    ],
+    [
+     "AntarcticSilverfish",
+     "AntarcticToothfish"
+    ],
+    [
+     "MackerelIcefish",
+     "AntarcticToothfish"
+    ],
+    [
+     "leopardseal",
+     "orca"
+    ],
+    [
+     "AntarcticToothfish",
+     "orca"
+    ],
+    [
+     "humpback",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ],
+    [
+     "humpback",
+     "phyto"
+    ]
+   ],
+   "homes": [
+    [
+     "krill",
+     "seaice"
+    ]
+   ],
+   "fishery": "krill",
+   "fisheries": [
+    "krill",
+    "AntarcticToothfish",
+    "MackerelIcefish"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Sea ice shrinks",
+    "text": "Young krill feed on algae under the sea ice.",
+    "effects": [
+     [
+      "seaice",
+      -0.7
+     ]
+    ]
+   }
+  },
+  "great-lakes": {
+   "nodes": [
+    "Bluegill",
+    "LakeSturgeon",
+    "LakeTrout",
+    "LakeWhitefish",
+    "LargemouthBass",
+    "Muskellunge",
+    "NorthernPike",
+    "RoundGoby",
+    "SeaLamprey",
+    "SmallmouthBass",
+    "Walleye",
+    "YellowPerch",
+    "baldeagle",
+    "beaver",
+    "fwmussel",
+    "osprey",
+    "phyto",
+    "waterweed",
+    "zebramussel",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "phyto",
+     "zebramussel"
+    ],
+    [
+     "phyto",
+     "fwmussel"
+    ],
+    [
+     "zebramussel",
+     "RoundGoby"
+    ],
+    [
+     "zoo",
+     "YellowPerch"
+    ],
+    [
+     "zoo",
+     "LakeWhitefish"
+    ],
+    [
+     "zoo",
+     "Bluegill"
+    ],
+    [
+     "YellowPerch",
+     "Walleye"
+    ],
+    [
+     "RoundGoby",
+     "Walleye"
+    ],
+    [
+     "RoundGoby",
+     "SmallmouthBass"
+    ],
+    [
+     "Bluegill",
+     "LargemouthBass"
+    ],
+    [
+     "YellowPerch",
+     "LargemouthBass"
+    ],
+    [
+     "YellowPerch",
+     "NorthernPike"
+    ],
+    [
+     "YellowPerch",
+     "Muskellunge"
+    ],
+    [
+     "LakeWhitefish",
+     "LakeTrout"
+    ],
+    [
+     "RoundGoby",
+     "LakeSturgeon"
+    ],
+    [
+     "fwmussel",
+     "LakeSturgeon"
+    ],
+    [
+     "LakeTrout",
+     "SeaLamprey"
+    ],
+    [
+     "LakeWhitefish",
+     "SeaLamprey"
+    ],
+    [
+     "YellowPerch",
+     "osprey"
+    ],
+    [
+     "Walleye",
+     "osprey"
+    ],
+    [
+     "LakeWhitefish",
+     "baldeagle"
+    ],
+    [
+     "waterweed",
+     "beaver"
+    ]
+   ],
+   "homes": [
+    [
+     "fwmussel",
+     "SmallmouthBass"
+    ],
+    [
+     "Bluegill",
+     "waterweed"
+    ],
+    [
+     "NorthernPike",
+     "waterweed"
+    ]
+   ],
+   "fishery": "LakeWhitefish",
+   "fisheries": [
+    "LakeWhitefish",
+    "LakeTrout",
+    "Walleye",
+    "YellowPerch"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "zebramussel",
+    "title": "Zebra Mussel",
+    "text": "Zebra mussels filter the plankton away from native fish and mussels.",
+    "effects": []
+   }
+  },
+  "mississippi": {
+   "nodes": [
+    "AlligatorGar",
+    "Bluegill",
+    "ChannelCatfish",
+    "GrassCarp",
+    "LargemouthBass",
+    "Paddlefish",
+    "RedSwampCrayfish",
+    "SilverCarp",
+    "alligator",
+    "beaver",
+    "decomp",
+    "fwmussel",
+    "osprey",
+    "phyto",
+    "waterweed",
+    "zebramussel",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "phyto",
+     "fwmussel"
+    ],
+    [
+     "phyto",
+     "zebramussel"
+    ],
+    [
+     "phyto",
+     "SilverCarp"
+    ],
+    [
+     "zoo",
+     "SilverCarp"
+    ],
+    [
+     "zoo",
+     "Paddlefish"
+    ],
+    [
+     "zoo",
+     "Bluegill"
+    ],
+    [
+     "Bluegill",
+     "ChannelCatfish"
+    ],
+    [
+     "fwmussel",
+     "ChannelCatfish"
+    ],
+    [
+     "Bluegill",
+     "LargemouthBass"
+    ],
+    [
+     "ChannelCatfish",
+     "AlligatorGar"
+    ],
+    [
+     "SilverCarp",
+     "AlligatorGar"
+    ],
+    [
+     "AlligatorGar",
+     "alligator"
+    ],
+    [
+     "ChannelCatfish",
+     "alligator"
+    ],
+    [
+     "Bluegill",
+     "osprey"
+    ],
+    [
+     "waterweed",
+     "beaver"
+    ],
+    [
+     "waterweed",
+     "GrassCarp"
+    ],
+    [
+     "waterweed",
+     "RedSwampCrayfish"
+    ],
+    [
+     "decomp",
+     "RedSwampCrayfish"
+    ],
+    [
+     "RedSwampCrayfish",
+     "LargemouthBass"
+    ],
+    [
+     "RedSwampCrayfish",
+     "ChannelCatfish"
+    ],
+    [
+     "RedSwampCrayfish",
+     "alligator"
+    ]
+   ],
+   "homes": [
+    [
+     "Bluegill",
+     "waterweed"
+    ],
+    [
+     "fwmussel",
+     "LargemouthBass"
+    ],
+    [
+     "LargemouthBass",
+     "alligator"
+    ]
+   ],
+   "fishery": "Paddlefish",
+   "fisheries": [
+    "Paddlefish",
+    "ChannelCatfish",
+    "GrassCarp",
+    "RedSwampCrayfish"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "SilverCarp",
+    "title": "Silver Carp",
+    "text": "Asian carp eat the plankton that young native fish need.",
+    "effects": []
+   }
+  },
+  "amazon": {
+   "nodes": [
+    "Arapaima",
+    "Discus",
+    "NeonTetra",
+    "RedBelliedPiranha",
+    "RedtailCatfish",
+    "SilverArowana",
+    "Tambaqui",
+    "boto",
+    "caiman",
+    "decomp",
+    "floodforest",
+    "giantotter",
+    "phyto",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "floodforest",
+     "Tambaqui"
+    ],
+    [
+     "zoo",
+     "Tambaqui"
+    ],
+    [
+     "zoo",
+     "NeonTetra"
+    ],
+    [
+     "zoo",
+     "Discus"
+    ],
+    [
+     "NeonTetra",
+     "RedBelliedPiranha"
+    ],
+    [
+     "Tambaqui",
+     "RedBelliedPiranha"
+    ],
+    [
+     "NeonTetra",
+     "SilverArowana"
+    ],
+    [
+     "Tambaqui",
+     "Arapaima"
+    ],
+    [
+     "RedBelliedPiranha",
+     "Arapaima"
+    ],
+    [
+     "RedBelliedPiranha",
+     "RedtailCatfish"
+    ],
+    [
+     "RedBelliedPiranha",
+     "boto"
+    ],
+    [
+     "Tambaqui",
+     "boto"
+    ],
+    [
+     "RedBelliedPiranha",
+     "giantotter"
+    ],
+    [
+     "RedBelliedPiranha",
+     "caiman"
+    ],
+    [
+     "Arapaima",
+     "caiman"
+    ],
+    [
+     "floodforest",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ]
+   ],
+   "homes": [
+    [
+     "Tambaqui",
+     "floodforest"
+    ],
+    [
+     "NeonTetra",
+     "floodforest"
+    ],
+    [
+     "floodforest",
+     "Tambaqui"
+    ]
+   ],
+   "fishery": "Arapaima",
+   "fisheries": [
+    "Arapaima",
+    "Tambaqui"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Deforestation",
+    "text": "Cutting the flooded forest removes the fruit that fish eat.",
+    "effects": [
+     [
+      "floodforest",
+      -0.7
+     ]
+    ]
+   }
+  },
+  "african-lakes": {
+   "nodes": [
+    "AfricanTigerfish",
+    "Dagaa",
+    "ElectricCatfish",
+    "ElectricYellowCichlid",
+    "ElephantnoseFish",
+    "MarbledLungfish",
+    "NilePerch",
+    "NileTilapia",
+    "fisheagle",
+    "grass",
+    "hippo",
+    "nilecroc",
+    "phyto",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "phyto",
+     "NileTilapia"
+    ],
+    [
+     "zoo",
+     "ElectricYellowCichlid"
+    ],
+    [
+     "zoo",
+     "ElephantnoseFish"
+    ],
+    [
+     "NileTilapia",
+     "NilePerch"
+    ],
+    [
+     "ElectricYellowCichlid",
+     "NilePerch"
+    ],
+    [
+     "NileTilapia",
+     "AfricanTigerfish"
+    ],
+    [
+     "ElectricYellowCichlid",
+     "ElectricCatfish"
+    ],
+    [
+     "ElephantnoseFish",
+     "MarbledLungfish"
+    ],
+    [
+     "NilePerch",
+     "nilecroc"
+    ],
+    [
+     "ElectricCatfish",
+     "nilecroc"
+    ],
+    [
+     "NileTilapia",
+     "fisheagle"
+    ],
+    [
+     "grass",
+     "hippo"
+    ],
+    [
+     "hippo",
+     "phyto"
+    ],
+    [
+     "zoo",
+     "Dagaa"
+    ],
+    [
+     "Dagaa",
+     "NilePerch"
+    ]
+   ],
+   "homes": [],
+   "fishery": "NilePerch",
+   "fisheries": [
+    "NilePerch",
+    "Dagaa",
+    "NileTilapia"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "NilePerch",
+    "title": "Nile Perch",
+    "text": "Nile perch were released into Lake Victoria in the 1950s; hundreds of cichlid species vanished.",
+    "effects": []
+   }
+  },
+  "mekong": {
+   "nodes": [
+    "ClownFeatherback",
+    "CommonCarp",
+    "GiantBarb",
+    "GiantFreshwaterPrawn",
+    "GiantFreshwaterStingray",
+    "MekongGiantCatfish",
+    "Pangasius",
+    "SiameseFightingFish",
+    "SiameseMudCarp",
+    "StripedSnakehead",
+    "irrawaddy",
+    "phyto",
+    "siamesecroc",
+    "waterweed",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "phyto",
+     "MekongGiantCatfish"
+    ],
+    [
+     "phyto",
+     "GiantBarb"
+    ],
+    [
+     "zoo",
+     "SiameseFightingFish"
+    ],
+    [
+     "zoo",
+     "CommonCarp"
+    ],
+    [
+     "SiameseFightingFish",
+     "ClownFeatherback"
+    ],
+    [
+     "CommonCarp",
+     "ClownFeatherback"
+    ],
+    [
+     "SiameseFightingFish",
+     "StripedSnakehead"
+    ],
+    [
+     "CommonCarp",
+     "StripedSnakehead"
+    ],
+    [
+     "CommonCarp",
+     "GiantFreshwaterStingray"
+    ],
+    [
+     "CommonCarp",
+     "irrawaddy"
+    ],
+    [
+     "GiantBarb",
+     "irrawaddy"
+    ],
+    [
+     "StripedSnakehead",
+     "siamesecroc"
+    ],
+    [
+     "zoo",
+     "Pangasius"
+    ],
+    [
+     "phyto",
+     "Pangasius"
+    ],
+    [
+     "phyto",
+     "SiameseMudCarp"
+    ],
+    [
+     "SiameseMudCarp",
+     "ClownFeatherback"
+    ],
+    [
+     "SiameseMudCarp",
+     "StripedSnakehead"
+    ],
+    [
+     "SiameseMudCarp",
+     "irrawaddy"
+    ],
+    [
+     "phyto",
+     "GiantFreshwaterPrawn"
+    ],
+    [
+     "zoo",
+     "GiantFreshwaterPrawn"
+    ],
+    [
+     "GiantFreshwaterPrawn",
+     "StripedSnakehead"
+    ]
+   ],
+   "homes": [
+    [
+     "SiameseFightingFish",
+     "waterweed"
+    ]
+   ],
+   "fishery": "GiantBarb",
+   "fisheries": [
+    "GiantBarb",
+    "CommonCarp",
+    "GiantFreshwaterPrawn",
+    "Pangasius",
+    "SiameseMudCarp",
+    "StripedSnakehead"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Dams",
+    "text": "Dams block fish migrations and trap the mud that feeds the river.",
+    "effects": [
+     [
+      "MekongGiantCatfish",
+      -0.6
+     ],
+     [
+      "GiantBarb",
+      -0.4
+     ]
+    ]
+   }
+  },
+  "european-rivers": {
+   "nodes": [
+    "AtlanticSalmon",
+    "BelugaSturgeon",
+    "BrownTrout",
+    "CommonCarp",
+    "EuropeanEel",
+    "EuropeanPerch",
+    "GrassCarp",
+    "Grayling",
+    "NorthernPike",
+    "RoundGoby",
+    "WelsCatfish",
+    "Zander",
+    "beaver",
+    "osprey",
+    "phyto",
+    "waterweed",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "zoo",
+     "CommonCarp"
+    ],
+    [
+     "zoo",
+     "RoundGoby"
+    ],
+    [
+     "zoo",
+     "Grayling"
+    ],
+    [
+     "zoo",
+     "BrownTrout"
+    ],
+    [
+     "Grayling",
+     "BrownTrout"
+    ],
+    [
+     "zoo",
+     "EuropeanPerch"
+    ],
+    [
+     "RoundGoby",
+     "EuropeanPerch"
+    ],
+    [
+     "EuropeanPerch",
+     "Zander"
+    ],
+    [
+     "RoundGoby",
+     "Zander"
+    ],
+    [
+     "EuropeanPerch",
+     "NorthernPike"
+    ],
+    [
+     "CommonCarp",
+     "NorthernPike"
+    ],
+    [
+     "CommonCarp",
+     "WelsCatfish"
+    ],
+    [
+     "zoo",
+     "AtlanticSalmon"
+    ],
+    [
+     "zoo",
+     "EuropeanEel"
+    ],
+    [
+     "RoundGoby",
+     "BelugaSturgeon"
+    ],
+    [
+     "BrownTrout",
+     "osprey"
+    ],
+    [
+     "EuropeanPerch",
+     "osprey"
+    ],
+    [
+     "waterweed",
+     "beaver"
+    ],
+    [
+     "waterweed",
+     "GrassCarp"
+    ]
+   ],
+   "homes": [
+    [
+     "BrownTrout",
+     "beaver"
+    ],
+    [
+     "NorthernPike",
+     "waterweed"
+    ]
+   ],
+   "fishery": "EuropeanEel",
+   "fisheries": [
+    "EuropeanEel",
+    "AtlanticSalmon",
+    "BrownTrout",
+    "CommonCarp",
+    "GrassCarp",
+    "Zander"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "RoundGoby",
+    "title": "Round Goby",
+    "text": "Round gobies came from the Black Sea and spread through European rivers.",
+    "effects": []
+   }
+  },
+  "baikal": {
+   "nodes": [
+    "BaikalOmul",
+    "EuropeanPerch",
+    "Golomyanka",
+    "Grayling",
+    "SiberianSturgeon",
+    "baikalsponge",
+    "decomp",
+    "nerpa",
+    "phyto",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "phyto",
+     "baikalsponge"
+    ],
+    [
+     "zoo",
+     "Golomyanka"
+    ],
+    [
+     "zoo",
+     "BaikalOmul"
+    ],
+    [
+     "zoo",
+     "Grayling"
+    ],
+    [
+     "zoo",
+     "EuropeanPerch"
+    ],
+    [
+     "zoo",
+     "SiberianSturgeon"
+    ],
+    [
+     "Golomyanka",
+     "nerpa"
+    ],
+    [
+     "BaikalOmul",
+     "nerpa"
+    ],
+    [
+     "nerpa",
+     "decomp"
+    ],
+    [
+     "decomp",
+     "phyto"
+    ]
+   ],
+   "homes": [],
+   "fishery": "BaikalOmul",
+   "fisheries": [
+    "BaikalOmul"
+   ],
+   "event": {
+    "kind": "climate",
+    "target": "",
+    "title": "Warming lake",
+    "text": "Baikal is warming; its ice season is getting shorter.",
+    "effects": [
+     [
+      "zoo",
+      -0.3
+     ]
+    ]
+   }
+  },
+  "murray-darling": {
+   "nodes": [
+    "AustralianLungfish",
+    "CommonCarp",
+    "GoldenPerch",
+    "MurrayCod",
+    "auspelican",
+    "crayfish",
+    "phyto",
+    "platypus",
+    "waterweed",
+    "zoo"
+   ],
+   "eats": [
+    [
+     "phyto",
+     "zoo"
+    ],
+    [
+     "waterweed",
+     "crayfish"
+    ],
+    [
+     "zoo",
+     "GoldenPerch"
+    ],
+    [
+     "crayfish",
+     "GoldenPerch"
+    ],
+    [
+     "crayfish",
+     "AustralianLungfish"
+    ],
+    [
+     "GoldenPerch",
+     "MurrayCod"
+    ],
+    [
+     "crayfish",
+     "MurrayCod"
+    ],
+    [
+     "zoo",
+     "platypus"
+    ],
+    [
+     "GoldenPerch",
+     "auspelican"
+    ],
+    [
+     "waterweed",
+     "CommonCarp"
+    ]
+   ],
+   "homes": [
+    [
+     "GoldenPerch",
+     "waterweed"
+    ]
+   ],
+   "fishery": "MurrayCod",
+   "fisheries": [
+    "MurrayCod",
+    "GoldenPerch"
+   ],
+   "event": {
+    "kind": "invader",
+    "target": "CommonCarp",
+    "title": "Common Carp",
+    "text": "European carp now make up most of the fish weight in many Murray-Darling rivers.",
+    "effects": []
+   }
+  }
+ },
+ "critters": [
+  {
+   "key": "phyto",
+   "name": "Phytoplankton",
+   "latin": "diatoms and other microalgae",
+   "group": "plankton",
+   "plan": "plankton",
+   "move": "drift",
+   "lengthMeters": 0.0002,
+   "roles": [
+    "producer"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "tiny single-celled algae, shown magnified",
+    "glass-like shells (diatoms)",
+    "float in sunlit water"
+   ],
+   "fact": "Phytoplankton make about half of the oxygen on Earth.",
+   "regions": [
+    "african-lakes",
+    "amazon",
+    "arctic",
+    "baikal",
+    "caribbean",
+    "coral-triangle",
+    "european-rivers",
+    "great-lakes",
+    "humboldt",
+    "indian-ocean",
+    "mediterranean",
+    "mekong",
+    "mississippi",
+    "murray-darling",
+    "north-atlantic",
+    "north-pacific",
+    "nw-pacific",
+    "red-sea",
+    "south-atlantic",
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "zoo",
+   "name": "Zooplankton (copepods)",
+   "latin": "Calanus and others",
+   "group": "invertebrate",
+   "plan": "copepod",
+   "move": "drift",
+   "lengthMeters": 0.003,
+   "roles": [
+    "grazer",
+    "prey base"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "tiny shrimp-like animals, shown magnified",
+    "long antennae",
+    "one eye"
+   ],
+   "fact": "Copepods may be the most numerous animals on Earth.",
+   "regions": [
+    "african-lakes",
+    "amazon",
+    "arctic",
+    "baikal",
+    "caribbean",
+    "coral-triangle",
+    "european-rivers",
+    "great-lakes",
+    "humboldt",
+    "indian-ocean",
+    "mediterranean",
+    "mekong",
+    "mississippi",
+    "murray-darling",
+    "north-atlantic",
+    "north-pacific",
+    "nw-pacific",
+    "red-sea",
+    "south-atlantic"
+   ]
+  },
+  {
+   "key": "krill",
+   "name": "Antarctic Krill",
+   "latin": "Euphausia superba",
+   "group": "invertebrate",
+   "plan": "shrimp",
+   "move": "swim",
+   "lengthMeters": 0.06,
+   "roles": [
+    "keystone",
+    "prey base"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "see-through pink body",
+    "big black eyes",
+    "swims in huge swarms"
+   ],
+   "fact": "All the Antarctic krill together may weigh more than all the people on Earth.",
+   "color": "#F08A7A",
+   "school": true,
+   "regions": [
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "kelp",
+   "name": "Giant Kelp",
+   "latin": "Macrocystis pyrifera",
+   "group": "algae",
+   "plan": "kelp",
+   "move": "sway",
+   "lengthMeters": 30,
+   "roles": [
+    "foundation",
+    "habitat"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "tall golden-brown stalks",
+    "gas-filled floats on every blade",
+    "root-like holdfast on the rock"
+   ],
+   "fact": "Giant kelp can grow 60 cm in a single day.",
+   "regions": [
+    "north-atlantic",
+    "north-pacific",
+    "south-atlantic"
+   ]
+  },
+  {
+   "key": "seagrass",
+   "name": "Seagrass Meadow",
+   "latin": "Posidonia, Zostera and others",
+   "group": "plant",
+   "plan": "seagrass",
+   "move": "sway",
+   "lengthMeters": 1.0,
+   "roles": [
+    "foundation",
+    "habitat",
+    "producer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "long ribbon leaves",
+    "grows in meadows on sandy bottoms",
+    "a flowering plant, not a seaweed"
+   ],
+   "fact": "Seagrass meadows store carbon up to 35 times faster than rainforests.",
+   "regions": [
+    "caribbean",
+    "coral-triangle",
+    "indian-ocean",
+    "mediterranean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "waterweed",
+   "name": "Water Plants (tape grass)",
+   "latin": "Vallisneria and others",
+   "group": "plant",
+   "plan": "seagrass",
+   "move": "sway",
+   "lengthMeters": 0.8,
+   "roles": [
+    "producer",
+    "habitat"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "long ribbon leaves",
+    "rooted in the lake or river bed",
+    "shelters young fish"
+   ],
+   "fact": "Tape grass beds are a favorite food of migrating ducks.",
+   "color": "#5E9E48",
+   "regions": [
+    "european-rivers",
+    "great-lakes",
+    "mekong",
+    "mississippi",
+    "murray-darling"
+   ]
+  },
+  {
+   "key": "mangrove",
+   "name": "Red Mangrove",
+   "latin": "Rhizophora mangle",
+   "group": "plant",
+   "plan": "mangrove",
+   "move": "sessile",
+   "lengthMeters": 6,
+   "roles": [
+    "foundation",
+    "habitat",
+    "nursery"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "arching stilt roots in the water",
+    "glossy green leaves",
+    "pencil-shaped seedlings"
+   ],
+   "fact": "Mangrove roots are nurseries for young reef fish, and they shield coasts from storms.",
+   "regions": [
+    "caribbean",
+    "coral-triangle"
+   ]
+  },
+  {
+   "key": "coral",
+   "name": "Reef-building Coral",
+   "latin": "Acropora and others",
+   "group": "coral",
+   "plan": "coral",
+   "move": "sessile",
+   "lengthMeters": 1.5,
+   "roles": [
+    "foundation",
+    "habitat",
+    "engineer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "branching stony skeleton",
+    "tiny polyps on every branch",
+    "colour comes from algae living inside it"
+   ],
+   "fact": "Coral reefs cover under 1% of the sea floor but are home to about 25% of sea life.",
+   "regions": [
+    "caribbean",
+    "coral-triangle",
+    "indian-ocean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "reefalgae",
+   "name": "Reef Algae (turf and seaweed)",
+   "latin": "many species",
+   "group": "algae",
+   "plan": "algae",
+   "move": "sway",
+   "lengthMeters": 0.2,
+   "roles": [
+    "producer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "short fuzzy turf and leafy seaweed",
+    "grows fast on bare rock and dead coral",
+    "kept short by grazers"
+   ],
+   "fact": "Without grazers like parrotfish and urchins, seaweed can smother a coral reef.",
+   "regions": [
+    "caribbean",
+    "coral-triangle",
+    "indian-ocean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "floodforest",
+   "name": "Flooded-forest Trees",
+   "latin": "várzea and igapó forest",
+   "group": "plant",
+   "plan": "fruittree",
+   "move": "sessile",
+   "lengthMeters": 8,
+   "roles": [
+    "producer",
+    "habitat"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "trees standing in flood water for months",
+    "drop fruit and seeds into the river",
+    "fish swim among the branches"
+   ],
+   "fact": "Tambaqui eat fruit that falls into the water and plant the seeds in their poop.",
+   "regions": [
+    "amazon"
+   ]
+  },
+  {
+   "key": "sponge",
+   "name": "Giant Barrel Sponge",
+   "latin": "Xestospongia muta",
+   "group": "invertebrate",
+   "plan": "sponge",
+   "move": "sessile",
+   "lengthMeters": 1.2,
+   "roles": [
+    "filter feeder",
+    "habitat"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "huge brown-red barrel shape",
+    "big opening on top",
+    "filters tons of water a day"
+   ],
+   "fact": "Some giant barrel sponges are thought to be more than 2,000 years old.",
+   "regions": [
+    "caribbean",
+    "indian-ocean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "baikalsponge",
+   "name": "Baikal Sponge",
+   "latin": "Lubomirskia baicalensis",
+   "group": "invertebrate",
+   "plan": "branchsponge",
+   "move": "sessile",
+   "lengthMeters": 1.0,
+   "roles": [
+    "filter feeder",
+    "habitat"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "green finger-like branches",
+    "green from algae living inside it",
+    "only found in Lake Baikal"
+   ],
+   "fact": "Baikal sponges help keep the world's deepest lake crystal clear.",
+   "regions": [
+    "baikal"
+   ]
+  },
+  {
+   "key": "decomp",
+   "name": "Decomposers",
+   "latin": "bacteria, fungi and worms",
+   "group": "microbe",
+   "plan": null,
+   "move": "none",
+   "lengthMeters": 0,
+   "roles": [
+    "decomposer",
+    "recycler"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "break down dead plants and animals",
+    "return nutrients to the water",
+    "found everywhere"
+   ],
+   "fact": "Without decomposers, nutrients would stay locked in dead things and plankton would starve.",
+   "regions": [
+    "amazon",
+    "arctic",
+    "baikal",
+    "caribbean",
+    "coral-triangle",
+    "humboldt",
+    "indian-ocean",
+    "mediterranean",
+    "mississippi",
+    "north-atlantic",
+    "north-pacific",
+    "nw-pacific",
+    "south-atlantic",
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "purpleurchin",
+   "name": "Purple Sea Urchin",
+   "latin": "Strongylocentrotus purpuratus",
+   "group": "invertebrate",
+   "plan": "urchin",
+   "move": "crawl",
+   "lengthMeters": 0.1,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "round purple body",
+    "short thick spines",
+    "chews kelp from below"
+   ],
+   "fact": "An urchin 'barren' can stay bare of kelp for decades.",
+   "color": "#6B3A8A",
+   "regions": [
+    "north-pacific"
+   ]
+  },
+  {
+   "key": "greenurchin",
+   "name": "Green Sea Urchin",
+   "latin": "Strongylocentrotus droebachiensis",
+   "group": "invertebrate",
+   "plan": "urchin",
+   "move": "crawl",
+   "lengthMeters": 0.08,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "round green body",
+    "short spines",
+    "grazes kelp"
+   ],
+   "fact": "When cod were overfished in the Gulf of Maine, green urchins boomed and ate the kelp.",
+   "color": "#6E8A3A",
+   "regions": [
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "diadema",
+   "name": "Long-spined Sea Urchin",
+   "latin": "Diadema antillarum",
+   "group": "invertebrate",
+   "plan": "urchin",
+   "move": "crawl",
+   "lengthMeters": 0.3,
+   "roles": [
+    "keystone",
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "black body",
+    "very long thin spines",
+    "grazes algae off reefs at night"
+   ],
+   "fact": "In 1983 a disease killed most Caribbean Diadema, and seaweed took over many reefs.",
+   "color": "#1C1C24",
+   "spines": "long",
+   "regions": [
+    "caribbean"
+   ]
+  },
+  {
+   "key": "medurchin",
+   "name": "Rock Sea Urchin",
+   "latin": "Paracentrotus lividus",
+   "group": "invertebrate",
+   "plan": "urchin",
+   "move": "crawl",
+   "lengthMeters": 0.07,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "dark purple-brown body",
+    "short sharp spines",
+    "grazes seaweed and seagrass"
+   ],
+   "fact": "Too many urchins can strip Mediterranean rocks bare.",
+   "color": "#4A2A44",
+   "regions": [
+    "mediterranean"
+   ]
+  },
+  {
+   "key": "ochrestar",
+   "name": "Ochre Sea Star",
+   "latin": "Pisaster ochraceus",
+   "group": "invertebrate",
+   "plan": "seastar",
+   "move": "crawl",
+   "lengthMeters": 0.3,
+   "roles": [
+    "keystone",
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "five thick arms",
+    "purple or orange",
+    "rough white bumps on top"
+   ],
+   "fact": "Robert Paine invented the idea of a 'keystone species' after removing these sea stars: mussels took over everything.",
+   "color": "#B4469A",
+   "regions": [
+    "north-pacific"
+   ]
+  },
+  {
+   "key": "cots",
+   "name": "Crown-of-thorns Starfish",
+   "latin": "Acanthaster planci",
+   "group": "invertebrate",
+   "plan": "seastar",
+   "move": "crawl",
+   "lengthMeters": 0.35,
+   "roles": [
+    "coral eater"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "up to 21 arms",
+    "covered in venomous spines",
+    "eats coral polyps"
+   ],
+   "fact": "Outbreaks of crown-of-thorns starfish can strip a reef of living coral.",
+   "color": "#7A5A8E",
+   "arms": 14,
+   "spiny": true,
+   "regions": [
+    "coral-triangle",
+    "indian-ocean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "oyster",
+   "name": "Eastern Oyster",
+   "latin": "Crassostrea virginica",
+   "group": "invertebrate",
+   "plan": "shell",
+   "move": "sessile",
+   "lengthMeters": 0.12,
+   "roles": [
+    "filter feeder",
+    "engineer",
+    "habitat"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "rough grey shell",
+    "grows in reefs on top of each other",
+    "filters water"
+   ],
+   "fact": "One oyster can filter about 190 litres of water a day.",
+   "color": "#9A9488",
+   "regions": [
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "fwmussel",
+   "name": "Freshwater Mussel (pocketbook)",
+   "latin": "Lampsilis",
+   "group": "invertebrate",
+   "plan": "shell",
+   "move": "sessile",
+   "lengthMeters": 0.12,
+   "roles": [
+    "filter feeder"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "smooth brown oval shell",
+    "half buried in the river bed",
+    "waves a fish-shaped lure"
+   ],
+   "fact": "Its babies ride on the gills of bass to travel upstream.",
+   "color": "#6A5A38",
+   "regions": [
+    "great-lakes",
+    "mississippi"
+   ]
+  },
+  {
+   "key": "zebramussel",
+   "name": "Zebra Mussel",
+   "latin": "Dreissena polymorpha",
+   "group": "invertebrate",
+   "plan": "shell",
+   "move": "sessile",
+   "lengthMeters": 0.03,
+   "roles": [
+    "filter feeder",
+    "invasive"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "small D-shaped shell",
+    "zigzag stripes",
+    "carpets rocks and pipes"
+   ],
+   "fact": "Zebra mussels arrived in the Great Lakes in ships' ballast water in the 1980s.",
+   "color": "#C8B890",
+   "stripes": true,
+   "regions": [
+    "great-lakes",
+    "mississippi"
+   ]
+  },
+  {
+   "key": "giantclam",
+   "name": "Giant Clam",
+   "latin": "Tridacna gigas",
+   "group": "invertebrate",
+   "plan": "clam",
+   "move": "sessile",
+   "lengthMeters": 1.2,
+   "roles": [
+    "filter feeder",
+    "habitat"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "huge wavy shell",
+    "colourful mantle",
+    "algae living in its mantle feed it"
+   ],
+   "fact": "Giant clams can weigh over 200 kg.",
+   "regions": [
+    "coral-triangle"
+   ]
+  },
+  {
+   "key": "anemone",
+   "name": "Magnificent Sea Anemone",
+   "latin": "Heteractis magnifica",
+   "group": "invertebrate",
+   "plan": "anemone",
+   "move": "sway",
+   "lengthMeters": 0.5,
+   "roles": [
+    "partner",
+    "habitat"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "many stinging tentacles",
+    "colourful column",
+    "home to clownfish"
+   ],
+   "fact": "The clownfish's slime protects it from the anemone's stings, and the clownfish chases away anemone eaters.",
+   "regions": [
+    "coral-triangle",
+    "indian-ocean"
+   ]
+  },
+  {
+   "key": "horseshoe",
+   "name": "Atlantic Horseshoe Crab",
+   "latin": "Limulus polyphemus",
+   "group": "invertebrate",
+   "plan": "horseshoe",
+   "move": "crawl",
+   "lengthMeters": 0.6,
+   "roles": [
+    "prey base"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "helmet-shaped shell",
+    "long spiky tail",
+    "older than the dinosaurs"
+   ],
+   "fact": "Migrating red knot birds depend on horseshoe crab eggs to refuel.",
+   "regions": [
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "moonjelly",
+   "name": "Moon Jellyfish",
+   "latin": "Aurelia aurita",
+   "group": "invertebrate",
+   "plan": "jelly",
+   "move": "pulse",
+   "lengthMeters": 0.3,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "see-through bell",
+    "four pink rings (gonads)",
+    "short fringe of tentacles"
+   ],
+   "fact": "When fish are overfished, jellyfish can take over their food and boom.",
+   "regions": [
+    "mediterranean",
+    "north-atlantic",
+    "nw-pacific",
+    "south-atlantic"
+   ]
+  },
+  {
+   "key": "squid",
+   "name": "Humboldt Squid",
+   "latin": "Dosidicus gigas",
+   "group": "invertebrate",
+   "plan": "squid",
+   "move": "swim",
+   "lengthMeters": 1.5,
+   "roles": [
+    "predator",
+    "prey"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "red-and-white flashing skin",
+    "eight arms and two long tentacles",
+    "hunts in packs"
+   ],
+   "fact": "Humboldt squid can flash from red to white many times a second.",
+   "regions": [
+    "humboldt"
+   ]
+  },
+  {
+   "key": "octopus",
+   "name": "Common Octopus",
+   "latin": "Octopus vulgaris",
+   "group": "invertebrate",
+   "plan": "octopus",
+   "move": "crawl",
+   "lengthMeters": 1.0,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "eight arms with suckers",
+    "changes colour and texture",
+    "very smart"
+   ],
+   "fact": "An octopus has three hearts and blue blood.",
+   "regions": [
+    "mediterranean"
+   ]
+  },
+  {
+   "key": "crayfish",
+   "name": "Murray Crayfish",
+   "latin": "Euastacus armatus",
+   "group": "invertebrate",
+   "plan": "crayfish",
+   "move": "crawl",
+   "lengthMeters": 0.3,
+   "roles": [
+    "scavenger"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "big white-tipped claws",
+    "spiny shell",
+    "one of the largest freshwater crayfish"
+   ],
+   "fact": "Murray crayfish can live for more than 25 years.",
+   "color": "#3A4A5A",
+   "regions": [
+    "murray-darling"
+   ]
+  },
+  {
+   "key": "seaotter",
+   "name": "Sea Otter",
+   "latin": "Enhydra lutris",
+   "group": "mammal",
+   "plan": "otter",
+   "move": "surface",
+   "lengthMeters": 1.3,
+   "roles": [
+    "keystone",
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "floats on its back",
+    "thick brown fur, pale face",
+    "uses rocks to crack urchins"
+   ],
+   "fact": "By eating urchins, sea otters save kelp forests. They are the classic keystone species.",
+   "color": "#5A4030",
+   "regions": [
+    "north-pacific"
+   ]
+  },
+  {
+   "key": "giantotter",
+   "name": "Giant Otter",
+   "latin": "Pteronura brasiliensis",
+   "group": "mammal",
+   "plan": "otter",
+   "move": "swim",
+   "lengthMeters": 1.7,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "long dark-brown body",
+    "creamy throat patch",
+    "flat paddle tail"
+   ],
+   "fact": "Giant otters live in noisy family groups.",
+   "color": "#3E2C22",
+   "regions": [
+    "amazon"
+   ]
+  },
+  {
+   "key": "beaver",
+   "name": "Beaver",
+   "latin": "Castor canadensis / Castor fiber",
+   "group": "mammal",
+   "plan": "beaver",
+   "move": "swim",
+   "lengthMeters": 1.1,
+   "roles": [
+    "engineer",
+    "keystone"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "flat scaly tail",
+    "big orange front teeth",
+    "builds dams"
+   ],
+   "fact": "Beaver dams make ponds and wetlands that slow floods and shelter young fish.",
+   "regions": [
+    "european-rivers",
+    "great-lakes",
+    "mississippi"
+   ]
+  },
+  {
+   "key": "platypus",
+   "name": "Platypus",
+   "latin": "Ornithorhynchus anatinus",
+   "group": "mammal",
+   "plan": "platypus",
+   "move": "swim",
+   "lengthMeters": 0.5,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "duck-like bill",
+    "webbed feet",
+    "flat beaver-like tail"
+   ],
+   "fact": "Platypuses find prey with electric sensors in their bill.",
+   "regions": [
+    "murray-darling"
+   ]
+  },
+  {
+   "key": "orca",
+   "name": "Orca",
+   "latin": "Orcinus orca",
+   "group": "mammal",
+   "plan": "whale",
+   "move": "swim",
+   "lengthMeters": 8,
+   "roles": [
+    "apex predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "black and white",
+    "tall dorsal fin",
+    "white patch behind the eye"
+   ],
+   "fact": "Orcas are the largest dolphins, and different groups hunt different prey.",
+   "kind": "orca",
+   "regions": [
+    "arctic",
+    "humboldt",
+    "north-pacific",
+    "nw-pacific",
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "humpback",
+   "name": "Humpback Whale",
+   "latin": "Megaptera novaeangliae",
+   "group": "mammal",
+   "plan": "whale",
+   "move": "swim",
+   "lengthMeters": 15,
+   "roles": [
+    "filter feeder",
+    "nutrient pump"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "very long white flippers",
+    "knobs on the head",
+    "small dorsal fin on a hump"
+   ],
+   "fact": "Whale poop fertilises plankton: the 'whale pump'.",
+   "kind": "humpback",
+   "regions": [
+    "humboldt",
+    "north-atlantic",
+    "north-pacific",
+    "nw-pacific",
+    "south-atlantic",
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "boto",
+   "name": "Amazon River Dolphin",
+   "latin": "Inia geoffrensis",
+   "group": "mammal",
+   "plan": "whale",
+   "move": "swim",
+   "lengthMeters": 2.5,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "pink skin",
+    "long thin beak",
+    "no tall fin, just a ridge"
+   ],
+   "fact": "Boto can bend their necks to hunt among flooded tree roots.",
+   "kind": "boto",
+   "regions": [
+    "amazon"
+   ]
+  },
+  {
+   "key": "irrawaddy",
+   "name": "Irrawaddy Dolphin",
+   "latin": "Orcaella brevirostris",
+   "group": "mammal",
+   "plan": "whale",
+   "move": "swim",
+   "lengthMeters": 2.3,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "round head, no beak",
+    "grey skin",
+    "small rounded fin"
+   ],
+   "fact": "Only about 90 Irrawaddy dolphins are left in the Mekong.",
+   "kind": "irrawaddy",
+   "regions": [
+    "mekong"
+   ]
+  },
+  {
+   "key": "manatee",
+   "name": "West Indian Manatee",
+   "latin": "Trichechus manatus",
+   "group": "mammal",
+   "plan": "sirenian",
+   "move": "swim",
+   "lengthMeters": 3.5,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "round paddle tail",
+    "wrinkled grey skin",
+    "whiskery snout"
+   ],
+   "fact": "Manatees eat about a tenth of their body weight in plants every day.",
+   "tail": "paddle",
+   "regions": [
+    "caribbean"
+   ]
+  },
+  {
+   "key": "dugong",
+   "name": "Dugong",
+   "latin": "Dugong dugon",
+   "group": "mammal",
+   "plan": "sirenian",
+   "move": "swim",
+   "lengthMeters": 3,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "whale-like fluked tail",
+    "snout points down",
+    "grazes seagrass"
+   ],
+   "fact": "Dugong grazing keeps seagrass meadows young and healthy.",
+   "tail": "fluke",
+   "regions": [
+    "coral-triangle",
+    "indian-ocean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "ringedseal",
+   "name": "Ringed Seal",
+   "latin": "Pusa hispida",
+   "group": "mammal",
+   "plan": "seal",
+   "move": "swim",
+   "lengthMeters": 1.4,
+   "roles": [
+    "predator",
+    "prey"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "dark grey with pale rings",
+    "small round head",
+    "keeps breathing holes in the ice"
+   ],
+   "fact": "Polar bears hunt ringed seals at their breathing holes.",
+   "color": "#5A5E66",
+   "regions": [
+    "arctic"
+   ]
+  },
+  {
+   "key": "leopardseal",
+   "name": "Leopard Seal",
+   "latin": "Hydrurga leptonyx",
+   "group": "mammal",
+   "plan": "seal",
+   "move": "swim",
+   "lengthMeters": 3.2,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "spotted grey coat",
+    "huge jaws",
+    "long slim body"
+   ],
+   "fact": "Leopard seals eat penguins, but krill are a big part of their diet too.",
+   "color": "#7A8088",
+   "regions": [
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "monkseal",
+   "name": "Mediterranean Monk Seal",
+   "latin": "Monachus monachus",
+   "group": "mammal",
+   "plan": "seal",
+   "move": "swim",
+   "lengthMeters": 2.4,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "dark brown with a pale belly patch",
+    "hides in sea caves",
+    "one of the rarest seals"
+   ],
+   "fact": "Fewer than 1,000 Mediterranean monk seals are left.",
+   "color": "#4A3E36",
+   "regions": [
+    "mediterranean"
+   ]
+  },
+  {
+   "key": "nerpa",
+   "name": "Baikal Seal (nerpa)",
+   "latin": "Pusa sibirica",
+   "group": "mammal",
+   "plan": "seal",
+   "move": "swim",
+   "lengthMeters": 1.3,
+   "roles": [
+    "apex predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "silver-grey",
+    "big dark eyes",
+    "the only seal that lives only in fresh water"
+   ],
+   "fact": "Nerpa mostly eat golomyanka, a see-through Baikal fish.",
+   "color": "#8A8E96",
+   "regions": [
+    "baikal"
+   ]
+  },
+  {
+   "key": "sealion",
+   "name": "South American Sea Lion",
+   "latin": "Otaria flavescens",
+   "group": "mammal",
+   "plan": "seal",
+   "move": "swim",
+   "lengthMeters": 2.5,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "golden-brown",
+    "males have a lion-like mane",
+    "small ear flaps"
+   ],
+   "fact": "In El Niño years, sea lion pups go hungry when anchoveta disappear.",
+   "color": "#9A6A40",
+   "ears": true,
+   "regions": [
+    "humboldt"
+   ]
+  },
+  {
+   "key": "furseal",
+   "name": "Cape Fur Seal",
+   "latin": "Arctocephalus pusillus",
+   "group": "mammal",
+   "plan": "seal",
+   "move": "swim",
+   "lengthMeters": 2.0,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "thick brown fur",
+    "small ear flaps",
+    "pointed snout"
+   ],
+   "fact": "Cape fur seals gather in colonies of thousands.",
+   "color": "#5A4636",
+   "ears": true,
+   "regions": [
+    "south-atlantic"
+   ]
+  },
+  {
+   "key": "polarbear",
+   "name": "Polar Bear",
+   "latin": "Ursus maritimus",
+   "group": "mammal",
+   "plan": "bear",
+   "move": "swim",
+   "lengthMeters": 2.5,
+   "roles": [
+    "apex predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "white fur over black skin",
+    "long neck",
+    "huge paddling paws"
+   ],
+   "fact": "Polar bears need sea ice to hunt seals.",
+   "color": "#F2EFE6",
+   "regions": [
+    "arctic"
+   ]
+  },
+  {
+   "key": "brownbear",
+   "name": "Brown Bear (grizzly)",
+   "latin": "Ursus arctos",
+   "group": "mammal",
+   "plan": "bear",
+   "move": "crawl",
+   "lengthMeters": 2.2,
+   "roles": [
+    "predator",
+    "nutrient carrier"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "brown fur",
+    "shoulder hump",
+    "fishes salmon in rivers"
+   ],
+   "fact": "Bears drag salmon into the forest, and the leftovers feed the trees.",
+   "color": "#6A4A2E",
+   "regions": [
+    "north-pacific",
+    "nw-pacific"
+   ]
+  },
+  {
+   "key": "hippo",
+   "name": "Hippopotamus",
+   "latin": "Hippopotamus amphibius",
+   "group": "mammal",
+   "plan": "hippo",
+   "move": "crawl",
+   "lengthMeters": 4,
+   "roles": [
+    "nutrient carrier",
+    "engineer"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "huge barrel body",
+    "eyes, ears and nostrils on top of the head",
+    "pinkish skin"
+   ],
+   "fact": "Hippos graze on land at night and poop in the water, feeding the river's food web.",
+   "regions": [
+    "african-lakes"
+   ]
+  },
+  {
+   "key": "puffin",
+   "name": "Atlantic Puffin",
+   "latin": "Fratercula arctica",
+   "group": "bird",
+   "plan": "bird",
+   "move": "surface",
+   "lengthMeters": 0.3,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "colourful striped bill",
+    "black back, white face",
+    "carries many fish crosswise in its bill"
+   ],
+   "fact": "Puffins can carry over 10 small fish at once.",
+   "kind": "puffin",
+   "regions": [
+    "arctic",
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "adelie",
+   "name": "Adélie Penguin",
+   "latin": "Pygoscelis adeliae",
+   "group": "bird",
+   "plan": "bird",
+   "move": "swim",
+   "lengthMeters": 0.7,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "black head and back",
+    "white ring around the eye",
+    "white belly"
+   ],
+   "fact": "Adélie penguins eat mostly krill.",
+   "kind": "penguin",
+   "regions": [
+    "southern-ocean"
+   ]
+  },
+  {
+   "key": "humboldtpenguin",
+   "name": "Humboldt Penguin",
+   "latin": "Spheniscus humboldti",
+   "group": "bird",
+   "plan": "bird",
+   "move": "swim",
+   "lengthMeters": 0.65,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "black band across the chest",
+    "pink patch at the bill",
+    "white stripe on the head"
+   ],
+   "fact": "Humboldt penguins nest in old guano.",
+   "kind": "penguin",
+   "band": true,
+   "regions": [
+    "humboldt"
+   ]
+  },
+  {
+   "key": "africanpenguin",
+   "name": "African Penguin",
+   "latin": "Spheniscus demersus",
+   "group": "bird",
+   "plan": "bird",
+   "move": "swim",
+   "lengthMeters": 0.65,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "black band across the chest",
+    "pink patch above the eye",
+    "black spots on the belly"
+   ],
+   "fact": "African penguins are endangered, partly because sardine numbers have dropped.",
+   "kind": "penguin",
+   "band": true,
+   "regions": [
+    "south-atlantic"
+   ]
+  },
+  {
+   "key": "guanay",
+   "name": "Guanay Cormorant",
+   "latin": "Leucocarbo bougainvillii",
+   "group": "bird",
+   "plan": "bird",
+   "move": "surface",
+   "lengthMeters": 0.75,
+   "roles": [
+    "predator",
+    "nutrient carrier"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "glossy blue-black back",
+    "white chest",
+    "red eye ring"
+   ],
+   "fact": "Guanay droppings (guano) were once one of Peru's most valuable exports.",
+   "kind": "cormorant",
+   "regions": [
+    "humboldt"
+   ]
+  },
+  {
+   "key": "pelican",
+   "name": "Brown Pelican",
+   "latin": "Pelecanus occidentalis",
+   "group": "bird",
+   "plan": "bird",
+   "move": "surface",
+   "lengthMeters": 1.3,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "huge throat pouch",
+    "dives head-first",
+    "grey-brown body"
+   ],
+   "fact": "Brown pelicans nearly vanished because of the pesticide DDT, then recovered after it was banned.",
+   "kind": "pelican",
+   "regions": [
+    "caribbean"
+   ]
+  },
+  {
+   "key": "auspelican",
+   "name": "Australian Pelican",
+   "latin": "Pelecanus conspicillatus",
+   "group": "bird",
+   "plan": "bird",
+   "move": "surface",
+   "lengthMeters": 1.7,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "white with black wings",
+    "pink pouch",
+    "longest bill of any bird"
+   ],
+   "fact": "Australian pelicans fly hundreds of kilometres to flooded inland lakes.",
+   "kind": "pelican",
+   "white": true,
+   "regions": [
+    "murray-darling"
+   ]
+  },
+  {
+   "key": "osprey",
+   "name": "Osprey",
+   "latin": "Pandion haliaetus",
+   "group": "bird",
+   "plan": "raptor",
+   "move": "fly",
+   "lengthMeters": 0.6,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "brown back, white belly",
+    "dark stripe through the eye",
+    "plunges feet-first for fish"
+   ],
+   "fact": "Ospreys eat almost only fish.",
+   "kind": "osprey",
+   "regions": [
+    "european-rivers",
+    "great-lakes",
+    "mississippi"
+   ]
+  },
+  {
+   "key": "baldeagle",
+   "name": "Bald Eagle",
+   "latin": "Haliaeetus leucocephalus",
+   "group": "bird",
+   "plan": "raptor",
+   "move": "fly",
+   "lengthMeters": 0.9,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "white head and tail",
+    "dark brown body",
+    "big yellow hooked bill"
+   ],
+   "fact": "Bald eagles gather in hundreds where salmon spawn.",
+   "kind": "baldeagle",
+   "regions": [
+    "great-lakes",
+    "north-pacific"
+   ]
+  },
+  {
+   "key": "fisheagle",
+   "name": "African Fish Eagle",
+   "latin": "Haliaeetus vocifer",
+   "group": "bird",
+   "plan": "raptor",
+   "move": "fly",
+   "lengthMeters": 0.7,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "white head and chest",
+    "chestnut belly",
+    "loud ringing call"
+   ],
+   "fact": "Its call is called 'the voice of Africa'.",
+   "kind": "fisheagle",
+   "regions": [
+    "african-lakes"
+   ]
+  },
+  {
+   "key": "greenturtle",
+   "name": "Green Sea Turtle",
+   "latin": "Chelonia mydas",
+   "group": "reptile",
+   "plan": "turtle",
+   "move": "swim",
+   "lengthMeters": 1.1,
+   "roles": [
+    "grazer"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "smooth oval shell",
+    "small rounded head",
+    "grazes seagrass"
+   ],
+   "fact": "Green turtles are named for the green fat under their shell, from eating seagrass.",
+   "color": "#6A6A3A",
+   "regions": [
+    "caribbean",
+    "coral-triangle",
+    "indian-ocean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "hawksbill",
+   "name": "Hawksbill Turtle",
+   "latin": "Eretmochelys imbricata",
+   "group": "reptile",
+   "plan": "turtle",
+   "move": "swim",
+   "lengthMeters": 0.9,
+   "roles": [
+    "sponge eater"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "overlapping patterned shell plates",
+    "pointed hawk-like beak",
+    "eats sponges"
+   ],
+   "fact": "By eating sponges, hawksbills leave room for corals to grow.",
+   "color": "#7A4A26",
+   "regions": [
+    "caribbean",
+    "red-sea"
+   ]
+  },
+  {
+   "key": "leatherback",
+   "name": "Leatherback Turtle",
+   "latin": "Dermochelys coriacea",
+   "group": "reptile",
+   "plan": "turtle",
+   "move": "swim",
+   "lengthMeters": 1.8,
+   "roles": [
+    "jellyfish eater"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "leathery shell with ridges",
+    "the biggest turtle",
+    "very long front flippers"
+   ],
+   "fact": "Leatherbacks can eat their own weight in jellyfish every day, and plastic bags look like jellyfish to them.",
+   "color": "#2E3236",
+   "ridged": true,
+   "regions": [
+    "north-atlantic",
+    "south-atlantic"
+   ]
+  },
+  {
+   "key": "loggerhead",
+   "name": "Loggerhead Turtle",
+   "latin": "Caretta caretta",
+   "group": "reptile",
+   "plan": "turtle",
+   "move": "swim",
+   "lengthMeters": 0.9,
+   "roles": [
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "reddish-brown shell",
+    "very big head",
+    "crushes crabs and shellfish"
+   ],
+   "fact": "Loggerheads nest on Mediterranean beaches in Greece and Turkey.",
+   "color": "#8A4E2A",
+   "regions": [
+    "mediterranean"
+   ]
+  },
+  {
+   "key": "alligator",
+   "name": "American Alligator",
+   "latin": "Alligator mississippiensis",
+   "group": "reptile",
+   "plan": "croc",
+   "move": "swim",
+   "lengthMeters": 3.5,
+   "roles": [
+    "keystone",
+    "apex predator",
+    "engineer"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "broad U-shaped snout",
+    "dark armoured back",
+    "teeth hidden when the mouth is closed"
+   ],
+   "fact": "Alligator 'gator holes' keep water during droughts, saving fish and other animals.",
+   "kind": "alligator",
+   "regions": [
+    "mississippi"
+   ]
+  },
+  {
+   "key": "caiman",
+   "name": "Black Caiman",
+   "latin": "Melanosuchus niger",
+   "group": "reptile",
+   "plan": "croc",
+   "move": "swim",
+   "lengthMeters": 4.5,
+   "roles": [
+    "apex predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "very dark scaly skin",
+    "pale bands on the jaw",
+    "big eyes"
+   ],
+   "fact": "When caimans were over-hunted, piranha numbers grew.",
+   "kind": "caiman",
+   "regions": [
+    "amazon"
+   ]
+  },
+  {
+   "key": "nilecroc",
+   "name": "Nile Crocodile",
+   "latin": "Crocodylus niloticus",
+   "group": "reptile",
+   "plan": "croc",
+   "move": "swim",
+   "lengthMeters": 4.5,
+   "roles": [
+    "apex predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "olive-brown with dark bands",
+    "narrow V-shaped snout",
+    "lower teeth show when closed"
+   ],
+   "fact": "Nile crocodiles eat many catfish, which keeps catfish from eating too many smaller fish.",
+   "kind": "crocodile",
+   "regions": [
+    "african-lakes"
+   ]
+  },
+  {
+   "key": "siamesecroc",
+   "name": "Siamese Crocodile",
+   "latin": "Crocodylus siamensis",
+   "group": "reptile",
+   "plan": "croc",
+   "move": "swim",
+   "lengthMeters": 3,
+   "roles": [
+    "apex predator"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "olive-green",
+    "bony ridge behind the eyes",
+    "broad snout"
+   ],
+   "fact": "Siamese crocodiles are critically endangered in the wild.",
+   "kind": "crocodile",
+   "regions": [
+    "mekong"
+   ]
+  },
+  {
+   "key": "WhitelegShrimp",
+   "name": "Whiteleg Shrimp",
+   "latin": "Penaeus vannamei",
+   "group": "invertebrate",
+   "plan": "shrimp",
+   "move": "crawl",
+   "lengthMeters": 0.2,
+   "roles": [
+    "commercial catch",
+    "prey base"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "pale see-through body with white legs",
+    "long antennae, longer than its body",
+    "the most farmed shrimp in the world"
+   ],
+   "fact": "Most shrimp sold in stores is farmed whiteleg shrimp; some farms were built by clearing mangroves.",
+   "color": "#E8D8C8",
+   "regions": [
+    "humboldt"
+   ]
+  },
+  {
+   "key": "GiantTigerPrawn",
+   "name": "Giant Tiger Prawn",
+   "latin": "Penaeus monodon",
+   "group": "invertebrate",
+   "plan": "shrimp",
+   "move": "crawl",
+   "lengthMeters": 0.3,
+   "roles": [
+    "commercial catch",
+    "prey base"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "dark grey-blue and yellow bands across the body",
+    "very large for a shrimp",
+    "young live in mangroves"
+   ],
+   "fact": "Young tiger prawns grow up in mangrove forests before moving out to sea.",
+   "color": "#4A5260",
+   "bands": true,
+   "regions": [
+    "coral-triangle",
+    "indian-ocean"
+   ]
+  },
+  {
+   "key": "NorthernShrimp",
+   "name": "Northern Shrimp",
+   "latin": "Pandalus borealis",
+   "group": "invertebrate",
+   "plan": "shrimp",
+   "move": "crawl",
+   "lengthMeters": 0.15,
+   "roles": [
+    "commercial catch",
+    "prey base"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "pink-red even before cooking",
+    "lives on cold muddy sea floors",
+    "starts life male, then becomes female"
+   ],
+   "fact": "Northern shrimp are born male and change to female after a few years.",
+   "color": "#E8786A",
+   "regions": [
+    "arctic",
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "AmericanLobster",
+   "name": "American Lobster",
+   "latin": "Homarus americanus",
+   "group": "invertebrate",
+   "plan": "lobster",
+   "move": "crawl",
+   "lengthMeters": 0.6,
+   "roles": [
+    "commercial catch",
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "two big claws: a heavy crusher and a sharp cutter",
+    "dark green-brown shell that turns red when cooked",
+    "long antennae"
+   ],
+   "fact": "Lobsters can live over 100 years. Maine fishers notch the tails of egg-carrying females and throw them back.",
+   "color": "#3E4A36",
+   "regions": [
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "CaribbeanSpinyLobster",
+   "name": "Caribbean Spiny Lobster",
+   "latin": "Panulirus argus",
+   "group": "invertebrate",
+   "plan": "spinylobster",
+   "move": "crawl",
+   "lengthMeters": 0.45,
+   "roles": [
+    "commercial catch",
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "no big claws",
+    "very long, thick, spiny antennae",
+    "pale spots on the tail"
+   ],
+   "fact": "Spiny lobsters march across the sea floor in long single-file lines when storms come.",
+   "color": "#9A5A3A",
+   "regions": [
+    "caribbean"
+   ]
+  },
+  {
+   "key": "NorwayLobster",
+   "name": "Norway Lobster (langoustine)",
+   "latin": "Nephrops norvegicus",
+   "group": "invertebrate",
+   "plan": "lobster",
+   "move": "crawl",
+   "lengthMeters": 0.2,
+   "roles": [
+    "commercial catch",
+    "scavenger"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "slim, pale orange-pink body",
+    "long thin claws",
+    "lives in burrows in mud"
+   ],
+   "fact": "Sold as langoustine or scampi.",
+   "color": "#E8A088",
+   "slim": true,
+   "regions": [
+    "mediterranean",
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "SnowCrab",
+   "name": "Snow Crab",
+   "latin": "Chionoecetes opilio",
+   "group": "invertebrate",
+   "plan": "crab",
+   "move": "crawl",
+   "lengthMeters": 0.15,
+   "roles": [
+    "commercial catch",
+    "scavenger"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "round brownish-orange shell",
+    "very long, thin legs",
+    "lives in icy water"
+   ],
+   "fact": "In 2021-22, billions of Bering Sea snow crabs vanished during a marine heatwave.",
+   "color": "#C8783A",
+   "legs": "long",
+   "regions": [
+    "arctic",
+    "north-pacific",
+    "nw-pacific"
+   ]
+  },
+  {
+   "key": "RedKingCrab",
+   "name": "Red King Crab",
+   "latin": "Paralithodes camtschaticus",
+   "group": "invertebrate",
+   "plan": "crab",
+   "move": "crawl",
+   "lengthMeters": 0.28,
+   "roles": [
+    "commercial catch",
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "spiky red-purple shell",
+    "huge legs up to 1.8 m across",
+    "only 6 walking legs show (plus claws)"
+   ],
+   "fact": "Brought to the Barents Sea by Soviet scientists in the 1960s, it is now an invasive species there.",
+   "color": "#A8343A",
+   "legs": "spiky",
+   "regions": [
+    "north-pacific",
+    "nw-pacific"
+   ]
+  },
+  {
+   "key": "DungenessCrab",
+   "name": "Dungeness Crab",
+   "latin": "Metacarcinus magister",
+   "group": "invertebrate",
+   "plan": "crab",
+   "move": "crawl",
+   "lengthMeters": 0.2,
+   "roles": [
+    "commercial catch",
+    "predator"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "wide purple-brown shell",
+    "white-tipped claws",
+    "eats clams and small crabs"
+   ],
+   "fact": "Only males above a set size can be kept; females are always thrown back.",
+   "color": "#7A5A6A",
+   "regions": [
+    "north-pacific"
+   ]
+  },
+  {
+   "key": "BlueCrab",
+   "name": "Blue Crab",
+   "latin": "Callinectes sapidus",
+   "group": "invertebrate",
+   "plan": "crab",
+   "move": "crawl",
+   "lengthMeters": 0.2,
+   "roles": [
+    "commercial catch",
+    "predator"
+   ],
+   "habitat": "both",
+   "idFeatures": [
+    "bright blue claws (red-tipped on females)",
+    "back legs shaped like paddles for swimming",
+    "olive shell with spikes at the sides"
+   ],
+   "fact": "Its Latin name means 'beautiful savory swimmer'.",
+   "color": "#6A7A5A",
+   "paddles": true,
+   "regions": [
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "SeaScallop",
+   "name": "Atlantic Sea Scallop",
+   "latin": "Placopecten magellanicus",
+   "group": "invertebrate",
+   "plan": "scallop",
+   "move": "crawl",
+   "lengthMeters": 0.2,
+   "roles": [
+    "commercial catch",
+    "filter feeder"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "fan-shaped shell with fine ridges",
+    "a row of up to 200 tiny blue eyes",
+    "swims by clapping its shell"
+   ],
+   "fact": "Scallops swim away from sea stars by clapping their shells together.",
+   "color": "#C8A07A",
+   "regions": [
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "GreatScallop",
+   "name": "Great Scallop",
+   "latin": "Pecten maximus",
+   "group": "invertebrate",
+   "plan": "scallop",
+   "move": "crawl",
+   "lengthMeters": 0.15,
+   "roles": [
+    "commercial catch",
+    "filter feeder"
+   ],
+   "habitat": "marine",
+   "idFeatures": [
+    "fan shell with broad ribs",
+    "one flat and one curved half",
+    "tiny eyes along the edge"
+   ],
+   "fact": "Scallop shells were the badge of medieval pilgrims to Santiago de Compostela.",
+   "color": "#D8925A",
+   "ribs": true,
+   "regions": [
+    "mediterranean",
+    "north-atlantic"
+   ]
+  },
+  {
+   "key": "RedSwampCrayfish",
+   "name": "Red Swamp Crayfish",
+   "latin": "Procambarus clarkii",
+   "group": "invertebrate",
+   "plan": "crayfish",
+   "move": "crawl",
+   "lengthMeters": 0.12,
+   "roles": [
+    "commercial catch",
+    "scavenger"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "dark red body with bumpy claws",
+    "black stripe on top of the tail",
+    "digs chimney burrows in mud"
+   ],
+   "fact": "Louisiana farms grow crawfish in rice fields; elsewhere it's a harmful invader.",
+   "color": "#8A2A22",
+   "regions": [
+    "mississippi"
+   ]
+  },
+  {
+   "key": "GiantFreshwaterPrawn",
+   "name": "Giant Freshwater Prawn",
+   "latin": "Macrobrachium rosenbergii",
+   "group": "invertebrate",
+   "plan": "crayfish",
+   "move": "crawl",
+   "lengthMeters": 0.3,
+   "roles": [
+    "commercial catch",
+    "scavenger"
+   ],
+   "habitat": "freshwater",
+   "idFeatures": [
+    "very long blue claws on adult males",
+    "blue-grey body",
+    "young need salty water near the river mouth"
+   ],
+   "fact": "Babies drift to the estuary, then the young walk back up the river.",
+   "color": "#4E6A8A",
+   "regions": [
+    "mekong"
+   ]
+  }
+ ],
+ "abstract": {
+  "seaice": "Sea ice",
+  "grass": "Riverbank grass"
+ }
+}
