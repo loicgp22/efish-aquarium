@@ -1,0 +1,12 @@
+import {launch,dev,tick,check,summary} from './tlib.mjs';
+const {browser,ctx}=await launch();
+const p=await dev(ctx,`code=WEED1&mode=solo`,{w:1280,h:800,name:'w'});
+await p.waitForFunction(()=>!document.getElementById('start').hidden,null,{timeout:60000,polling:200});
+await p.click('#bStart'); await p.waitForFunction(()=>window.__tr&&window.__tr.S.running,null,{timeout:90000,polling:200}); await tick(p,20);
+await p.evaluate(()=>{const B=__tr.PLAYERS?__tr.PLAYERS[0].B:__tr.B;const m=__tr.MATS?__tr.MATS[0].mesh.position:null;window.__m=!!m;if(m&&B){B.pos.set(m.x+5,0,m.z+3);}});await tick(p,15);
+console.log('mats exposed',await p.evaluate(()=>window.__m));
+await p.screenshot({path:'weed_full.jpg',type:'jpeg',quality:75});
+const n=await p.evaluate(()=>document.querySelectorAll('.tag.weed').length);
+check('4 weed tags',n===4,String(n));
+check('no errors',!p.errs.length,p.errs.join('|'));
+summary();await browser.close();
