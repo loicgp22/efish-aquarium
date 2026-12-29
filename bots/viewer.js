@@ -9,6 +9,8 @@ const $ = (s) => document.querySelector(s);
 const stage = $('#stage'), bubble = $('#bubble');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const qs = new URLSearchParams(location.search);
+const MINI = qs.has('mini');                 // small embed (home page): one robot, no shelf
+document.body.classList.toggle('mini', MINI);
 
 // ---------- renderer, camera, light ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: qs.has('shot') });
@@ -476,11 +478,12 @@ async function pick(key) {
   bot = nb; bot.key = key; scene.add(bot.root); $('#load').style.display = 'none';
   shadow.scale.setScalar(key === 'unit0' ? 78 : 62); frame(bot.height);
   $('#tip').textContent = key === 'unit0' ? 'Drag to spin him. Tap him to say hi.' : 'Drag to spin. Tap the robot.';
+  if (MINI) { controls.minDistance = bot.height * 1.6; }
 }
 const chip = (key, label) => { const b = document.createElement('button'); b.className = 'bot'; b.dataset.key = key; b.textContent = label; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(key); shelf.appendChild(b); return b; };
 let manifest = { bots: {} };
 chip('unit0', 'Unit 0');
-const manifestP = fetch(new URL('botsweb.json?v=1', import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((m) => {
+const manifestP = (MINI ? Promise.resolve(new Response('null')) : fetch(new URL('botsweb.json?v=1', import.meta.url))).then((r) => (r.ok ? r.json() : null)).then((m) => {
   if (!m) return; manifest = m; for (const k of m.order || Object.keys(m.bots)) chip(k, m.bots[k].label || k);
   for (const b of shelf.children) b.setAttribute('aria-pressed', String(!!bot && b.dataset.key === bot.key));
 }).catch(() => {});
