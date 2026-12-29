@@ -6,7 +6,7 @@
 <title>Demo Demo Lab bots</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Patrick+Hand&family=Saira+Stencil+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Patrick+Hand&family=Saira+Stencil+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#24303a;--paper:#fffaf0;--red:#e2513a;--yellow:#ffd23f;--teal:#2bb3a3;--blue:#3d7ad6}
 *{box-sizing:border-box}
@@ -37,8 +37,14 @@ button:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
 .burst{position:absolute;pointer-events:none;width:14px;height:10px;border-radius:2px;opacity:.95}
 body.mini #bots,body.mini #tip{display:none}
 body.mini #stage canvas{touch-action:pan-y}
-body.mini #hi{font-size:16px;padding:8px 16px}
-body.mini #mute{font-size:12px;padding:5px 8px;top:8px;right:8px}
+body.mini button{font:600 13px/1 Inter,system-ui,sans-serif;color:#1f2a2e;background:#fffdf8;border:1px solid #e2d9c8;border-radius:999px;box-shadow:none;padding:7px 12px;transform:none}
+body.mini button:active{transform:none;box-shadow:none;filter:brightness(.97)}
+body.mini #hi{background:#1f5f6b;border-color:#1f5f6b;color:#fff;font-size:14px;padding:9px 18px;transform:none}
+body.mini #hi:active{transform:none;filter:brightness(1.12)}
+body.mini #mute{top:8px;right:8px;font-size:12px;padding:6px 10px}
+body.mini #bubble{font:500 15px/1.35 Inter,system-ui,sans-serif;color:#1f2a2e;border:1px solid #e2d9c8;border-radius:14px;box-shadow:0 6px 18px rgba(31,42,46,.12);padding:8px 12px}
+body.mini #bubble:after{border-right:1px solid #e2d9c8;border-bottom:1px solid #e2d9c8;width:14px;height:12px;bottom:-8px}
+body.mini #load{font:15px Inter,system-ui,sans-serif}
 body.mini #ui{padding-bottom:8px}
 @media (max-width:420px){#tip{font-size:13px}.bot{font-size:12px;padding:5px 8px}#hi{font-size:17px}}
 </style>
@@ -54,6 +60,6 @@ body.mini #ui{padding-bottom:8px}
   <div class="row" id="bots" aria-label="Pick a robot"></div>
 </div>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
-<script type="module" src="viewer.js?v=4"></script>
+<script type="module" src="viewer.js?v=5"></script>
 </body>
 </html>

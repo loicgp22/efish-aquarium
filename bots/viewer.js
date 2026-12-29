@@ -428,7 +428,7 @@ function placeBubble() {
 }
 const CONF = ['#e2513a', '#ffd23f', '#2bb3a3', '#3d7ad6', '#ff8fb1', '#7ac74f'];
 function burst() {
-  if (reduce || !bubbleBot) return;
+  if (reduce || MINI || !bubbleBot) return;
   const p = bubbleBot.headWorld().clone().project(camera), w = stage.clientWidth, h = stage.clientHeight;
   const x0 = (p.x * 0.5 + 0.5) * w, y0 = (-p.y * 0.5 + 0.5) * h;
   for (let i = 0; i < 16; i++) {

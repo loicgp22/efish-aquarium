@@ -1,28 +1,25 @@
 <!-- Draw a Demo Bot spotlight (29 Dec 2026, "near top for now"): delete from here to "end spotlight" to remove -->
-<div class="ddspot" id="draw-a-robot"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<div class="in"><div class="ddspot" id="draw-a-robot">
 <style>
-.lp .ddspot{max-width:1060px;margin:6px auto 56px;padding:0 20px}
-.lp .ddspot-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:28px;background:#fff;background-image:radial-gradient(rgba(36,48,58,.06) 1.2px,transparent 1.4px);background-size:20px 20px;border:3px solid #24303a;border-radius:24px 28px 22px 26px;box-shadow:7px 8px 0 #24303a;padding:14px 30px 14px 14px;transform:rotate(-.4deg)}
-.lp .ddspot-tape{position:absolute;top:-15px;left:46%;width:112px;height:28px;background:rgba(242,214,143,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(-4deg);clip-path:polygon(0 8%,6% 0,12% 10%,20% 2%,30% 9%,40% 0,52% 8%,62% 1%,74% 9%,84% 0,94% 7%,100% 0,100% 92%,94% 100%,86% 91%,76% 100%,66% 92%,54% 100%,44% 91%,32% 100%,22% 92%,12% 100%,4% 92%,0 100%)}
-.lp .ddspot-3d iframe{display:block;width:100%;height:330px;border:0;border-radius:16px;background:#fffdf6}
-.lp .ddspot-hint{font:19px/1 'Patrick Hand',cursive;color:#5d6a6e;text-align:center;margin:6px 0 2px}
-.lp .ddspot-k{display:inline-block;font:21px/1 'Patrick Hand',cursive;color:#e2513a;margin:0 0 8px;transform:rotate(-1.5deg)}
-.lp .ddspot h2{font:700 clamp(30px,4.2vw,46px)/1.02 Fredoka,system-ui,sans-serif;color:#24303a;letter-spacing:-.01em;margin:0 0 12px}
-.lp .ddspot-txt p.ddspot-p{font:500 18px/1.4 Fredoka,system-ui,sans-serif;color:#24303a;margin:0 0 20px;max-width:430px}
-.lp a.ddspot-b{display:inline-block;font:700 19px/1 Fredoka,system-ui,sans-serif;color:#24303a;background:#ffd23f;border:3px solid #24303a;border-radius:16px 18px 15px 17px;padding:14px 22px;box-shadow:4px 5px 0 #24303a;text-decoration:none;transform:rotate(-1.5deg);transition:transform .12s,box-shadow .12s}
-.lp a.ddspot-b:hover{transform:rotate(1deg) scale(1.04)}
-.lp a.ddspot-b:active{transform:translate(3px,3px);box-shadow:1px 2px 0 #24303a}
-@media (max-width:760px){.lp .ddspot{margin-bottom:40px}.lp .ddspot-card{grid-template-columns:1fr;gap:6px;padding:12px 12px 24px;text-align:center}.lp .ddspot-3d iframe{height:290px}.lp .ddspot-txt p.ddspot-p{margin-left:auto;margin-right:auto}}
+.lp .ddspot{margin:0 0 56px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--wood);border-radius:14px;padding:22px 28px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center}
+.lp .ddspot-3d iframe{display:block;width:100%;height:320px;border:0;border-radius:10px;background:var(--paper)}
+.lp .ddspot-3d p{font-size:.78rem;color:var(--muted);margin:6px 0 0;line-height:1.4}
+.lp .ddspot-k{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--wood);font-weight:600}
+.lp .ddspot h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:6px 0 8px}
+.lp .ddspot .ddspot-pitch{font-family:Fraunces,Georgia,serif;font-size:1.15rem;line-height:1.45;margin:0 0 8px;color:var(--ink)}
+.lp .ddspot .ddspot-txt>p{margin:0 0 16px;color:var(--muted)}
+.lp .ddspot a.ddspot-b{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--wood);color:#fff;font-weight:600;font-size:.92rem;text-decoration:none}
+.lp .ddspot a.ddspot-b:hover{filter:brightness(1.12)}
+@media(max-width:860px){.lp .ddspot{grid-template-columns:1fr;gap:16px;padding:18px}.lp .ddspot-3d iframe{height:280px}}
 </style>
- <div class="ddspot-card"><span class="ddspot-tape"></span>
-  <div class="ddspot-3d"><iframe src="https://loicgp22.github.io/efish-aquarium/bots/?mini=1" title="Unit 0 in 3D. Turn him, tap him." allow="autoplay"></iframe><p class="ddspot-hint">Turn him. Tap him.</p></div>
-  <div class="ddspot-txt">
-   <span class="ddspot-k">New in Demo Demo Lab</span>
-   <h2>Draw a robot for the game</h2>
-   <p class="ddspot-p">Give it a name and a power. A few lucky robots get built in. Unit 0 started as a drawing too.</p>
-   <a class="ddspot-b" href="/draw-a-demo-bot">Send your robot &rarr;</a>
-  </div>
+ <div class="ddspot-3d"><iframe src="https://loicgp22.github.io/efish-aquarium/bots/?mini=1" title="Unit 0 in 3D. Turn him, tap him." allow="autoplay"></iframe><p>Unit 0 in 3D. Turn him, tap him.</p></div>
+ <div class="ddspot-txt">
+  <span class="ddspot-k">New · Demo Demo Lab</span>
+  <h2>Draw a robot for the game</h2>
+  <p class="ddspot-pitch">Give it a name and a power. A few lucky robots get built into Demo Demo Lab.</p>
+  <p>Unit 0 started as a drawing too.</p>
+  <a class="ddspot-b" href="/draw-a-demo-bot">Send your robot &rarr;</a>
  </div>
-</div>
+</div></div>
 <!-- end spotlight -->
 
