@@ -36,6 +36,7 @@ button:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .burst{position:absolute;pointer-events:none;width:14px;height:10px;border-radius:2px;opacity:.95}
 body.mini #bots,body.mini #tip{display:none}
+body.mini #stage canvas{touch-action:pan-y}
 body.mini #hi{font-size:16px;padding:8px 16px}
 body.mini #mute{font-size:12px;padding:5px 8px;top:8px;right:8px}
 body.mini #ui{padding-bottom:8px}
@@ -53,6 +54,6 @@ body.mini #ui{padding-bottom:8px}
   <div class="row" id="bots" aria-label="Pick a robot"></div>
 </div>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
-<script type="module" src="viewer.js?v=2"></script>
+<script type="module" src="viewer.js?v=3"></script>
 </body>
 </html>

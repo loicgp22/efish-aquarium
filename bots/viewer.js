@@ -478,7 +478,7 @@ async function pick(key) {
   bot = nb; bot.key = key; scene.add(bot.root); $('#load').style.display = 'none';
   shadow.scale.setScalar(key === 'unit0' ? 78 : 62); frame(bot.height);
   $('#tip').textContent = key === 'unit0' ? 'Drag to spin him. Tap him to say hi.' : 'Drag to spin. Tap the robot.';
-  if (MINI) { controls.minDistance = bot.height * 1.6; }
+  if (MINI) { controls.enableZoom = false; controls.minPolarAngle = controls.maxPolarAngle = controls.getPolarAngle(); }   // on the home page: only turn him, never trap the page's scroll
 }
 const chip = (key, label) => { const b = document.createElement('button'); b.className = 'bot'; b.dataset.key = key; b.textContent = label; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(key); shelf.appendChild(b); return b; };
 let manifest = { bots: {} };
