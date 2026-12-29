@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Demo Lab bots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Patrick+Hand&family=Saira+Stencil+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24303a;--paper:#fffaf0;--red:#e2513a;--yellow:#ffd23f;--teal:#2bb3a3;--blue:#3d7ad6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#bubble{position:absolute;left:0;top:0;pointer-events:none;transform-origin:20% 100%;font-family:'Patrick Hand',cursive;font-size:clamp(18px,4.6vw,26px);line-height:1.1;background:#fff;border:3px solid var(--ink);border-radius:22px 26px 24px 18px;padding:8px 14px 9px;max-width:min(62vw,280px);box-shadow:4px 5px 0 rgba(36,48,58,.18);opacity:0;transition:opacity .12s}
+#bubble:after{content:"";position:absolute;left:22px;bottom:-15px;width:22px;height:18px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(32deg) rotate(8deg);border-bottom-right-radius:6px}
+#bubble.on{opacity:1;animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:var(--at) scale(.3) rotate(-8deg)}100%{transform:var(--at) scale(1) rotate(var(--rot,-2deg))}}
+#ui{position:absolute;left:0;right:0;bottom:0;padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:auto}
+button{font:600 15px/1 Fredoka,system-ui,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:14px 16px 13px 15px;padding:8px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
+#hi{font-size:19px;background:var(--yellow);padding:10px 20px;transform:rotate(-1.5deg)}
+#hi:active{transform:rotate(-1.5deg) translate(2px,2px)}
+#mute{position:absolute;right:10px;top:10px;pointer-events:auto;padding:7px 10px;font-size:14px}
+.bot{font-size:13px;padding:6px 10px;background:#fff}
+.bot[aria-pressed=true]{background:var(--teal);color:#fff}
+.bot:nth-child(2n){transform:rotate(1.5deg)}.bot:nth-child(3n){transform:rotate(-1.2deg)}
+.bot[disabled]{opacity:.45;cursor:wait}
+#tip{position:absolute;left:12px;top:12px;font:15px/1.15 'Patrick Hand',cursive;color:#5d6a6e;pointer-events:none;max-width:52%}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:22px 'Patrick Hand',cursive;color:#5d6a6e;pointer-events:none}
+#load i{display:inline-block;width:18px;height:18px;border:3px solid var(--ink);border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-3px;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.burst{position:absolute;pointer-events:none;width:14px;height:10px;border-radius:2px;opacity:.95}
+@media (max-width:420px){#tip{font-size:13px}.bot{font-size:12px;padding:5px 8px}#hi{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="load"><span><i></i>Building the robot…</span></div>
+<div id="tip">Drag to spin him. Tap him to say hi.</div>
+<div id="bubble" role="status" aria-live="polite"></div>
+<button id="mute" aria-pressed="false" title="Sound">Sound: on</button>
+<div id="ui">
+  <div class="row"><button id="hi">Say hi!</button></div>
+  <div class="row" id="bots" aria-label="Pick a robot"></div>
+</div>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
+<script type="module" src="viewer.js?v=1"></script>
+</body>
+</html>
