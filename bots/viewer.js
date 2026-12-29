@@ -144,7 +144,7 @@ class Unit0 {
     const base = new URL('./', import.meta.url);
     const [J, buf, skin, lines] = await Promise.all([
       fetch(new URL('u0.json', base)).then((r) => r.json()),
-      fetch(new URL('u0.bin', base)).then((r) => r.arrayBuffer()),
+      fetch(new URL('u0.bin?v=2', base)).then((r) => r.arrayBuffer()),
       texLoader.loadAsync(new URL('skin.jpg', base).href),
       fetch(new URL('voice/lines.json', base)).then((r) => r.json()).catch(() => ({})),
       document.fonts && document.fonts.load('700 60px "Saira Stencil One"').catch(() => 0),
