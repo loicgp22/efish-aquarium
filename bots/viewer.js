@@ -10,7 +10,9 @@ const stage = $('#stage'), bubble = $('#bubble');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const qs = new URLSearchParams(location.search);
 const MINI = qs.has('mini');                 // small embed (home page): one robot, no shelf
+const SET = MINI ? 'unit0' : (qs.get('set') || 'all');   // 'unit0': just him; 'bots': just the five Demo Bots
 document.body.classList.toggle('mini', MINI);
+document.body.classList.toggle('solo', SET === 'unit0');
 
 // ---------- renderer, camera, light ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: qs.has('shot') });
@@ -152,8 +154,9 @@ class Unit0 {
     ]);
     this.R = J.rig; this.lines = lines; this.base = base;
     skin.colorSpace = THREE.SRGBColorSpace; skin.anisotropy = 4;
-    const skinMat = new THREE.MeshStandardMaterial({ map: skin, vertexColors: true, roughness: 0.8, metalness: 0.05 });
-    const glow = () => new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    // both sides drawn: some of his parts are open shells (barrels, lids, plates), so nothing ever shows through
+    const skinMat = new THREE.MeshStandardMaterial({ map: skin, vertexColors: true, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide });
+    const glow = () => new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide });
     this.lampMat = glow(); this.talkMat = glow(); const eyeMat = glow();
     const geos = {};
     for (const g of J.groups) (geos[g.mesh] = geos[g.mesh] || []).push([g.mat, geomFrom(buf, g)]);
@@ -477,17 +480,17 @@ async function pick(key) {
   if (bot) scene.remove(bot.root);
   bot = nb; bot.key = key; scene.add(bot.root); $('#load').style.display = 'none';
   shadow.scale.setScalar(key === 'unit0' ? 78 : 62); frame(bot.height);
-  $('#tip').textContent = key === 'unit0' ? 'Drag to spin him. Tap him to say hi.' : 'Drag to spin. Tap the robot.';
+  $('#tip').textContent = key === 'unit0' ? 'Drag to spin him. Tap him to say hi.' : (SET === 'bots' ? 'Pick a bot. Drag to spin it, tap it.' : 'Drag to spin. Tap the robot.');
   if (MINI) { controls.enableZoom = false; controls.minPolarAngle = controls.maxPolarAngle = controls.getPolarAngle(); }   // on the home page: only turn him, never trap the page's scroll
 }
 const chip = (key, label) => { const b = document.createElement('button'); b.className = 'bot'; b.dataset.key = key; b.textContent = label; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(key); shelf.appendChild(b); return b; };
 let manifest = { bots: {} };
-chip('unit0', 'Unit 0');
-const manifestP = (MINI ? Promise.resolve(new Response('null')) : fetch(new URL('botsweb.json?v=1', import.meta.url))).then((r) => (r.ok ? r.json() : null)).then((m) => {
+if (SET === 'all') chip('unit0', 'Unit 0');
+const manifestP = (SET === 'unit0' ? Promise.resolve(new Response('null')) : fetch(new URL('botsweb.json?v=1', import.meta.url))).then((r) => (r.ok ? r.json() : null)).then((m) => {
   if (!m) return; manifest = m; for (const k of m.order || Object.keys(m.bots)) chip(k, m.bots[k].label || k);
   for (const b of shelf.children) b.setAttribute('aria-pressed', String(!!bot && b.dataset.key === bot.key));
 }).catch(() => {});
-manifestP.then(() => pick(manifest.bots[qs.get('bot')] ? qs.get('bot') : 'unit0'));
+manifestP.then(() => { const first = SET === 'bots' ? (manifest.order || Object.keys(manifest.bots))[0] : 'unit0'; pick(manifest.bots[qs.get('bot')] ? qs.get('bot') : first); });
 
 // ---------- loop ----------
 const clock = new THREE.Clock();
