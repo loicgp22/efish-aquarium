@@ -5,3 +5,4 @@
   His KEEP tag hangs from just under the antenna knob on a 3.6 cm string, in head space, card reaching outward; it stays 1.3 cm or more off his body at every swing (checked against every head vertex).
 - **Demo Bots**: `bots_export.py` turns the lab's `bots336/bots.zip` (bots.bin + bots.json) into `bot-<name>.bin` + `botsweb.json` (three.js axes, cm, colours baked, head/upper-body weights for the idle sway). Lab build v336 only: nothing from v340 on.
 - Voice lines: Kokoro am_michael + the lab's speaker filter (not the newer in-game voice).
+- **Favorite-bot vote** (`?set=bots` only): one vote per device (localStorage `ddvote`), counts from Abacus (https://abacus.jasoncameron.dev, free, no sign-up), namespace `copostudio-demobots-2026`, one key per bot (`rookie`, `brick`, `hopper`, `sparky`, `slim`). Counts refresh every 30 s. Nothing personal is sent. Anyone determined could inflate a count by calling the counter directly; to start over, change `VNS` in `viewer.js`.

@@ -36,7 +36,8 @@ controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.enablePan = false; controls.rotateSpeed = 0.8;
 controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.66;
 function frame(h) {                      // h: robot height, cm
-  const t = h * 0.53, d = h * 2.35 + 60;
+  const roomy = qs.get('set') === 'bots';  // the vote rows take more space at the bottom: sit the robot higher
+  const t = h * (roomy ? 0.35 : 0.53), d = h * (roomy ? 2.8 : 2.35) + 60;
   controls.target.set(0, t, 0);
   controls.minDistance = h * 1.25; controls.maxDistance = h * 4.2;
   const az = 18 * D2R, el = 8 * D2R;
@@ -469,6 +470,46 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 $('#hi').onclick = () => bot && bot.speak();
 let lastAz = 0, spinFast = 0, dizzyCool = 0;
 
+// ---------- the vote (Demo Bots viewer only): one vote per device, live counts from a free counter (Abacus, no sign-up) ----------
+const VOTE = SET === 'bots';
+const VNS = 'copostudio-demobots-2026', VAPI = 'https://abacus.jasoncameron.dev';
+const votes = {}; let myVote = null, voteOK = false, voteBusy = false;
+try { myVote = localStorage.getItem('ddvote'); } catch (e) { /* storage blocked: one vote per visit */ }
+const botName = (k) => (manifest.bots[k] && manifest.bots[k].label) || k;
+async function loadVotes() {
+  const keys = manifest.order || Object.keys(manifest.bots); if (!keys.length) return;
+  try {
+    const vals = await Promise.all(keys.map((k) => fetch(`${VAPI}/get/${VNS}/${k}`, { cache: 'no-store' })
+      .then((r) => (r.status === 404 ? { value: 0 } : r.ok ? r.json() : Promise.reject(r.status))).then((j) => Math.max(0, +j.value || 0))));
+    keys.forEach((k, i) => { votes[k] = vals[i]; }); voteOK = true;
+  } catch (e) { voteOK = false; }
+  renderVotes();
+}
+function renderVotes() {
+  if (!VOTE) return;
+  for (const b of shelf.children) { const n = b.querySelector('.n'); if (n) n.textContent = voteOK ? String(votes[b.dataset.key] || 0) : ''; }
+  const vb = $('#vote'), note = $('#votenote'); vb.hidden = false; note.hidden = false;
+  if (!voteOK) { vb.disabled = true; vb.textContent = 'Voting is resting'; note.textContent = "Votes aren't loading right now. Try again later."; return; }
+  const total = Object.values(votes).reduce((a, b) => a + b, 0);
+  const top = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+  if (myVote) { vb.disabled = true; vb.textContent = '\u2665 You voted for ' + botName(myVote); }
+  else { vb.disabled = voteBusy; vb.textContent = '\u2665 Vote for ' + (bot ? bot.name : 'this bot'); }
+  note.textContent = total ? `${total} vote${total === 1 ? '' : 's'} so far. Favorite right now: ${botName(top[0])}` : 'No votes yet. Pick your favorite!';
+}
+async function castVote() {
+  if (myVote || voteBusy || !bot || !voteOK || !manifest.bots[bot.key]) return;
+  const k = bot.key; voteBusy = true; renderVotes();
+  try {
+    const j = await fetch(`${VAPI}/hit/${VNS}/${k}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+    votes[k] = Math.max(+j.value || 0, (votes[k] || 0) + 1); myVote = k;
+    try { localStorage.setItem('ddvote', k); } catch (e) { /* fine */ }
+    showBubble('Thanks for voting!', bot); beep([[660, 0.08], [880, 0.12]]);
+  } catch (e) { /* keep the button so they can try again */ }
+  voteBusy = false; renderVotes();
+}
+$('#vote').onclick = castVote;
+setInterval(() => { if (VOTE && !document.hidden) loadVotes(); }, 30000);
+
 // ---------- the bot shelf ----------
 const shelf = $('#bots'); let bot = null; const cache = {};
 async function pick(key) {
@@ -479,18 +520,18 @@ async function pick(key) {
   let nb; try { nb = await B; } catch (e) { $('#load').innerHTML = '<span>Could not load that robot. Try again?</span>'; delete cache[key]; return; }
   if (bot) scene.remove(bot.root);
   bot = nb; bot.key = key; scene.add(bot.root); $('#load').style.display = 'none';
-  shadow.scale.setScalar(key === 'unit0' ? 78 : 62); frame(bot.height);
+  shadow.scale.setScalar(key === 'unit0' ? 78 : 62); frame(bot.height); renderVotes();
   $('#tip').textContent = key === 'unit0' ? 'Drag to spin him. Tap him to say hi.' : (SET === 'bots' ? 'Pick a bot. Drag to spin it, tap it.' : 'Drag to spin. Tap the robot.');
   if (MINI) { controls.enableZoom = false; controls.minPolarAngle = controls.maxPolarAngle = controls.getPolarAngle(); }   // on the home page: only turn him, never trap the page's scroll
 }
-const chip = (key, label) => { const b = document.createElement('button'); b.className = 'bot'; b.dataset.key = key; b.textContent = label; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(key); shelf.appendChild(b); return b; };
+const chip = (key, label) => { const b = document.createElement('button'); b.className = 'bot'; b.dataset.key = key; b.textContent = label; if (VOTE) { const n = document.createElement('span'); n.className = 'n'; b.appendChild(n); } b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(key); shelf.appendChild(b); return b; };
 let manifest = { bots: {} };
 if (SET === 'all') chip('unit0', 'Unit 0');
 const manifestP = (SET === 'unit0' ? Promise.resolve(new Response('null')) : fetch(new URL('botsweb.json?v=1', import.meta.url))).then((r) => (r.ok ? r.json() : null)).then((m) => {
   if (!m) return; manifest = m; for (const k of m.order || Object.keys(m.bots)) chip(k, m.bots[k].label || k);
   for (const b of shelf.children) b.setAttribute('aria-pressed', String(!!bot && b.dataset.key === bot.key));
 }).catch(() => {});
-manifestP.then(() => { const first = SET === 'bots' ? (manifest.order || Object.keys(manifest.bots))[0] : 'unit0'; pick(manifest.bots[qs.get('bot')] ? qs.get('bot') : first); });
+manifestP.then(() => { const first = SET === 'bots' ? (manifest.order || Object.keys(manifest.bots))[0] : 'unit0'; pick(manifest.bots[qs.get('bot')] ? qs.get('bot') : first); if (VOTE) loadVotes(); });
 
 // ---------- loop ----------
 const clock = new THREE.Clock();
