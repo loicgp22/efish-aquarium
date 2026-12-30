@@ -470,44 +470,63 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 $('#hi').onclick = () => bot && bot.speak();
 let lastAz = 0, spinFast = 0, dizzyCool = 0;
 
-// ---------- the vote (Demo Bots viewer only): one vote per device, live counts from a free counter (Abacus, no sign-up) ----------
+// ---------- the vote (Demo Bots viewer only) ----------
+// One vote per visit (kept in this tab's session), and it can be undone or moved to another bot.
+// Counts live on Abacus (free, no sign-up), which only counts up, so each bot has two counters:
+// up-<bot> (votes) and down-<bot> (votes taken back). A bot's score is up minus down.
 const VOTE = SET === 'bots';
-const VNS = 'copostudio-demobots-2026', VAPI = 'https://abacus.jasoncameron.dev';
-const votes = {}; let myVote = null, voteOK = false, voteBusy = false;
-try { myVote = localStorage.getItem('ddvote'); } catch (e) { /* storage blocked: one vote per visit */ }
+const VNS = 'copostudio-demobots-v2', VAPI = 'https://abacus.jasoncameron.dev';
+const ups = {}, downs = {}; let myVote = null, voteOK = false, voteBusy = false;
+const store = { get() { try { return sessionStorage.getItem('ddvote'); } catch (e) { return this.m || null; } },
+  set(v) { try { v ? sessionStorage.setItem('ddvote', v) : sessionStorage.removeItem('ddvote'); } catch (e) { this.m = v; } } };
+myVote = store.get();
 const botName = (k) => (manifest.bots[k] && manifest.bots[k].label) || k;
+const score = (k) => Math.max(0, (ups[k] || 0) - (downs[k] || 0));
+const getCount = (key) => fetch(`${VAPI}/get/${VNS}/${key}`, { cache: 'no-store' })
+  .then((r) => (r.status === 404 ? { value: 0 } : r.ok ? r.json() : Promise.reject(r.status))).then((j) => Math.max(0, +j.value || 0));
+const hit = (key) => fetch(`${VAPI}/hit/${VNS}/${key}`, { cache: 'no-store' })
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => Math.max(0, +j.value || 0));
 async function loadVotes() {
   const keys = manifest.order || Object.keys(manifest.bots); if (!keys.length) return;
   try {
-    const vals = await Promise.all(keys.map((k) => fetch(`${VAPI}/get/${VNS}/${k}`, { cache: 'no-store' })
-      .then((r) => (r.status === 404 ? { value: 0 } : r.ok ? r.json() : Promise.reject(r.status))).then((j) => Math.max(0, +j.value || 0))));
-    keys.forEach((k, i) => { votes[k] = vals[i]; }); voteOK = true;
+    const vals = await Promise.all(keys.flatMap((k) => [getCount('up-' + k), getCount('down-' + k)]));
+    keys.forEach((k, i) => { ups[k] = vals[2 * i]; downs[k] = vals[2 * i + 1]; }); voteOK = true;
   } catch (e) { voteOK = false; }
   renderVotes();
 }
 function renderVotes() {
   if (!VOTE) return;
-  for (const b of shelf.children) { const n = b.querySelector('.n'); if (n) n.textContent = voteOK ? String(votes[b.dataset.key] || 0) : ''; }
-  const vb = $('#vote'), note = $('#votenote'); vb.hidden = false; note.hidden = false;
-  if (!voteOK) { vb.disabled = true; vb.textContent = 'Voting is resting'; note.textContent = "Votes aren't loading right now. Try again later."; return; }
-  const total = Object.values(votes).reduce((a, b) => a + b, 0);
-  const top = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
-  if (myVote) { vb.disabled = true; vb.textContent = '\u2665 You voted for ' + botName(myVote); }
-  else { vb.disabled = voteBusy; vb.textContent = '\u2665 Vote for ' + (bot ? bot.name : 'this bot'); }
-  note.textContent = total ? `${total} vote${total === 1 ? '' : 's'} so far. Favorite right now: ${botName(top[0])}` : 'No votes yet. Pick your favorite!';
+  for (const b of shelf.children) { const n = b.querySelector('.n'); if (n) n.textContent = voteOK ? String(score(b.dataset.key)) : ''; }
+  const vb = $('#vote'), ub = $('#undo'), note = $('#votenote'); vb.hidden = false; note.hidden = false;
+  if (!voteOK) { vb.disabled = true; ub.hidden = true; vb.textContent = 'Voting is resting'; note.textContent = "Votes aren't loading right now. Try again later."; return; }
+  const cur = bot && manifest.bots[bot.key] ? bot.key : null;
+  ub.hidden = !myVote; ub.disabled = voteBusy;
+  if (!myVote) { vb.disabled = voteBusy || !cur; vb.textContent = '\u2665 Vote for ' + (cur ? botName(cur) : 'this bot'); }
+  else if (cur === myVote || !cur) { vb.disabled = true; vb.textContent = '\u2665 You picked ' + botName(myVote); }
+  else { vb.disabled = voteBusy; vb.textContent = '\u2665 Switch my vote to ' + botName(cur); }
+  const keys = manifest.order || Object.keys(manifest.bots);
+  const total = keys.reduce((a, k) => a + score(k), 0);
+  const top = keys.slice().sort((a, b) => score(b) - score(a))[0];
+  note.textContent = total ? `${total} vote${total === 1 ? '' : 's'} so far. Favorite right now: ${botName(top)}` : 'No votes yet. Pick your favorite!';
 }
 async function castVote() {
-  if (myVote || voteBusy || !bot || !voteOK || !manifest.bots[bot.key]) return;
-  const k = bot.key; voteBusy = true; renderVotes();
+  const cur = bot && manifest.bots[bot.key] ? bot.key : null;
+  if (voteBusy || !cur || !voteOK || cur === myVote) return;
+  voteBusy = true; renderVotes();
   try {
-    const j = await fetch(`${VAPI}/hit/${VNS}/${k}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
-    votes[k] = Math.max(+j.value || 0, (votes[k] || 0) + 1); myVote = k;
-    try { localStorage.setItem('ddvote', k); } catch (e) { /* fine */ }
+    if (myVote) { downs[myVote] = await hit('down-' + myVote); }      // moving the vote: take the old one back first
+    ups[cur] = await hit('up-' + cur); myVote = cur; store.set(cur);
     showBubble('Thanks for voting!', bot); beep([[660, 0.08], [880, 0.12]]);
-  } catch (e) { /* keep the button so they can try again */ }
+  } catch (e) { /* the buttons stay, so they can try again */ }
   voteBusy = false; renderVotes();
 }
-$('#vote').onclick = castVote;
+async function undoVote() {
+  if (voteBusy || !myVote || !voteOK) return;
+  voteBusy = true; renderVotes();
+  try { downs[myVote] = await hit('down-' + myVote); myVote = null; store.set(null); beep([[520, 0.08], [390, 0.12]]); } catch (e) { /* try again */ }
+  voteBusy = false; renderVotes();
+}
+$('#vote').onclick = castVote; $('#undo').onclick = undoVote;
 setInterval(() => { if (VOTE && !document.hidden) loadVotes(); }, 30000);
 
 // ---------- the bot shelf ----------

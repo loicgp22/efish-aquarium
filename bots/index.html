@@ -31,6 +31,7 @@ button:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
 .bot .n{display:inline-block;min-width:1.5em;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;text-align:center}
 .bot .n:empty{display:none}
 .bot[aria-pressed=true] .n{background:#fff;color:var(--ink)}
+#undo{font-size:14px;padding:8px 12px;background:#fff;transform:rotate(-1deg)}
 #votenote{font:16px/1.15 'Patrick Hand',cursive;color:#5d6a6e;text-align:center;pointer-events:none;padding:0 8px}
 #mute{position:absolute;right:10px;top:10px;pointer-events:auto;padding:7px 10px;font-size:14px}
 .bot{font-size:13px;padding:6px 10px;background:#fff}
@@ -63,11 +64,11 @@ body.mini #ui{padding-bottom:8px}
 <div id="bubble" role="status" aria-live="polite"></div>
 <button id="mute" aria-pressed="false" title="Sound">Sound: on</button>
 <div id="ui">
-  <div class="row"><button id="hi">Say hi!</button><button id="vote" hidden>&#9829; Vote</button></div>
+  <div class="row"><button id="hi">Say hi!</button><button id="vote" hidden>&#9829; Vote</button><button id="undo" hidden>Undo</button></div>
   <div class="row" id="bots" aria-label="Pick a robot"></div>
   <div id="votenote" hidden aria-live="polite"></div>
 </div>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
-<script type="module" src="viewer.js?v=9"></script>
+<script type="module" src="viewer.js?v=10"></script>
 </body>
 </html>
