@@ -101,6 +101,27 @@ section[data-section-id="6b3423814969ef195ea864c5"] .form-submit-button:active{t
  .dab2 .doo:nth-of-type(2){right:3%!important;top:12px!important}
  .dab2 .stk{position:relative;right:auto;top:auto;margin:22px auto 0;width:122px;height:122px;font-size:16px}
 }
+.dab2 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:center;gap:44px;text-align:left;padding:58px 0 26px}
+.dab2 .hero h1{font-size:clamp(38px,4.5vw,56px)}
+.dab2 .htxt .lead{margin:20px 0 26px;max-width:480px}
+.dab2 .hvis{position:relative}
+.dab2 .hvis .viewer.wide{transform:rotate(1.2deg)}
+.dab2 .hvis .viewer.wide iframe{height:480px}
+.dab2 .hvis .stk{position:absolute;left:-58px;right:auto;top:-46px;margin:0;width:138px;height:138px;font-size:17px;z-index:3}
+.dab2 .hero .doo:nth-of-type(1){left:-6px;top:10px}
+.dab2 .hero .doo:nth-of-type(2){left:27%;right:auto;top:16px}
+.dab2 .hero .doo:nth-of-type(3){display:none}
+.dab2 .hero .doo:nth-of-type(4){display:none}
+@media (max-width:900px){
+ .dab2 .hero{grid-template-columns:1fr;text-align:center;gap:26px;padding:44px 0 16px}
+ .dab2 .htxt .lead{margin:18px auto 22px}
+ .dab2 .hvis .viewer.wide iframe{height:440px}
+ .dab2 .hvis .stk{left:-10px;right:auto;top:-48px;width:96px;height:96px;font-size:12.5px}
+ .dab2 .hvis .stk span{padding:0 16px}
+ .dab2 .hero .doo:nth-of-type(1){left:2%!important;top:14px!important}
+ .dab2 .hero .doo:nth-of-type(2){left:auto!important;right:3%!important;top:12px!important}
+ .dab2 .hero .doo:nth-of-type(3){display:none}
+}
 @media (prefers-reduced-motion:reduce){.dab2 .doo,.dab2 .card:hover{animation:none}}
 </style>
 <div class="dab2">
@@ -110,16 +131,18 @@ section[data-section-id="6b3423814969ef195ea864c5"] .form-submit-button:active{t
    <svg class="doo" style="right:5%;top:30px;--r:14deg" viewBox="0 0 50 50" aria-hidden="true"><path d="M29 2L9 28h14l-4 20 22-28H27z" fill="#2bb3a3" stroke="#24303a" stroke-width="3" stroke-linejoin="round"/></svg>
    <svg class="doo" style="left:9%;bottom:30px;--r:8deg" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="11" fill="#ff8fb1" stroke="#24303a" stroke-width="3"/><path d="M25 4v8M25 38v8M4 25h8M38 25h8M10 10l6 6M34 34l6 6M40 10l-6 6M16 34l-6 6" stroke="#24303a" stroke-width="5" stroke-linecap="round"/></svg>
    <svg class="doo" style="right:10%;bottom:44px;--r:-6deg" viewBox="0 0 50 50" aria-hidden="true"><path d="M8 34c6-18 12-18 17 0s11 18 17 0" fill="none" stroke="#e2513a" stroke-width="5" stroke-linecap="round"/><path d="M8 20c6-18 12-18 17 0s11 18 17 0" fill="none" stroke="#3d7ad6" stroke-width="5" stroke-linecap="round"/></svg>
+   <div class="htxt">
    <p class="kick">A drawing call for kids</p>
    <h1>Draw a robot for <span class="hl">Demo Demo Lab<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18C60 6 120 26 170 14S260 8 296 16" fill="none" stroke="#e2513a" stroke-width="9" stroke-linecap="round"/><path d="M12 25C80 15 150 30 220 20S280 18 292 22" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" opacity=".9"/></svg></span></h1>
    <p class="lead">The Demo Bots are scrappy robots built out of junk in a shed. Draw one of your own, give it a name and a power, and send it in. We&rsquo;ll build a few of them into the game.</p>
    <a class="btn" href="#dab-send" data-pop>Send your robot &darr;</a>
+   </div>
+   <div class="hvis">
    <div class="stk" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 2l9 14 16-6 1 17 17 2-7 15 13 11-15 8 4 17-17-2-5 16-14-10-14 10-5-16-17 2 4-17-15-8 13-11-7-15 17-2 1-17 16 6z" fill="#e2513a" stroke="#24303a" stroke-width="3" stroke-linejoin="round"/></svg><span>Yours might end up in the game</span></div>
+    <figure class="viewer wide"><span class="tape t4"></span><iframe src="https://loicgp22.github.io/efish-aquarium/bots/?set=bots&amp;v=12" title="The Demo Bots in 3D" loading="lazy" allow="autoplay"></iframe><figcaption>The Demo Bots. Pick one, spin it around, and vote for your favorite.</figcaption></figure>
+   </div>
   </header>
 
-  <section class="botsv">
-   <figure class="viewer wide"><span class="tape t4"></span><iframe src="https://loicgp22.github.io/efish-aquarium/bots/?set=bots&amp;v=12" title="The Demo Bots in 3D" loading="lazy" allow="autoplay"></iframe><figcaption>The Demo Bots. Pick one, spin it around, and vote for your favorite.</figcaption></figure>
-  </section>
 
   <section class="meet">
    <h2>Unit 0 started out as a painting</h2>
